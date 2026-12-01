@@ -145,7 +145,7 @@ const ROUTE_PERMISSION_KEYS = {
    "/dashboard/date-wise-sale-order-planning": "reports",
   "/dashboard/reports/month-wise-sale": "reports",
   "/dashboard/reports/sale-summary": "sale_summary_report",
-  "/dashboard/transaction-wise-sale-report": "transaction_wise_sale_report",
+  "/dashboard/transaction-wise-sale-report": "transaction_wise_sale",
   "/dashboard/reports/purchases/receivable-summary": "receivable_summary_report",
 
   // Sales
