@@ -139,6 +139,14 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/customer-balance": "customers",
   "/dashboard/customer-ledger": "customers",
   "/dashboard/customer-detail-ledger": "customer_detail_ledger",
+   "/dashboard/customer-closing-repovrt": "reports",
+   "/dashboard/reports/customer-receivable-summary": "customer_receivable_summary",
+   "/dashboard/daily-sales": "reports",
+   "/dashboard/date-wise-sale-order-planning": "reports",
+  "/dashboard/reports/month-wise-sale": "reports",
+  "/dashboard/reports/sale-summary": "sale_summary_report",
+  "/dashboard/transaction-wise-sale-report": "transaction_wise_sale_report",
+  "/dashboard/reports/purchases/receivable-summary": "receivable_summary_report",
 
   // Sales
   "/dashboard/pos": "sales",
