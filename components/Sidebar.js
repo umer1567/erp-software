@@ -1152,7 +1152,7 @@ function SidebarContent({
 
                 {/* Module dropdown */}
                 {isOpen && (
-                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-[#082F87] p-3 text-white shadow-2xl">
+                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] p-3 text-white shadow-2xl">
                     <div className="mb-3 flex items-center gap-2 border-b border-white/15 pb-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
                         <ModuleIcon size={17} />
@@ -1213,7 +1213,7 @@ function SidebarContent({
       <header
         data-sidebar-root
         data-erp-sidebar
-        className="relative z-[80] w-full shrink-0 border-b border-white/15 bg-gradient-to-r from-[#062B78] via-[#082F91] to-[#123EAE] text-white shadow-lg"
+        className="relative z-[80] w-full shrink-0 border-b border-white/15 bg-gradient-to-r from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-lg"
       >
         {/* Desktop horizontal navigation */}
         <div className="hidden min-h-12 w-full items-center gap-2 px-3 lg:flex">
@@ -1368,7 +1368,7 @@ function SidebarContent({
       <aside
         data-sidebar-root
         data-erp-sidebar
-        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-gradient-to-br from-[#062B78] via-[#082F91] to-[#123EAE] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
+        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

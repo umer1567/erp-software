@@ -2064,3 +2064,28 @@ html[data-theme="light"] ::selection {
 html[data-theme="light"] {
   scrollbar-color: #d1d5db #ffffff;
 }
+
+
+/* =========================================================
+   SIDEBAR — DARK THEME ONLY
+   Light, Blue and Green themes retain the existing blue.
+   Does not change sidebar buttons or their hover effects.
+========================================================= */
+
+html[data-theme="dark"] [data-erp-sidebar] {
+  background: linear-gradient(
+    180deg,
+    #172033 0%,
+    #0b1220 100%
+  ) !important;
+}
+
+/* Horizontal module dropdown */
+html[data-theme="dark"] [data-erp-sidebar] .bg-indigo-600 {
+  background: #172033 !important;
+}
+
+/* Collapsed sidebar reveal button */
+html[data-theme="dark"] button[title="Show vertical sidebar"] {
+  background: #172033 !important;
+}
