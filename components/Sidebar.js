@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -58,7 +57,7 @@ async function fetchSidebarPermissions(forceRefresh = false) {
   const cacheIsValid =
     sidebarPermissionCache &&
     Date.now() - sidebarPermissionCache.timestamp <
-    PERMISSION_CACHE_TTL;
+      PERMISSION_CACHE_TTL;
 
   if (!forceRefresh && cacheIsValid) {
     return sidebarPermissionCache.data;
@@ -88,9 +87,7 @@ async function fetchSidebarPermissions(forceRefresh = false) {
     const data = await response.json();
 
     if (!Array.isArray(data.permissions)) {
-      throw new Error(
-        "Invalid permissions response"
-      );
+      throw new Error("Invalid permissions response");
     }
 
     sidebarPermissionCache = {
@@ -139,14 +136,17 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/customer-balance": "customers",
   "/dashboard/customer-ledger": "customers",
   "/dashboard/customer-detail-ledger": "customer_detail_ledger",
-   "/dashboard/customer-closing-repovrt": "reports",
-   "/dashboard/reports/customer-receivable-summary": "customer_receivable_summary",
-   "/dashboard/daily-sales": "reports",
-   "/dashboard/date-wise-sale-order-planning": "reports",
+  "/dashboard/customer-closing-repovrt": "reports",
+  "/dashboard/reports/customer-receivable-summary":
+    "customer_receivable_summary",
+  "/dashboard/daily-sales": "reports",
+  "/dashboard/date-wise-sale-order-planning": "reports",
   "/dashboard/reports/month-wise-sale": "reports",
   "/dashboard/reports/sale-summary": "sale_summary_report",
-  "/dashboard/transaction-wise-sale-report": "transaction_wise_sale",
-  "/dashboard/reports/purchases/receivable-summary": "receivable_summary_report",
+  "/dashboard/transaction-wise-sale-report":
+    "transaction_wise_sale",
+  "/dashboard/reports/purchases/receivable-summary":
+    "receivable_summary_report",
 
   // Sales
   "/dashboard/pos": "sales",
@@ -183,7 +183,6 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/purchase-invoices": "purchase_invoices",
   "/dashboard/purchase-payments": "purchase_payment",
   "/dashboard/reports/purchases": "purchase_dashboard",
-
 
   "/dashboard/bill-of-materials": "bill_of_materials",
   "/dashboard/assembly-build": "assembly_build",
@@ -336,15 +335,15 @@ function filterModulesByPermission(modules, permissions) {
 // LAYOUT MODE SELECTOR
 // =====================================================
 
-
 function ModeSelector({ mode, onModeChange }) {
   const pathname = usePathname();
+
   const modulesActive =
     pathname === "/dashboard/modules" ||
     pathname.startsWith("/dashboard/modules/");
 
   return (
-    <div className="flex w-fit shrink-0 items-center gap-0.5 rounded-lg border border-slate-700 bg-slate-900 p-0.5">
+    <div className="flex w-fit shrink-0 items-center gap-0.5 rounded-lg border border-white/20 bg-white/10 p-0.5">
       {/* Vertical sidebar */}
       <button
         type="button"
@@ -352,10 +351,11 @@ function ModeSelector({ mode, onModeChange }) {
         aria-label="Vertical navigation"
         title="Vertical navigation"
         aria-pressed={mode === "vertical"}
-        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${mode === "vertical"
-          ? "bg-blue-600 text-white"
-          : "text-slate-400 hover:bg-slate-800 hover:text-white"
-          }`}
+        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${
+          mode === "vertical"
+            ? "bg-white/25 text-white shadow-sm"
+            : "text-blue-100 hover:bg-white/15 hover:text-white"
+        }`}
       >
         <PanelLeft size={14} />
       </button>
@@ -365,10 +365,11 @@ function ModeSelector({ mode, onModeChange }) {
         href="/dashboard/modules"
         aria-label="Modules"
         title="Modules"
-        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${modulesActive
-          ? "bg-blue-600 text-white"
-          : "text-slate-400 hover:bg-slate-800 hover:text-white"
-          }`}
+        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${
+          modulesActive
+            ? "bg-white/25 text-white shadow-sm"
+            : "text-blue-100 hover:bg-white/15 hover:text-white"
+        }`}
       >
         <Grid3X3 size={14} />
       </Link>
@@ -380,10 +381,11 @@ function ModeSelector({ mode, onModeChange }) {
         aria-label="Horizontal navigation"
         title="Horizontal navigation"
         aria-pressed={mode === "horizontal"}
-        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${mode === "horizontal"
-          ? "bg-blue-600 text-white"
-          : "text-slate-400 hover:bg-slate-800 hover:text-white"
-          }`}
+        className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${
+          mode === "horizontal"
+            ? "bg-white/25 text-white shadow-sm"
+            : "text-blue-100 hover:bg-white/15 hover:text-white"
+        }`}
       >
         <PanelsTopLeft size={14} />
       </button>
@@ -442,9 +444,6 @@ function SidebarContent({
   const [openSection, setOpenSection] = useState(undefined);
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  // const [compactSidebar, setCompactSidebar] = useState(false);
-
-  // const permissionControllerRef = useRef(null);
 
   const layoutMode = savedMode ?? mode;
   const isHorizontal = layoutMode === "horizontal";
@@ -571,35 +570,15 @@ function SidebarContent({
       ? currentModule?.id ?? null
       : openModule;
 
-  const currentSectionKey = currentSection && currentModule
-    ? `${currentModule.id}:${currentSection.id}`
-    : null;
+  const currentSectionKey =
+    currentSection && currentModule
+      ? `${currentModule.id}:${currentSection.id}`
+      : null;
 
   const effectiveOpenSection =
     openSection === undefined
       ? currentSectionKey
       : openSection;
-
-  // ===================================================
-  // SIDEBAR DENSITY
-  // ===================================================
-
-  // useEffect(() => {
-  //   function updateSidebarDensity() {
-  //     setCompactSidebar(window.innerHeight < 850);
-  //   }
-
-  //   updateSidebarDensity();
-
-  //   window.addEventListener("resize", updateSidebarDensity);
-
-  //   return () => {
-  //     window.removeEventListener(
-  //       "resize",
-  //       updateSidebarDensity
-  //     );
-  //   };
-  // }, []);
 
   // ===================================================
   // RESTORE SAVED LAYOUT
@@ -623,6 +602,7 @@ function SidebarContent({
         error
       );
     }
+
     // Read the saved layout once when the sidebar mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -687,12 +667,6 @@ function SidebarContent({
         : sectionKey
     );
   }
-
-  // function handleNavigation() {
-  //   setMobileOpen(false);
-  //   setOpenModule(undefined);
-  //   setOpenSection(undefined);
-  // }
 
   // ===================================================
   // OUTSIDE CLICK AND ESCAPE
@@ -799,13 +773,15 @@ function SidebarContent({
       <Link
         href="/dashboard"
         onClick={handleNavigation}
-        className={`flex shrink-0 items-center gap-2 rounded-lg transition-colors ${horizontal
-          ? "px-3 py-2 text-xs"
-          : "px-3 py-2.5 text-sm"
-          } font-medium ${active
-            ? "bg-blue-600 text-white shadow-sm"
-            : "text-slate-300 hover:bg-slate-800 hover:text-white"
-          }`}
+        className={`flex shrink-0 items-center gap-2 rounded-lg transition-colors ${
+          horizontal
+            ? "px-3 py-2 text-xs"
+            : "px-3 py-2.5 text-sm"
+        } font-medium ${
+          active
+            ? "bg-white/20 text-white shadow-sm ring-1 ring-white/20"
+            : "text-blue-100 hover:bg-white/10 hover:text-white"
+        }`}
       >
         <LayoutDashboard
           size={horizontal ? 15 : 17}
@@ -836,7 +812,7 @@ function SidebarContent({
         onClick={() => onToggleCollapsed?.()}
         title="Hide vertical sidebar"
         aria-label="Hide vertical sidebar"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-blue-100/75 transition-colors hover:bg-white/15 hover:text-white"
       >
         <ChevronLeft size={19} />
       </button>
@@ -850,7 +826,7 @@ function SidebarContent({
   function renderPermissionStatus() {
     if (permissionsLoading) {
       return (
-        <div className="flex items-center gap-2 px-2 py-3 text-xs text-slate-400">
+        <div className="flex items-center gap-2 px-2 py-3 text-xs text-blue-100/75">
           <RefreshCw size={14} className="animate-spin" />
           Loading permissions...
         </div>
@@ -908,10 +884,11 @@ function SidebarContent({
               key={`${item.name}:${item.href}`}
               href={item.href}
               onClick={handleNavigation}
-              className={`block rounded-md px-2 py-1.5 text-xs transition-colors ${active
-                ? "bg-blue-600/20 font-semibold text-blue-300"
-                : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                }`}
+              className={`block rounded-md px-2 py-1.5 text-xs transition-colors ${
+                active
+                  ? "bg-white/20 font-semibold text-white"
+                  : "text-blue-100/80 hover:bg-white/10 hover:text-white"
+              }`}
             >
               {item.name}
             </Link>
@@ -940,10 +917,11 @@ function SidebarContent({
           type="button"
           onClick={() => toggleSection(sectionKey)}
           aria-expanded={Boolean(sectionOpen)}
-          className={`flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${sectionActive || sectionOpen
-            ? "bg-slate-800 text-blue-300"
-            : "text-slate-300 hover:bg-slate-800 hover:text-white"
-            }`}
+          className={`flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+            sectionActive || sectionOpen
+              ? "bg-white/15 text-white"
+              : "text-blue-100 hover:bg-white/10 hover:text-white"
+          }`}
         >
           {sectionOpen ? (
             <ChevronDown
@@ -979,10 +957,10 @@ function SidebarContent({
   function renderVerticalModules() {
     return (
       <nav
-  aria-label="Main navigation"
-  data-erp-vertical-nav
-  className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2"
->
+        aria-label="Main navigation"
+        data-erp-vertical-nav
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2"
+      >
         <div className="mb-2 flex w-full items-center gap-1">
           <div className="min-w-0 flex-1">
             {renderDashboardLink()}
@@ -1021,17 +999,20 @@ function SidebarContent({
                 >
                   {/* Parent module */}
                   <div
-                    className={`flex min-w-0 items-center rounded-lg transition-colors ${moduleActive || modulePageActive || isOpen
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                      }`}
+                    className={`flex min-w-0 items-center rounded-lg transition-all duration-200 ${
+                      moduleActive ||
+                      modulePageActive ||
+                      isOpen
+                        ? "bg-white/20 text-white shadow-sm ring-1 ring-white/20"
+                        : "text-blue-100 hover:bg-white/10 hover:text-white"
+                    }`}
                   >
                     <button
                       type="button"
                       onClick={() => toggleModule(module.id)}
                       aria-label={`${isOpen ? "Collapse" : "Expand"} ${module.name}`}
                       aria-expanded={Boolean(isOpen)}
-                      className="flex h-10 w-8 shrink-0 items-center justify-center rounded-l-lg hover:text-blue-300"
+                      className="flex h-10 w-8 shrink-0 items-center justify-center rounded-l-lg hover:text-white"
                     >
                       {isOpen ? (
                         <ChevronDown size={15} />
@@ -1073,7 +1054,7 @@ function SidebarContent({
         {!permissionsLoading &&
           !permissionsError &&
           visibleModules.length === 0 && (
-            <p className="px-3 py-4 text-center text-xs text-slate-400">
+            <p className="px-3 py-4 text-center text-xs text-blue-100/75">
               No modules are available for your account.
             </p>
           )}
@@ -1087,117 +1068,123 @@ function SidebarContent({
 
   function renderHorizontalModules() {
     return (
-        <nav
-            aria-label="Main navigation"
-            className="flex min-w-0 flex-1 items-center gap-1"
-        >
-            {/* Dashboard */}
-            <div className="min-w-0 flex-1">
-                {renderDashboardLink(true)}
-            </div>
+      <nav
+        aria-label="Main navigation"
+        className="flex min-w-0 flex-1 items-center gap-1"
+      >
+        {/* Dashboard */}
+        <div className="min-w-0 flex-1">
+          {renderDashboardLink(true)}
+        </div>
 
-            {permissionsLoading && (
-                <div className="flex flex-1 items-center justify-center gap-2 px-3 text-xs text-slate-400">
-                    <RefreshCw size={13} className="animate-spin" />
-                    Loading...
-                </div>
-            )}
+        {permissionsLoading && (
+          <div className="flex flex-1 items-center justify-center gap-2 px-3 text-xs text-blue-100/75">
+            <RefreshCw
+              size={13}
+              className="animate-spin"
+            />
+            Loading...
+          </div>
+        )}
 
-            {permissionsError && (
+        {permissionsError && (
+          <button
+            type="button"
+            onClick={() => void loadPermissions()}
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs text-amber-300 hover:bg-white/10"
+          >
+            <ShieldAlert size={14} />
+            Retry permissions
+          </button>
+        )}
+
+        {!permissionsLoading &&
+          !permissionsError &&
+          visibleModules.map((module) => {
+            const ModuleIcon =
+              moduleIcons[module.id] || Package;
+
+            const isOpen =
+              effectiveOpenModule === module.id;
+
+            const moduleActive = isModuleActive(
+              module,
+              pathname
+            );
+
+            return (
+              <div
+                key={module.id}
+                className="relative min-w-0 flex-1"
+              >
                 <button
-                    type="button"
-                    onClick={() => void loadPermissions()}
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs text-amber-300 hover:bg-slate-800"
+                  type="button"
+                  onClick={() => toggleModule(module.id)}
+                  aria-expanded={Boolean(isOpen)}
+                  title={module.name}
+                  className={`flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
+                    moduleActive || isOpen
+                      ? "bg-white/20 text-white shadow-sm ring-1 ring-white/20"
+                      : "text-blue-100 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
-                    <ShieldAlert size={14} />
-                    Retry permissions
+                  <ModuleIcon
+                    size={15}
+                    className="shrink-0"
+                  />
+
+                  <span className="min-w-0 truncate">
+                    {module.name}
+                  </span>
+
+                  {isOpen ? (
+                    <ChevronDown
+                      size={13}
+                      className="shrink-0"
+                    />
+                  ) : (
+                    <ChevronRight
+                      size={13}
+                      className="shrink-0"
+                    />
+                  )}
                 </button>
-            )}
 
-            {!permissionsLoading &&
-                !permissionsError &&
-                visibleModules.map((module) => {
-                    const ModuleIcon =
-                        moduleIcons[module.id] || Package;
+                {/* Module dropdown */}
+                {isOpen && (
+                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-[#082F87] p-3 text-white shadow-2xl">
+                    <div className="mb-3 flex items-center gap-2 border-b border-white/15 pb-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
+                        <ModuleIcon size={17} />
+                      </div>
 
-                    const isOpen =
-                        effectiveOpenModule === module.id;
+                      <span className="text-sm font-semibold">
+                        {module.name}
+                      </span>
+                    </div>
 
-                    const moduleActive =
-                        isModuleActive(module, pathname);
+                    <div className="space-y-1">
+                      {module.sections.map((section) =>
+                        renderSection(section, module.id)
+                      )}
+                    </div>
 
-                    return (
-                        <div
-                            key={module.id}
-                            className="relative min-w-0 flex-1"
-                        >
-                            <button
-                                type="button"
-                                onClick={() => toggleModule(module.id)}
-                                aria-expanded={Boolean(isOpen)}
-                                title={module.name}
-                                className={`flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${moduleActive || isOpen
-                                    ? "bg-blue-600 text-white"
-                                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                                    }`}
-                            >
-                                <ModuleIcon
-                                    size={15}
-                                    className="shrink-0"
-                                />
-
-                                <span className="min-w-0 truncate">
-                                    {module.name}
-                                </span>
-
-                                {isOpen ? (
-                                    <ChevronDown
-                                        size={13}
-                                        className="shrink-0"
-                                    />
-                                ) : (
-                                    <ChevronRight
-                                        size={13}
-                                        className="shrink-0"
-                                    />
-                                )}
-                            </button>
-
-                            {/* Module dropdown */}
-                            {isOpen && (
-                                <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-slate-700 bg-slate-950 p-3 text-white shadow-2xl">
-                                    <div className="mb-3 flex items-center gap-2 border-b border-slate-800 pb-3">
-                                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/20 text-blue-400">
-                                            <ModuleIcon size={17} />
-                                        </div>
-
-                                        <span className="text-sm font-semibold">
-                                            {module.name}
-                                        </span>
-                                    </div>
-
-                                    <div className="space-y-1">
-                                        {module.sections.map((section) =>
-                                            renderSection(section, module.id)
-                                        )}
-                                    </div>
-
-                                    <Link
-                                        href={`/dashboard/modules/${module.id}`}
-                                        onClick={handleNavigation}
-                                        className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-                                    >
-                                        <Grid3X3 size={13} />
-                                        Open {module.name} module
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-        </nav>
+                    <Link
+                      href={`/dashboard/modules/${module.id}`}
+                      onClick={handleNavigation}
+                      className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      <Grid3X3 size={13} />
+                      Open {module.name} module
+                    </Link>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+      </nav>
     );
-}
+  }
 
   // ===================================================
   // COLLAPSED SIDEBAR
@@ -1210,7 +1197,7 @@ function SidebarContent({
         onClick={() => onToggleCollapsed?.()}
         title="Show vertical sidebar"
         aria-label="Show vertical sidebar"
-        className="fixed left-2 top-1/2 z-[150] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-slate-700 bg-slate-950 text-white shadow-xl transition-colors hover:bg-blue-600"
+        className="fixed left-2 top-1/2 z-[150] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-white/20 bg-[#082F87] text-white shadow-xl transition-colors hover:bg-white/20"
       >
         <ChevronRight size={19} />
       </button>
@@ -1226,7 +1213,7 @@ function SidebarContent({
       <header
         data-sidebar-root
         data-erp-sidebar
-        className="relative z-[80] w-full shrink-0 border-b border-slate-800 bg-slate-950 text-white shadow-lg"
+        className="relative z-[80] w-full shrink-0 border-b border-white/15 bg-gradient-to-r from-[#062B78] via-[#082F91] to-[#123EAE] text-white shadow-lg"
       >
         {/* Desktop horizontal navigation */}
         <div className="hidden min-h-12 w-full items-center gap-2 px-3 lg:flex">
@@ -1236,7 +1223,7 @@ function SidebarContent({
             className="flex shrink-0 items-center gap-1.5"
             title="ERP System"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-[10px] font-bold">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/25 bg-white/15 text-[10px] font-bold">
               ERP
             </div>
 
@@ -1245,11 +1232,11 @@ function SidebarContent({
             </span>
           </Link>
 
-          <div className="h-6 w-px shrink-0 bg-slate-700" />
+          <div className="h-6 w-px shrink-0 bg-white/20" />
 
           {renderHorizontalModules()}
 
-          <div className="h-6 w-px shrink-0 bg-slate-700" />
+          <div className="h-6 w-px shrink-0 bg-white/20" />
 
           {renderModeButton()}
 
@@ -1257,7 +1244,7 @@ function SidebarContent({
             type="button"
             onClick={handleLogout}
             title="Logout"
-            className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+            className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
           >
             <LogOut size={14} />
             <span>Logout</span>
@@ -1271,7 +1258,7 @@ function SidebarContent({
             onClick={handleNavigation}
             className="flex min-w-0 items-center gap-2"
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-600 text-[10px] font-bold">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/15 text-[10px] font-bold text-white">
               ERP
             </div>
 
@@ -1288,7 +1275,7 @@ function SidebarContent({
               onClick={() =>
                 setMobileOpen((current) => !current)
               }
-              className="rounded-lg border border-slate-700 p-1.5 text-slate-200 transition-colors hover:bg-slate-800"
+              className="rounded-lg border border-white/20 p-1.5 text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
               aria-label={
                 mobileOpen
                   ? "Close navigation"
@@ -1307,16 +1294,16 @@ function SidebarContent({
 
         {/* Mobile three-level navigation */}
         {mobileOpen && (
-          <div className="border-t border-slate-800 p-2 lg:hidden">
+          <div className="border-t border-white/15 p-2 lg:hidden">
             <div className="max-h-[70dvh] overflow-y-auto overscroll-contain">
               {renderVerticalModules()}
             </div>
 
-            <div className="border-t border-slate-800 pt-2">
+            <div className="border-t border-white/15 pt-2">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
               >
                 <LogOut size={15} />
                 Logout
@@ -1381,18 +1368,17 @@ function SidebarContent({
       <aside
         data-sidebar-root
         data-erp-sidebar
-        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-slate-800 bg-slate-950 text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${mobileOpen
-          ? "translate-x-0"
-          : "-translate-x-full"
-          }`}
+        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-gradient-to-br from-[#062B78] via-[#082F91] to-[#123EAE] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         {/* Sidebar brand */}
         <Link
           href="/dashboard"
           onClick={handleNavigation}
-          className="relative z-20 flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-800 bg-slate-950 px-4"
+          className="relative z-20 flex h-14 shrink-0 items-center gap-2.5 border-b border-white/15 bg-transparent px-4"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/15 text-xs font-bold text-white shadow-sm">
             ERP
           </div>
 
@@ -1401,33 +1387,32 @@ function SidebarContent({
               ERP System
             </h1>
 
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-blue-100/75">
               Enterprise Resource Planning
             </p>
           </div>
         </Link>
 
         {/* Sidebar toolbar */}
-        <div className="relative z-20 flex shrink-0 items-center justify-end gap-2 border-b border-slate-800 bg-slate-950 px-3 py-2">
+        <div className="relative z-20 flex shrink-0 items-center justify-end gap-2 border-b border-white/15 bg-transparent px-3 py-2">
           {renderModeButton()}
-          {/* {renderCollapseButton()} */}
         </div>
 
         {/* Three-level navigation */}
         {renderVerticalModules()}
 
         {/* Sidebar footer */}
-        <div className="relative z-20 shrink-0 border-t border-slate-800 bg-slate-950 p-2">
+        <div className="relative z-20 shrink-0 border-t border-white/15 bg-transparent p-2">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
           >
             <LogOut size={16} />
             <span>Logout</span>
           </button>
 
-          <p className="mt-1.5 text-center text-[10px] text-slate-500">
+          <p className="mt-1.5 text-center text-[10px] text-blue-100/60">
             Developed for your business
           </p>
         </div>
