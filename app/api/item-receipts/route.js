@@ -92,6 +92,22 @@ export async function GET() {
         }
 
         const db = await getTenantDb(user);
+        const dbIdentity = await db.query(`
+    SELECT
+        current_database() AS database_name,
+        current_user AS database_user,
+        inet_server_addr()::TEXT AS server_address,
+        inet_server_port() AS server_port,
+        current_schema() AS schema_name
+`);
+
+console.info(
+    "[ITEM RECEIPTS TENANT DATABASE IDENTITY]",
+    {
+        companyId,
+        ...dbIdentity.rows[0],
+    }
+);
 
         const [
             receiptsResult,
@@ -560,6 +576,23 @@ export async function POST(request) {
         /* ---------------------------------------------------------------- */
 
         const db = await getTenantDb(user);
+
+        const dbIdentity = await db.query(`
+    SELECT
+        current_database() AS database_name,
+        current_user AS database_user,
+        inet_server_addr()::TEXT AS server_address,
+        inet_server_port() AS server_port,
+        current_schema() AS schema_name
+`);
+
+console.info(
+    "[ITEM RECEIPTS TENANT DATABASE IDENTITY]",
+    {
+        companyId,
+        ...dbIdentity.rows[0],
+    }
+);
         client = await db.connect();
 
         await client.query("BEGIN");
