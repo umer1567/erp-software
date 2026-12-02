@@ -885,109 +885,50 @@ html {
 ========================================= */
 
 /* Sidebar base colors */
-[data-erp-sidebar] {
-  background-color: var(--erp-surface) !important;
-  color: var(--erp-text) !important;
-  border-color: var(--erp-border) !important;
-}
+/* =========================================
+   2. LIGHT THEME — PURE WHITE
+========================================= */
 
-/* Replace fixed dark backgrounds */
-[data-erp-sidebar] .bg-slate-950,
-[data-erp-sidebar] .bg-slate-900 {
-  background-color: var(--erp-surface) !important;
-}
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
 
-/* Submenus, selected modules and section backgrounds */
-[data-erp-sidebar] .bg-slate-800 {
-  background-color: var(--erp-blue-light) !important;
-}
+  /* Main backgrounds */
+  --erp-page: #ffffff;
+  --erp-surface: #ffffff;
 
-[data-erp-sidebar] .bg-slate-700 {
-  background-color: var(--erp-border) !important;
-}
+  /* Typography */
+  --erp-text: #1e293b;
+  --erp-muted: #64748b;
 
-/* Theme-aware text */
-[data-erp-sidebar] .text-slate-200,
-[data-erp-sidebar] .text-slate-300,
-[data-erp-sidebar] .text-slate-400,
-[data-erp-sidebar] .text-slate-500 {
-  color: var(--erp-muted) !important;
-}
+  /* Borders */
+  --erp-border: #e5e7eb;
 
-/* Main headings */
-[data-erp-sidebar] .text-white {
-  color: var(--erp-text) !important;
-}
+  /* Blue remains only as an accent */
+  --erp-primary: #2563eb;
+  --erp-primary-hover: #1d4ed8;
 
-/* Keep text white on primary-colored active buttons */
-[data-erp-sidebar] .bg-blue-600,
-[data-erp-sidebar] .hover\:bg-blue-600:hover {
-  background-color: var(--erp-primary) !important;
-}
+  /* Inputs */
+  --erp-input: #ffffff;
 
-[data-erp-sidebar] .bg-blue-600.text-white,
-[data-erp-sidebar] .bg-blue-600 .text-white {
-  color: #ffffff !important;
-}
+  /* Keep green for success indicators */
+  --erp-green: #159b68;
+  --erp-green-light: #ffffff;
 
-/* Active links and icons */
-[data-erp-sidebar] .text-blue-300,
-[data-erp-sidebar] .text-blue-400,
-[data-erp-sidebar] .text-blue-700 {
-  color: var(--erp-primary) !important;
-}
+  /* Remove blue-tinted backgrounds */
+  --erp-blue-light: #ffffff;
 
-/* Hover backgrounds */
-[data-erp-sidebar] .hover\:bg-slate-800:hover {
-  background-color: var(--erp-blue-light) !important;
-}
+  /* Neutral shadows */
+  --erp-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 
-[data-erp-sidebar] .hover\:bg-slate-700:hover {
-  background-color: var(--erp-border) !important;
-}
+  --erp-shadow-hover:
+    0 4px 12px rgba(15, 23, 42, 0.07),
+    0 8px 20px rgba(15, 23, 42, 0.04);
 
-/* Borders throughout the sidebar */
-[data-erp-sidebar] .border-slate-700,
-[data-erp-sidebar] .border-slate-800 {
-  border-color: var(--erp-border) !important;
+  --erp-radius: 16px;
 }
-
-/* Navigation separators */
-[data-erp-sidebar] .bg-slate-700 {
-  background-color: var(--erp-border) !important;
-}
-
-/* Theme selector */
-[data-erp-sidebar] .border-slate-700.bg-slate-900 {
-  background-color: var(--erp-page) !important;
-  border-color: var(--erp-border) !important;
-}
-
-/* Active section */
-[data-erp-sidebar] .bg-blue-600\/20 {
-  background-color: var(--erp-blue-light) !important;
-}
-
-/* Dropdown menus */
-[data-erp-sidebar] .shadow-2xl {
-  box-shadow: var(--erp-shadow-hover) !important;
-}
-
-/* Smooth theme switching */
-[data-erp-sidebar],
-[data-erp-sidebar] * {
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease;
-}
-
-/* Preserve immediate feedback for navigation */
-[data-erp-sidebar] a,
-[data-erp-sidebar] button {
-  -webkit-tap-highlight-color: transparent;
-}
-
 
 /* =========================================================
    PRODUCT MASTER — COMPLETE DARK MODE FIX
@@ -2050,4 +1991,76 @@ html[data-theme="dark"] .sales-returns-page .fixed.inset-0 .bg-white {
 html[data-theme="dark"] .sales-returns-page .print-area,
 html[data-theme="dark"] .sales-returns-page .print-area * {
     color-scheme: light;
+}
+
+/* =========================================
+   19. PURE WHITE LIGHT THEME OVERRIDES
+========================================= */
+
+html[data-theme="light"] body,
+html[data-theme="light"] .erp-page {
+  background: #ffffff !important;
+  color: #1e293b;
+}
+
+/* Remove decorative page gradients */
+html[data-theme="light"] .erp-page-gradient {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+/* White cards and panels */
+html[data-theme="light"] .erp-card,
+html[data-theme="light"] .erp-stat-card,
+html[data-theme="light"] .erp-form-section,
+html[data-theme="light"] .erp-table-wrapper {
+  background: #ffffff;
+  border-color: #e5e7eb;
+}
+
+/* White header */
+html[data-theme="light"] .erp-header {
+  background: #ffffff !important;
+  border-color: #e5e7eb;
+  box-shadow: none;
+}
+
+/* White table headings */
+html[data-theme="light"] .erp-table thead,
+html[data-theme="light"] .stock-report-page thead,
+html[data-theme="light"] .sales-returns-page table thead {
+  background: #ffffff !important;
+  color: #1e293b;
+}
+
+/* White table hover */
+html[data-theme="light"] .erp-table tbody tr:hover,
+html[data-theme="light"] .stock-report-page tbody tr:hover {
+  background: #f8fafc !important;
+}
+/* White statistic icon backgrounds */
+html[data-theme="light"] .erp-stat-icon,
+html[data-theme="light"] .erp-stat-icon-green {
+  background: #ffffff !important;
+}
+
+/* White secondary buttons on hover */
+html[data-theme="light"] .erp-button-outline:hover {
+  background: #f8fafc;
+}
+
+/* White form sections */
+html[data-theme="light"] .erp-form-section {
+  background: #ffffff !important;
+}
+
+/* Neutral selection */
+html[data-theme="light"] ::selection {
+  background: #e5e7eb;
+  color: #1e293b;
+}
+
+/* Neutral scrollbar */
+html[data-theme="light"] {
+  scrollbar-color: #d1d5db #ffffff;
 }

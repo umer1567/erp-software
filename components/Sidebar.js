@@ -979,9 +979,10 @@ function SidebarContent({
   function renderVerticalModules() {
     return (
       <nav
-        aria-label="Main navigation"
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
-      >
+  aria-label="Main navigation"
+  data-erp-vertical-nav
+  className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2"
+>
         <div className="mb-2 flex w-full items-center gap-1">
           <div className="min-w-0 flex-1">
             {renderDashboardLink()}
