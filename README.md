@@ -1,0 +1,2 @@
+# D-GoldenLakeERP
+D:\GoldenLakeERP
