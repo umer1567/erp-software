@@ -1,0 +1,513 @@
+'use client';
+
+import { useMemo, useEffect, useState } from 'react';
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getMonthStart() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+function formatAmount(value) {
+  return Number(value || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function prettyDate(date) {
+  if (!date) return '-';
+  return new Date(`${String(date).slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export default function PurchaseSummaryReportPage() {
+  const [fromDate, setFromDate] = useState(getMonthStart());
+  const [toDate, setToDate] = useState(getToday());
+  const [supplier, setSupplier] = useState('');
+  const [item, setItem] = useState('');
+  const [category, setCategory] = useState('');
+  const [brand, setBrand] = useState('');
+
+  const [filters, setFilters] = useState({
+    suppliers: [],
+    items: [],
+    categories: [],
+    brands: [],
+  });
+
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [searched, setSearched] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  useEffect(() => {
+    loadFilters();
+  }, []);
+
+  async function loadFilters() {
+    try {
+      const response = await fetch('/api/reports/purchase-summary?list=filters');
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Filters load nahi huay');
+      }
+
+      setFilters({
+        suppliers: data.suppliers || [],
+        items: data.items || [],
+        categories: data.categories || [],
+        brands: data.brands || [],
+      });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function loadReport() {
+    if (!fromDate || !toDate) {
+      setError('From Date aur To Date zaroori hain.');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const params = new URLSearchParams();
+
+      if (fromDate) params.set('from', fromDate);
+      if (toDate) params.set('to', toDate);
+      if (supplier) params.set('supplier', supplier);
+      if (item) params.set('item', item);
+      if (category) params.set('category', category);
+      if (brand) params.set('brand', brand);
+
+      const response = await fetch(
+        `/api/reports/purchase-summary?${params.toString()}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Report load nahi hui');
+      }
+
+      setRows(data.rows || []);
+      setSearched(true);
+    } catch (err) {
+      setRows([]);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetFilters() {
+    setFromDate(getMonthStart());
+    setToDate(getToday());
+    setSupplier('');
+    setItem('');
+    setCategory('');
+    setBrand('');
+    setRows([]);
+    setSearched(false);
+    setError('');
+  }
+
+  function openPreview() {
+    if (!searched) {
+      setError('Pehle FIND karein, phir report karein.');
+      return;
+    }
+    setError('');
+    setShowPreview(true);
+  }
+
+  const totalQty = useMemo(
+    () => rows.reduce((sum, row) => sum + Number(row.qty || 0), 0),
+    [rows]
+  );
+
+  const totalGross = useMemo(
+    () => rows.reduce((sum, row) => sum + Number(row.gross_amount || 0), 0),
+    [rows]
+  );
+
+  const supplierLabel =
+    filters.suppliers.find((v) => String(v.id) === String(supplier))?.name ||
+    'All Vendors';
+
+  const itemLabel =
+    filters.items.find((v) => String(v.id) === String(item))?.name ||
+    'All Items';
+
+  const categoryLabel = category || 'All Categories';
+  const brandLabel = brand || 'All Brands';
+
+  // ---------------- PRINT PREVIEW ----------------
+  if (showPreview) {
+    return (
+      <div className="min-h-screen bg-[#eef2f7] p-6">
+        <style>{`
+          @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .sheet { box-shadow: none !important; }
+          }
+        `}</style>
+
+        <div className="no-print mb-5 flex justify-center gap-3">
+          <button
+            onClick={() => window.print()}
+            className="h-10 rounded-lg border border-[#1e5bd8] bg-white px-6 font-semibold text-[#1e5bd8]"
+          >
+            Print
+          </button>
+          <button
+            onClick={() => setShowPreview(false)}
+            className="h-10 rounded-lg bg-[#1e5bd8] px-6 font-semibold text-white"
+          >
+            Close
+          </button>
+        </div>
+
+        <div className="sheet mx-auto max-w-[1320px] border-t-[5px] border-[#2f5fd0] bg-white px-8 py-7 shadow-md">
+          <div className="flex justify-between">
+            <div className="font-serif text-lg font-bold text-blue-900">
+              Golden Lake ERP
+            </div>
+
+            <div className="text-center">
+              <div className="font-serif text-3xl font-bold text-blue-900">
+                Purchase Summary Report
+              </div>
+              <div className="mx-auto my-2 h-[3px] w-[60px] bg-amber-500" />
+              <span className="rounded-full border border-blue-200 px-4 py-1 text-xs font-semibold tracking-widest text-blue-700">
+                PURCHASE REPORT
+              </span>
+            </div>
+
+            <div className="text-right text-sm leading-7 text-slate-600">
+              <div>Printed by: admin</div>
+              <div>Print Date: {new Date().toLocaleDateString('en-GB')}</div>
+            </div>
+          </div>
+
+          <hr className="my-6 border-slate-200" />
+
+          <div className="grid grid-cols-2 gap-5">
+            <Box title="Report Period & Filters:">
+              <Line k="From Date:" v={prettyDate(fromDate)} />
+              <Line k="To Date:" v={prettyDate(toDate)} />
+              <Line k="Vendor:" v={supplierLabel} />
+              <Line k="Item:" v={itemLabel} />
+              <Line k="Item Category:" v={categoryLabel} />
+              <Line k="Item Brand:" v={brandLabel} />
+            </Box>
+
+            <Box title="Summary:">
+              <Line k="Total Items:" v={rows.length} />
+              <Line k="Total Quantity:" v={formatAmount(totalQty)} />
+              <Line k="Total Gross Amount:" v={formatAmount(totalGross)} />
+            </Box>
+          </div>
+
+          <div className="my-6 text-xs font-bold tracking-widest text-blue-700">
+            PURCHASE SUMMARY REPORT
+          </div>
+
+          <table className="w-full border-collapse text-[12px]">
+            <thead>
+              <tr className="border-b-2 border-blue-200 bg-blue-50">
+                <th className="p-2 text-left uppercase">S.No</th>
+                <th className="p-2 text-left uppercase">Item</th>
+                <th className="p-2 text-left uppercase">Item Description</th>
+                <th className="p-2 text-right uppercase">Qty</th>
+                <th className="p-2 text-right uppercase">Rate</th>
+                <th className="p-2 text-right uppercase">Gross Amount</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {rows.map((row, index) => (
+                <DataRow
+                  key={`${row.item_key}-${index}`}
+                  row={row}
+                  index={index}
+                  pad="p-2"
+                  border="border-b border-slate-200"
+                />
+              ))}
+
+              <tr className="border-t-2 border-blue-200 bg-blue-50 font-bold">
+                <td className="p-2" colSpan={3}>Report Total:</td>
+                <td className="p-2 text-right">{formatAmount(totalQty)}</td>
+                <td className="p-2"></td>
+                <td className="p-2 text-right">{formatAmount(totalGross)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="mt-6 text-center text-xs text-slate-400">
+            Golden Lake ERP — Purchase Summary Report
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------------- MAIN SCREEN ----------------
+  const inputCls =
+    'h-10 w-full rounded-lg border border-[#d5dae3] bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-400';
+
+  return (
+    <div className="p-6 text-slate-900">
+      <div className="rounded-2xl border border-[#e3e7ee] bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h1 className="text-2xl font-semibold text-slate-900">Purchase Summary Report</h1>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="h-9 rounded-lg border border-[#d5dae3] bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            ↺ Reset
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#e3e7ee] bg-[#f8f9fc] p-4">
+          <Field label="From Date *">
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="To Date *">
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="Vendor">
+            <Select
+              value={supplier}
+              onChange={setSupplier}
+              list={filters.suppliers}
+              valueKey="id"
+              allLabel="All Vendors"
+            />
+          </Field>
+
+          <Field label="Item">
+            <Select
+              value={item}
+              onChange={setItem}
+              list={filters.items}
+              valueKey="id"
+              allLabel="All Items"
+            />
+          </Field>
+
+          <Field label="Item Category">
+            <Select
+              value={category}
+              onChange={setCategory}
+              list={filters.categories}
+              valueKey="name"
+              allLabel="All Categories"
+            />
+          </Field>
+
+          <Field label="Item Brand">
+            <Select
+              value={brand}
+              onChange={setBrand}
+              list={filters.brands}
+              valueKey="name"
+              allLabel="All Brands"
+            />
+          </Field>
+
+          <button
+            type="button"
+            onClick={loadReport}
+            disabled={loading || !fromDate || !toDate}
+            className="flex h-10 items-center gap-2 rounded-lg bg-[#1d4fd7] px-5 text-sm font-bold tracking-wide text-white hover:bg-[#1a44b8] disabled:opacity-60"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            {loading ? 'LOADING...' : 'FIND'}
+          </button>
+
+          <button
+            type="button"
+            onClick={openPreview}
+            disabled={!rows.length}
+            className="flex h-10 items-center gap-2 rounded-lg border border-[#d5dae3] bg-white px-5 text-sm font-bold tracking-wide text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z" />
+            </svg>
+            REPORT
+          </button>
+        </div>
+
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+
+        {!searched ? (
+          <div className="mt-4 rounded-xl border border-dashed border-[#cfd6e4] bg-[#f8f9fc] px-4 py-16 text-center">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#e8eefc] text-[#4f6bdc]">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+              </svg>
+            </div>
+            <p className="text-base font-semibold text-slate-800">
+              Choose your filters to begin
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Set the options above, then click Find to load the report.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4">
+            <div className="mb-3 flex items-center justify-end">
+              <span className="text-sm text-slate-600">Total Row Count {rows.length}</span>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-[#e3e7ee]">
+              <table className="w-full min-w-[850px] text-sm text-slate-900">
+                <thead className="bg-[#f3f5fa] text-left text-slate-600">
+                  <tr>
+                    <th className="px-3 py-2.5 text-left font-semibold">S.No</th>
+                    <th className="px-3 py-2.5 text-left font-semibold">Item</th>
+                    <th className="px-3 py-2.5 text-left font-semibold">Item Description</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Qty</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Rate</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Gross Amount</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-8 text-center text-slate-500">
+                        No data found
+                      </td>
+                    </tr>
+                  )}
+
+                  {rows.map((row, index) => (
+                    <DataRow
+                      key={`${row.item_key}-${index}`}
+                      row={row}
+                      index={index}
+                      pad="px-3 py-2"
+                      border="border-t border-[#e3e7ee]"
+                    />
+                  ))}
+
+                  {rows.length > 0 && (
+                    <tr className="border-t border-[#cfd6e4] bg-[#eaeef7] font-semibold text-slate-900">
+                      <td className="px-3 py-2.5" colSpan={3}>Report Total:</td>
+                      <td className="px-3 py-2.5 text-right">{formatAmount(totalQty)}</td>
+                      <td className="px-3 py-2.5"></td>
+                      <td className="px-3 py-2.5 text-right">{formatAmount(totalGross)}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-3 text-sm text-blue-600">
+              <button type="button" onClick={openPreview} className="hover:underline">
+                Print
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 rounded-lg bg-[#1e5bd8] px-4 py-3 text-center text-sm text-white">
+        © 2026 <span className="font-semibold text-yellow-300">Golden Lake ERP</span>. All Rights Reserved.
+      </div>
+    </div>
+  );
+}
+
+// ---------------- HELPERS ----------------
+
+function DataRow({ row, index, pad, border }) {
+  return (
+    <tr className={border}>
+      <td className={pad}>{index + 1}</td>
+      <td className={pad}>{row.item}</td>
+      <td className={pad}>{row.item_description}</td>
+      <td className={`${pad} text-right`}>{formatAmount(row.qty)}</td>
+      <td className={`${pad} text-right`}>{formatAmount(row.rate)}</td>
+      <td className={`${pad} text-right`}>{formatAmount(row.gross_amount)}</td>
+    </tr>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <div className="flex min-w-[150px] flex-1 flex-col gap-1.5">
+      <label className="text-xs font-semibold text-slate-700">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function Select({ value, onChange, list, valueKey, allLabel }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="h-10 w-full rounded-lg border border-[#d5dae3] bg-white px-3 text-sm text-slate-800 outline-none hover:border-[#b9c2d3] focus:border-blue-400"
+    >
+      <option value="">{allLabel}</option>
+      {list.map((x, i) => (
+        <option key={`${x[valueKey]}-${i}`} value={x[valueKey]}>
+          {x.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Box({ title, children }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-[#d6e0f5]">
+      <div className="bg-[#e8eefb] px-4 py-3 font-serif font-bold text-blue-900">
+        {title}
+      </div>
+      <div className="px-4 py-3">{children}</div>
+    </div>
+  );
+}
+
+function Line({ k, v }) {
+  return (
+    <div className="flex text-[13px] leading-[30px]">
+      <span className="w-[190px] shrink-0 text-slate-500">{k}</span>
+      <span className="font-bold">{v}</span>
+    </div>
+  );
+}
