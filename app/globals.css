@@ -1875,3 +1875,66 @@ html[data-theme="dark"] #pos-invoice-print * {
 html[data-theme="dark"] #pos-invoice-print {
   background-color: #ffffff !important;
 }
+
+/* =========================================
+   FIXED BLUE SIDEBAR (all themes)
+========================================= */
+html [data-erp-sidebar] {
+  --sb-bg: #022ea0;
+  --sb-hover: rgba(255, 255, 255, 0.10);
+  --sb-active: #0b3fc4;
+  --sb-line: rgba(255, 255, 255, 0.14);
+  --sb-text: rgba(255, 255, 255, 0.88);
+
+  background-color: var(--sb-bg) !important;
+  color: #ffffff !important;
+  border-color: var(--sb-line) !important;
+}
+
+html [data-erp-sidebar] .bg-slate-950,
+html [data-erp-sidebar] .bg-slate-900 {
+  background-color: var(--sb-bg) !important;
+}
+
+html [data-erp-sidebar] .bg-slate-800,
+html [data-erp-sidebar] .hover\:bg-slate-800:hover {
+  background-color: var(--sb-hover) !important;
+}
+
+html [data-erp-sidebar] .bg-slate-700,
+html [data-erp-sidebar] .hover\:bg-slate-700:hover {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html [data-erp-sidebar] .bg-blue-600,
+html [data-erp-sidebar] .hover\:bg-blue-600:hover {
+  background-color: var(--sb-active) !important;
+}
+
+html [data-erp-sidebar] .bg-blue-600\/20 {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html [data-erp-sidebar] .text-slate-200,
+html [data-erp-sidebar] .text-slate-300,
+html [data-erp-sidebar] .text-slate-400,
+html [data-erp-sidebar] .text-slate-500 {
+  color: var(--sb-text) !important;
+}
+
+html [data-erp-sidebar] .text-white,
+html [data-erp-sidebar] .text-blue-300,
+html [data-erp-sidebar] .text-blue-400,
+html [data-erp-sidebar] .text-blue-700 {
+  color: #ffffff !important;
+}
+
+html [data-erp-sidebar] .border-slate-700,
+html [data-erp-sidebar] .border-slate-800 {
+  border-color: var(--sb-line) !important;
+}
+
+html [data-erp-sidebar] .border-slate-700.bg-slate-900 {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border-color: var(--sb-line) !important;
+}

@@ -29,6 +29,7 @@ import {
   ChevronRight,
   Menu,
   X,
+ ChevronLeft,
   PanelsTopLeft,
   PanelLeft,
   ShieldAlert,
@@ -107,7 +108,8 @@ const ROUTE_PERMISSION_KEYS = {
 "/dashboard/employee-form": "hr_leads",
 "/dashboard/hr/leads/employee-attendance": "hr_leads",
 "/dashboard/hr/salary-jv": "hr_leads",
-"/dashboard/hr/employee-ledger": "hr_leads",
+"/dashboard/hr/employee-ledger":
+ "hr_leads",
 "/dashboard/hr/departments": "hr_leads",
 "/dashboard/hr/designations": "hr_leads",
  "/dashboard/hr/payment": "hr_leads",
@@ -345,12 +347,35 @@ function SidebarContent({
   const [openSection, setOpenSection] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [compactSidebar, setCompactSidebar] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const hoverCloseTimer = useRef(null);
   const permissionControllerRef = useRef(null);
 
   const layoutMode = savedMode ?? mode;
   const isHorizontal = layoutMode === "horizontal";
+    useEffect(() => {
+    try {
+      setSidebarCollapsed(
+        window.localStorage.getItem("erp-sidebar-collapsed") === "1"
+      );
+    } catch (error) {
+      console.error("Could not read sidebar state:", error);
+    }
+  }, []);
+
+  function toggleSidebarCollapsed(next) {
+    setSidebarCollapsed(next);
+
+    try {
+      window.localStorage.setItem(
+        "erp-sidebar-collapsed",
+        next ? "1" : "0"
+      );
+    } catch (error) {
+      console.error("Could not save sidebar state:", error);
+    }
+  }
 
   const loadPermissions = useCallback(async () => {
     permissionControllerRef.current?.abort();
@@ -901,8 +926,20 @@ function SidebarContent({
         className="relative z-0 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 py-1"
       >
         <div className="flex w-full flex-col gap-1">
-          <div className="w-full">
-            {renderDashboardLink()}
+                    <div className="flex w-full items-center gap-1.5">
+            <div className="min-w-0 flex-1">
+              {renderDashboardLink()}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => toggleSidebarCollapsed(true)}
+              title="Hide sidebar"
+              aria-label="Hide sidebar"
+              className="hidden shrink-0 items-center justify-center rounded-lg p-2 text-white hover:bg-slate-800 md:flex"
+            >
+              <ChevronLeft size={18} />
+            </button>
           </div>
 
           {renderPermissionStatus()}
@@ -1294,9 +1331,9 @@ function SidebarContent({
       )}
 
       <aside
-        data-sidebar-root
+        data-sidebar-
         data-erp-sidebar
-        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-[min(320px,calc(100vw-1rem))] min-w-[220px] shrink-0 flex-col overflow-hidden overscroll-none border-r border-slate-800 bg-slate-950 text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-max md:max-w-[320px] ${
+        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-[min(320px,calc(100vw-1rem))] min-w-[220px] shrink-0 flex-col overflow-hidden overscroll-none border-r border-slate-800 bg-slate-950 text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-max md:max-w-[320px] ${sidebarCollapsed ? "md:hidden" : ""} ${
           mobileOpen
             ? "translate-x-0"
             : "-translate-x-full"
@@ -1343,6 +1380,17 @@ function SidebarContent({
           </p>
         </div>
       </aside>
+            {sidebarCollapsed && (
+        <button
+          type="button"
+          onClick={() => toggleSidebarCollapsed(false)}
+          title="Show sidebar"
+          aria-label="Show sidebar"
+          className="fixed left-0 top-24 z-[60] hidden items-center justify-center rounded-r-lg bg-[#022ea0] p-2 text-white shadow-lg md:flex"
+        >
+          <ChevronRight size={18} />
+        </button>
+      )}
     </>
   );
 }
