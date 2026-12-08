@@ -146,16 +146,16 @@ const ROUTE_PERMISSION_KEYS = {
 };
 
 
-
 const PERMISSION_KEY_ALIASES = {
-
-   
-   
   "/dashboard/reports/stock": ["stock_report", "stock"],
   "/dashboard/reports/sales": ["sales_report"],
   "/dashboard/reports/purchases": [
     "purchase_report",
     "purchase_dashboard",
+  ],
+
+  "/dashboard/transaction-auto-number": [
+    "transaction_auto_number",
   ],
 };
 
