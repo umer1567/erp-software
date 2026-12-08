@@ -65,6 +65,10 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/stock-adjustment": "stock_adjustment",
   "/dashboard/items-ledger": "items_ledger",
   "/dashboard/reports/stock": "stock_report",
+    "/dashboard/reports/items-closing": "stock_report",
+  "/dashboard/reports/stock-movement": "stock_report",
+  "/dashboard/reports/inventory-profit-margin": "stock_report",
+  "/dashboard/reports/store-wise-closing-balance": "stock_report",
 
   // Customers
   "/dashboard/customers": "customers",
