@@ -130,6 +130,11 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/stock-adjustment": "warehouse",
   "/dashboard/items-ledger": "items_ledger",
   "/dashboard/reports/stock": "warehouse",
+  "/dashboard/reports/items-closing": "stock_report", // NEW
+  "/dashboard/reports/stock-movement": "stock_report", // NEW
+  "/dashboard/reports/inventory-profit-margin": "stock_report", // NEW
+  "/dashboard/reports/store-wise-closing-balance": "stock_report", // NEW
+  "/dashboard/stock-transfer": "warehouse", // NEW
 
   // Customers
   "/dashboard/customers": "customers",
@@ -198,8 +203,10 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/receivable": "receivable",
   "/dashboard/payable": "payable",
   "/dashboard/reports/profit-loss": "profit_loss",
+  "/dashboard/reports/profit-loss-statement": "profit_loss", // NEW
   "/dashboard/reports/balance-sheet": "balance_sheet",
 };
+
 
 const PERMISSION_KEY_ALIASES = {
   "/dashboard/reports/stock": ["stock_report", "stock"],
