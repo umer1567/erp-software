@@ -767,11 +767,11 @@ export default function PurchaseDetailLedgerPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 p-4 md:p-6">
+        <div className="erp-listing-bg min-h-screen p-4 md:p-6">
             <div className="mx-auto max-w-7xl space-y-6">
 
                 {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="erp-gradient-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3">
                         <Link
                             href="/dashboard"

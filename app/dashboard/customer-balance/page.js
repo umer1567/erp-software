@@ -28,11 +28,10 @@ import {
 
 const PERMISSION_KEY = "customer_balance";
 
-const cardClass =
-  "rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900";
+const cardClass = "bg-transparent";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600";
+  "w-full border border-slate-200 bg-transparent py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 dark:border-slate-700 dark:text-slate-100";
 
 const headingClass = "text-sm font-medium text-slate-500 dark:text-slate-400";
 
@@ -88,7 +87,7 @@ function getBalanceStatus(balance) {
     return {
       label: "Receivable",
       className:
-        "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-500/20",
+        "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400",
       dotClass: "bg-rose-500",
     };
   }
@@ -97,7 +96,7 @@ function getBalanceStatus(balance) {
     return {
       label: "Advance",
       className:
-        "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20",
+        "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400",
       dotClass: "bg-blue-500",
     };
   }
@@ -105,7 +104,7 @@ function getBalanceStatus(balance) {
   return {
     label: "Settled",
     className:
-      "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20",
+      "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
     dotClass: "bg-emerald-500",
   };
 }
@@ -186,10 +185,8 @@ function SummaryCard({
   isCount = false,
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900">
-      <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-slate-100/70 transition-transform duration-500 group-hover:scale-125 dark:bg-slate-800/60" />
-
-      <div className="relative flex items-start justify-between gap-3">
+    <div className="relative bg-transparent p-5 transition">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={headingClass}>{title}</p>
 
@@ -207,9 +204,9 @@ function SummaryCard({
         </div>
 
         <div
-          className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center ${iconBg}`}
         >
-          <Icon className={`h-6 w-6 ${iconColor}`} />
+          <Icon className={`h-5 w-5 ${iconColor}`} />
         </div>
       </div>
     </div>
@@ -231,7 +228,7 @@ function LoadingSkeleton() {
           {Array.from({ length: 7 }, (__, cellIndex) => (
             <div
               key={cellIndex}
-              className="h-10 rounded-lg bg-slate-100 dark:bg-slate-800"
+              className="h-10 bg-slate-100 dark:bg-slate-800"
             />
           ))}
         </div>
@@ -247,8 +244,8 @@ function LoadingSkeleton() {
 function AccessDenied({ message }) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-slate-50/70 px-4 py-10 dark:bg-slate-950">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl dark:border-slate-700 dark:bg-slate-900">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+      <div className="w-full max-w-lg bg-transparent p-8 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
           <LockKeyhole className="h-8 w-8" />
         </div>
 
@@ -290,26 +287,26 @@ export default function CustomerBalancePage() {
   const [showColumnsMenu, setShowColumnsMenu] = useState(false);
 
   const visibleColumnCount = CUSTOMER_BALANCE_COLUMNS.filter(
-  (column) => visibleColumns[column.key]
-).length;
+    (column) => visibleColumns[column.key]
+  ).length;
 
-const toggleBalanceColumn = (key) => {
-  setVisibleColumns((previous) => {
-    const count = CUSTOMER_BALANCE_COLUMNS.filter(
-      (column) => previous[column.key]
-    ).length;
+  const toggleBalanceColumn = (key) => {
+    setVisibleColumns((previous) => {
+      const count = CUSTOMER_BALANCE_COLUMNS.filter(
+        (column) => previous[column.key]
+      ).length;
 
-    // Never allow the final visible column to be unchecked.
-    if (previous[key] && count <= 1) {
-      return previous;
-    }
+      // Never allow the final visible column to be unchecked.
+      if (previous[key] && count <= 1) {
+        return previous;
+      }
 
-    return {
-      ...previous,
-      [key]: !previous[key],
-    };
-  });
-};
+      return {
+        ...previous,
+        [key]: !previous[key],
+      };
+    });
+  };
 
   const showAllBalanceColumns = () => {
     setVisibleColumns({ ...DEFAULT_BALANCE_COLUMNS });
@@ -616,75 +613,72 @@ const toggleBalanceColumn = (key) => {
   // =======================================================
 
   return (
-    <div className="min-h-screen space-y-6 bg-slate-50/70 pb-8 dark:bg-slate-950">
-      {/* PAGE HEADER */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-900 p-6 text-white shadow-xl shadow-blue-950/10 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -right-4 -top-12 h-52 w-52 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
+    <div className="erp-listing-bg min-h-screen pb-8 text-slate-900 dark:bg-slate-950 dark:text-white">
+     
+{/* PAGE HEADER */}
+<section className="erp-gradient-header overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-emerald-600 px-6 py-6 text-white shadow-lg sm:px-8 sm:py-8">
+  <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div className="max-w-2xl">
+      <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-blue-100">
+        <Activity className="h-4 w-4" />
+        CUSTOMER FINANCIALS
+      </div>
 
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-blue-100">
-              <Activity className="h-3.5 w-3.5" />
-              CUSTOMER FINANCIALS
-            </div>
+      <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        Customer Balance
+      </h1>
 
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Customer Balance
-            </h1>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-blue-50 sm:text-base">
+        Monitor customer receivables, sales, payments and outstanding
+        balances from one organized financial dashboard.
+      </p>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100/80 sm:text-base">
-              Monitor customer receivables, sales, payments and outstanding
-              balances from one organized financial dashboard.
-            </p>
+      <div className="mt-5 flex flex-wrap gap-5 text-xs text-white sm:text-sm">
+        <span className="inline-flex items-center gap-2">
+          <Users className="h-4 w-4 text-blue-100" />
+          {formatInteger(balances.length)} customers
+        </span>
 
-            <div className="mt-5 flex flex-wrap gap-3 text-xs text-blue-100/90 sm:text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
-                <Users className="h-4 w-4" />
-                {formatInteger(balances.length)} customers
-              </span>
+        <span className="inline-flex items-center gap-2">
+          <Clock3 className="h-4 w-4 text-blue-100" />
+          {lastUpdated
+            ? `Updated ${lastUpdated.toLocaleTimeString("en-PK", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`
+            : "Waiting for data"}
+        </span>
+      </div>
+    </div>
 
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
-                <Clock3 className="h-4 w-4" />
-                {lastUpdated
-                  ? `Updated ${lastUpdated.toLocaleTimeString("en-PK", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}`
-                  : "Waiting for data"}
-              </span>
-            </div>
-          </div>
+    <div className="flex flex-wrap gap-3">
+      <button
+        type="button"
+        onClick={exportCSV}
+        disabled={loading || filteredBalances.length === 0}
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Download className="h-4 w-4" />
+        Export CSV
+      </button>
 
-          <div className="flex flex-wrap gap-3 lg:max-w-xs lg:justify-end">
-            <button
-              type="button"
-              onClick={exportCSV}
-              disabled={loading || filteredBalances.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" />
-              Export CSV
-            </button>
-
-            <button
-              type="button"
-              onClick={() => loadBalances({ silent: true })}
-              disabled={loading || refreshing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-blue-950 shadow-lg transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </section>
+      <button
+        type="button"
+        onClick={() => loadBalances({ silent: true })}
+        disabled={loading || refreshing}
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <RefreshCw
+          className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+        />
+        Refresh
+      </button>
+    </div>
+  </div>
+</section>
 
       {/* SUMMARY CARDS */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-0 border-y border-slate-200/80 sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-800">
         <SummaryCard
           title="Total Customers"
           value={balances.length}
@@ -727,10 +721,10 @@ const toggleBalanceColumn = (key) => {
       </section>
 
       {/* CUSTOMER STATUS SUMMARY */}
-      <section className={`${cardClass} p-4 sm:p-5`}>
+      <section className="border-b border-slate-200/80 px-6 py-5 sm:px-8 dark:border-slate-800">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-center gap-3 rounded-xl bg-rose-50/80 p-4 dark:bg-rose-500/5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+          <div className="flex items-center gap-3 bg-rose-50/80 p-4 dark:bg-rose-500/5">
+            <div className="flex h-10 w-10 items-center justify-center bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div>
@@ -743,8 +737,8 @@ const toggleBalanceColumn = (key) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl bg-blue-50/80 p-4 dark:bg-blue-500/5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+          <div className="flex items-center gap-3 bg-blue-50/80 p-4 dark:bg-blue-500/5">
+            <div className="flex h-10 w-10 items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
               <ArrowUpRight className="h-5 w-5" />
             </div>
             <div>
@@ -757,8 +751,8 @@ const toggleBalanceColumn = (key) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl bg-emerald-50/80 p-4 dark:bg-emerald-500/5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+          <div className="flex items-center gap-3 bg-emerald-50/80 p-4 dark:bg-emerald-500/5">
+            <div className="flex h-10 w-10 items-center justify-center bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
@@ -777,7 +771,7 @@ const toggleBalanceColumn = (key) => {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-300"
+          className="flex items-start gap-3 border-y border-red-200 bg-red-50 px-5 py-4 text-red-800 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-300"
         >
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <div className="min-w-0 flex-1">
@@ -788,7 +782,7 @@ const toggleBalanceColumn = (key) => {
             type="button"
             onClick={() => setError("")}
             aria-label="Dismiss error"
-            className="rounded-lg p-1 transition hover:bg-red-100 dark:hover:bg-red-900/50"
+            className="p-1 transition hover:bg-red-100 dark:hover:bg-red-900/50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -796,11 +790,11 @@ const toggleBalanceColumn = (key) => {
       )}
 
       {/* CUSTOMER BALANCE TABLE */}
-      <section className={`${cardClass} relative z-20 overflow-visible`}>
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 dark:border-slate-800 sm:p-6">
+      <section className="relative z-20 overflow-visible bg-transparent">
+        <div className="flex flex-col gap-4 border-b border-slate-200/80 px-6 py-5 sm:px-8 dark:border-slate-800">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+              <div className="flex h-10 w-10 items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
                 <FileSearch className="h-5 w-5" />
               </div>
 
@@ -814,8 +808,8 @@ const toggleBalanceColumn = (key) => {
               </div>
             </div>
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="inline-flex w-fit items-center gap-2 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="h-2 w-2 bg-emerald-500" />
               {filteredBalances.length} result
               {filteredBalances.length === 1 ? "" : "s"}
             </span>
@@ -840,7 +834,7 @@ const toggleBalanceColumn = (key) => {
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -871,7 +865,7 @@ const toggleBalanceColumn = (key) => {
                 onClick={() => setShowColumnsMenu((previous) => !previous)}
                 aria-expanded={showColumnsMenu}
                 aria-label="Choose visible columns"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex w-full items-center justify-center gap-2 border border-slate-200 bg-transparent px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Activity className="h-4 w-4" />
                 Columns
@@ -884,7 +878,7 @@ const toggleBalanceColumn = (key) => {
               </button>
 
               {showColumnsMenu && (
-                <div className="absolute right-0 top-full z-[100] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-slate-900">
+                <div className="absolute right-0 top-full z-[100] mt-2 w-72 max-w-[calc(100vw-2rem)] border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
                   {/* DROPDOWN HEADER */}
                   <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
                     <div>
@@ -901,7 +895,7 @@ const toggleBalanceColumn = (key) => {
                     <button
                       type="button"
                       onClick={showAllBalanceColumns}
-                      className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                      className="shrink-0 px-2 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
                     >
                       Show All
                     </button>
@@ -920,18 +914,18 @@ const toggleBalanceColumn = (key) => {
                       return (
                         <label
                           key={column.key}
-                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                          className={`flex items-center gap-3 px-3 py-2.5 text-sm transition ${
                             isLastVisible
                               ? "cursor-not-allowed bg-blue-50 dark:bg-blue-500/10"
                               : "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
                           }`}
                         >
                           <input
-  type="checkbox"
-  checked={Boolean(visibleColumns[column.key])}
-  onChange={() => toggleBalanceColumn(column.key)}
-  className="h-4 w-4 cursor-pointer accent-blue-600"
-/>
+                            type="checkbox"
+                            checked={Boolean(visibleColumns[column.key])}
+                            onChange={() => toggleBalanceColumn(column.key)}
+                            className="h-4 w-4 cursor-pointer accent-blue-600"
+                          />
 
                           <span
                             className={`font-medium ${
@@ -942,23 +936,10 @@ const toggleBalanceColumn = (key) => {
                           >
                             {column.label}
                           </span>
-
-                          {/* {isLastVisible && (
-                            <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">
-                              Required
-                            </span>
-                          )} */}
                         </label>
                       );
                     })}
                   </div>
-
-                  {/* DROPDOWN FOOTER */}
-                  {/* <div className="mt-2 border-t border-slate-100 pt-2 dark:border-slate-800">
-                    <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
-                      At least one column must remain visible.
-                    </p>
-                  </div> */}
                 </div>
               )}
             </div>
@@ -971,7 +952,7 @@ const toggleBalanceColumn = (key) => {
                 setStatusFilter("ALL");
               }}
               disabled={!search && statusFilter === "ALL"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="inline-flex items-center justify-center gap-2 border border-slate-200 bg-transparent px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <X className="h-4 w-4" />
               Clear Filters
@@ -984,7 +965,7 @@ const toggleBalanceColumn = (key) => {
           <LoadingSkeleton />
         ) : error && balances.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 dark:bg-red-500/10">
+            <div className="flex h-14 w-14 items-center justify-center bg-red-50 dark:bg-red-500/10">
               <AlertCircle className="h-7 w-7 text-red-500" />
             </div>
 
@@ -1000,7 +981,7 @@ const toggleBalanceColumn = (key) => {
             <button
               type="button"
               onClick={() => loadBalances()}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className="mt-5 inline-flex items-center gap-2 bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               <RefreshCw className="h-4 w-4" />
               Try again
@@ -1008,7 +989,7 @@ const toggleBalanceColumn = (key) => {
           </div>
         ) : filteredBalances.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <div className="flex h-14 w-14 items-center justify-center bg-slate-100 dark:bg-slate-800">
               <Search className="h-7 w-7 text-slate-400" />
             </div>
 
@@ -1029,7 +1010,7 @@ const toggleBalanceColumn = (key) => {
                   setSearch("");
                   setStatusFilter("ALL");
                 }}
-                className="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                className="mt-4 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 Show all customers
               </button>
@@ -1039,7 +1020,7 @@ const toggleBalanceColumn = (key) => {
           <div className="max-h-[600px] w-full overflow-auto">
             <table className="w-full min-w-full table-auto">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/80">
+                <tr className="bg-slate-100/70 dark:bg-slate-800/80">
                   {CUSTOMER_BALANCE_COLUMNS.filter(
                     (column) => visibleColumns[column.key]
                   ).map((column) => (
@@ -1070,12 +1051,12 @@ const toggleBalanceColumn = (key) => {
                   return (
                     <tr
                       key={customer.customer_id}
-                      className="border-t border-slate-100 transition-colors hover:bg-blue-50/40 dark:border-slate-800 dark:hover:bg-slate-800/50"
+                      className="border-t border-slate-200/70 transition-colors hover:bg-blue-50/40 dark:border-slate-800 dark:hover:bg-slate-800/50"
                     >
                       {visibleColumns.customer && (
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-xs font-bold text-white shadow-sm">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-blue-600 text-xs font-bold text-white">
                               {getInitials(customer.customer_name)}
                             </div>
 
@@ -1137,10 +1118,10 @@ const toggleBalanceColumn = (key) => {
                       {visibleColumns.status && (
                         <td className="px-5 py-4">
                           <span
-                            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold ${status.className}`}
+                            className={`inline-flex items-center gap-2 whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold ${status.className}`}
                           >
                             <span
-                              className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`}
+                              className={`h-1.5 w-1.5 ${status.dotClass}`}
                             />
                             {status.label}
                           </span>
@@ -1152,7 +1133,7 @@ const toggleBalanceColumn = (key) => {
               </tbody>
 
               <tfoot>
-                <tr className="border-t-2 border-slate-200 bg-slate-100/80 dark:border-slate-700 dark:bg-slate-800">
+                <tr className="border-t border-slate-300 bg-slate-100/70 dark:border-slate-700 dark:bg-slate-800">
                   {(visibleColumns.customer || visibleColumns.phone) && (
                     <td
                       colSpan={
@@ -1202,7 +1183,7 @@ const toggleBalanceColumn = (key) => {
 
         {/* TABLE FOOTER */}
         {!loading && !error && balances.length > 0 && (
-          <div className="flex flex-col gap-2 border-t border-slate-100 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-2 border-t border-slate-200 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <span>
               Showing {filteredBalances.length} of {balances.length} customers
             </span>
@@ -1216,7 +1197,7 @@ const toggleBalanceColumn = (key) => {
       </section>
 
       {/* BALANCE GUIDE */}
-      <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-xs leading-5 text-blue-800 dark:border-blue-900/40 dark:bg-blue-500/5 dark:text-blue-300">
+      <div className="flex items-start gap-2 border-t border-blue-100 bg-blue-50/50 px-6 py-4 text-xs leading-5 text-blue-800 dark:border-blue-900/40 dark:bg-blue-500/5 dark:text-blue-300 sm:px-8">
         <CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0" />
 
         <p>

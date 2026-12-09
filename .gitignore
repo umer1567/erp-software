@@ -42,3 +42,15 @@ next-env.d.ts
 
 # Local database backups
 /database-backups/
+
+# Database backup files
+*.dump
+*.backup
+*.bak
+
+# Local review and audit reports
+erp-code-review.txt
+erp-permissions-audit.txt
+erp-review.txt
+erp_system_schema_review.sql
+tenant-columns.csv

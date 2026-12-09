@@ -738,7 +738,7 @@ export default function AssemblyUnbuildDetailPage() {
                             </label>
                             <input
                                 type="number"
-                                min="1"
+                                min="0.000001"
                                 step="any"
                                 value={form.unbuildQuantity}
                                 onChange={(event) =>

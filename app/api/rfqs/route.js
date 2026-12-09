@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import pool, { getTenantDb } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,205 +10,150 @@ const SOURCE_PROCUREMENT = "PROCUREMENT_REQUISITION";
 const SOURCE_DIRECT = "DIRECT";
 
 const ALLOWED_SOURCE_TYPES = [
-    SOURCE_PURCHASE,
-    SOURCE_PROCUREMENT,
-    SOURCE_DIRECT,
+  SOURCE_PURCHASE,
+  SOURCE_PROCUREMENT,
+  SOURCE_DIRECT,
 ];
 
 const ALLOWED_STATUSES = [
-    "DRAFT",
-    "APPROVED",
-    "SENT",
-    "PARTIALLY_RECEIVED",
-    "RECEIVED",
-    "CLOSED",
-    "CANCELLED",
+  "DRAFT",
+  "APPROVED",
+  "SENT",
+  "PARTIALLY_RECEIVED",
+  "RECEIVED",
+  "CLOSED",
+  "CANCELLED",
 ];
 
 function getErrorStatus(error) {
-    if (error.message === "UNAUTHORIZED") return 401;
-    if (error.message === "FORBIDDEN") return 403;
-    if (error.statusCode) return error.statusCode;
-    if (error.code === "23505") return 409;
-    if (error.code === "23503" || error.code === "23514") return 400;
-    return 500;
+  if (error.message === "UNAUTHORIZED") return 401;
+  if (error.message === "FORBIDDEN") return 403;
+  if (error.statusCode) return error.statusCode;
+  if (error.code === "23505") return 409;
+  if (error.code === "23503" || error.code === "23514") return 400;
+  return 500;
 }
 
 function getErrorMessage(error) {
-    if (error.message === "UNAUTHORIZED") return "Please log in.";
+  if (error.message === "UNAUTHORIZED") return "Please log in.";
 
-    if (error.message === "FORBIDDEN") {
-        return "You do not have permission to perform this action.";
-    }
+  if (error.message === "FORBIDDEN") {
+    return "You do not have permission to perform this action.";
+  }
 
-    if (error.code === "23505") {
-        return "One or more selected items have already been converted into an RFQ.";
-    }
+  if (error.code === "23505") {
+    return "One or more selected items have already been converted into an RFQ.";
+  }
 
-    if (error.code === "23503") {
-        return "A selected source record, product, or supplier no longer exists.";
-    }
+  if (error.code === "23503") {
+    return "A selected source record, product, or supplier no longer exists.";
+  }
 
-    if (error.code === "23514") {
-        return "One or more RFQ items contain invalid data.";
-    }
+  if (error.code === "23514") {
+    return "One or more RFQ items contain invalid data.";
+  }
 
-    return error.message || "An unexpected error occurred.";
+  return error.message || "An unexpected error occurred.";
 }
 
 function validationError(message) {
-    const error = new Error(message);
-    error.statusCode = 400;
-    return error;
-}
-
-async function getNextRFQNumber(companyId, tenantClient) {
-    const numericCompanyId = Number(companyId);
-
-    if (
-        !Number.isSafeInteger(numericCompanyId) ||
-        numericCompanyId <= 0
-    ) {
-        throw new Error("Invalid company ID for RFQ numbering.");
-    }
-
-    const sequenceName = `rfq_company_${numericCompanyId}_seq`;
-
-    // Central erp_system database owns company-specific RFQ sequences.
-    await pool.query(`
-        CREATE SEQUENCE IF NOT EXISTS public."${sequenceName}"
-        START WITH 1
-        INCREMENT BY 1
-    `);
-
-    for (let attempt = 0; attempt < 1000; attempt++) {
-        const result = await pool.query(
-            `
-            SELECT nextval($1::regclass)::TEXT AS sequence_value
-            `,
-            [`public.${sequenceName}`]
-        );
-
-        const sequenceValue = result.rows[0].sequence_value;
-
-        const transactionNumber =
-            `RFQ-${String(sequenceValue).padStart(6, "0")}`;
-
-        // Include historical and archived RFQs to prevent number reuse.
-        const existing = await tenantClient.query(
-            `
-            SELECT 1
-            FROM rfqs
-            WHERE transaction_number = $1
-            LIMIT 1
-            `,
-            [transactionNumber]
-        );
-
-        if (existing.rowCount === 0) {
-            return transactionNumber;
-        }
-    }
-
-    throw new Error("Could not generate a unique RFQ number.");
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
 }
 
 function normalizeSelectedItems(body) {
-    if (Array.isArray(body.selectedItems)) {
-        return body.selectedItems.map((item) => {
-            const sourceType = String(
-                item.sourceType ||
-                item.source_type ||
-                SOURCE_PURCHASE
-            ).toUpperCase();
+  if (Array.isArray(body.selectedItems)) {
+    return body.selectedItems.map((item) => {
+      const sourceType = String(
+        item.sourceType || item.source_type || SOURCE_PURCHASE,
+      ).toUpperCase();
 
-            if (sourceType === SOURCE_DIRECT) {
-                return {
-                    sourceType,
-                    itemId: Number(
-                        item.productId ||
-                        item.product_id ||
-                        item.sourceItemId ||
-                        item.itemId ||
-                        item.id
-                    ),
-                    quantity: Number(item.quantity),
-                };
-            }
+      if (sourceType === SOURCE_DIRECT) {
+        return {
+          sourceType,
+          itemId: Number(
+            item.productId ||
+              item.product_id ||
+              item.sourceItemId ||
+              item.itemId ||
+              item.id,
+          ),
+          quantity: Number(item.quantity),
+        };
+      }
 
-            return {
-                sourceType,
-                itemId: Number(
-                    item.sourceItemId ||
-                    item.itemId ||
-                    item.source_requisition_item_id ||
-                    item.seq_id ||
-                    item.id
-                ),
-                quantity: null,
-            };
-        });
-    }
+      return {
+        sourceType,
+        itemId: Number(
+          item.sourceItemId ||
+            item.itemId ||
+            item.source_requisition_item_id ||
+            item.seq_id ||
+            item.id,
+        ),
+        quantity: null,
+      };
+    });
+  }
 
-    if (Array.isArray(body.selectedItemIds)) {
-        return body.selectedItemIds.map((id) => ({
-            sourceType: SOURCE_PURCHASE,
-            itemId: Number(id),
-            quantity: null,
-        }));
-    }
+  if (Array.isArray(body.selectedItemIds)) {
+    return body.selectedItemIds.map((id) => ({
+      sourceType: SOURCE_PURCHASE,
+      itemId: Number(id),
+      quantity: null,
+    }));
+  }
 
-    return [];
+  return [];
 }
 
 function validateSelections(items) {
-    if (!items.length) {
-        throw validationError("Please select at least one RFQ item.");
+  if (!items.length) {
+    throw validationError("Please select at least one RFQ item.");
+  }
+
+  const seen = new Set();
+
+  for (const item of items) {
+    if (!ALLOWED_SOURCE_TYPES.includes(item.sourceType)) {
+      throw validationError("Invalid RFQ source type.");
     }
 
-    const seen = new Set();
-
-    for (const item of items) {
-        if (!ALLOWED_SOURCE_TYPES.includes(item.sourceType)) {
-            throw validationError("Invalid RFQ source type.");
-        }
-
-        if (!Number.isSafeInteger(item.itemId) || item.itemId <= 0) {
-            throw validationError("Invalid selected item.");
-        }
-
-        if (
-            item.sourceType === SOURCE_DIRECT &&
-            (!Number.isFinite(item.quantity) || item.quantity <= 0)
-        ) {
-            throw validationError(
-                "Please enter a valid quantity greater than zero for every direct purchase item."
-            );
-        }
-
-        const key = `${item.sourceType}:${item.itemId}`;
-
-        if (seen.has(key)) {
-            throw validationError("A selected item appears more than once.");
-        }
-
-        seen.add(key);
+    if (!Number.isSafeInteger(item.itemId) || item.itemId <= 0) {
+      throw validationError("Invalid selected item.");
     }
 
-    // An original PR item cannot be selected through both workflows.
-    const sourceItems = items.filter(
-        (item) => item.sourceType !== SOURCE_DIRECT
+    if (
+      item.sourceType === SOURCE_DIRECT &&
+      (!Number.isFinite(item.quantity) || item.quantity <= 0)
+    ) {
+      throw validationError(
+        "Please enter a valid quantity greater than zero for every direct purchase item.",
+      );
+    }
+
+    const key = `${item.sourceType}:${item.itemId}`;
+
+    if (seen.has(key)) {
+      throw validationError("A selected item appears more than once.");
+    }
+
+    seen.add(key);
+  }
+
+  // An original PR item cannot be selected through both workflows.
+  const sourceItems = items.filter((item) => item.sourceType !== SOURCE_DIRECT);
+
+  const originalIds = sourceItems.map((item) => item.itemId);
+
+  if (new Set(originalIds).size !== originalIds.length) {
+    throw validationError(
+      "The same original Purchase Requisition item cannot be selected more than once.",
     );
+  }
 
-    const originalIds = sourceItems.map((item) => item.itemId);
-
-    if (new Set(originalIds).size !== originalIds.length) {
-        throw validationError(
-            "The same original Purchase Requisition item cannot be selected more than once."
-        );
-    }
-
-    return items;
+  return items;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -217,33 +161,33 @@ function validateSelections(items) {
 /* -------------------------------------------------------------------------- */
 
 export async function GET() {
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        await requirePermission(user, "rfqs", "view");
+    await requirePermission(user, "rfqs", "view");
 
-        if (!user.companyId) {
-            return NextResponse.json(
-                { message: "No company is assigned to your account." },
-                { status: 400 }
-            );
-        }
+    if (!user.companyId) {
+      return NextResponse.json(
+        { message: "No company is assigned to your account." },
+        { status: 400 },
+      );
+    }
 
-        const companyId = Number(user.companyId);
-        const db = await getTenantDb(user);
+    const companyId = Number(user.companyId);
+    const db = await getTenantDb(user);
 
-        const [
-            historyResult,
-            suppliersResult,
-            purchaseItemsResult,
-            procurementItemsResult,
-            productsResult,
-            companyResult,
-        ] = await Promise.all([
-            // Archived RFQs are excluded from normal history.
-            // Historical supplier and warehouse information is retained.
-            db.query(
-                `
+    const [
+      historyResult,
+      suppliersResult,
+      purchaseItemsResult,
+      procurementItemsResult,
+      productsResult,
+      companyResult,
+    ] = await Promise.all([
+      // Archived RFQs are excluded from normal history.
+      // Historical supplier and warehouse information is retained.
+      db.query(
+        `
                 SELECT
                     r.rfq_id,
                     r.transaction_number,
@@ -305,19 +249,19 @@ export async function GET() {
                 LEFT JOIN suppliers s
                     ON s.supplier_id = v.supplier_id
 
-                WHERE
-                    r.company_id = $1
-                    AND r.deleted_at IS NULL
+                 WHERE
+    r.company_id = $1
+    AND r.deleted_at IS NULL
 
-                GROUP BY r.rfq_id
+GROUP BY r.rfq_id
                 ORDER BY r.rfq_id DESC
                 `,
-                [companyId]
-            ),
+        [companyId],
+      ),
 
-            // Only active, non-archived suppliers are selectable.
-            db.query(
-                `
+      // Only active, non-archived suppliers are selectable.
+      db.query(
+        `
                 SELECT
                     supplier_id,
                     supplier_code,
@@ -329,12 +273,12 @@ export async function GET() {
                 WHERE is_active = TRUE
                   AND deleted_at IS NULL
                 ORDER BY supplier_name
-                `
-            ),
+                `,
+      ),
 
-            // Approved Purchase Requisition items.
-            db.query(
-                `
+      // Approved Purchase Requisition items.
+      db.query(
+        `
                 SELECT
                     '${SOURCE_PURCHASE}'::VARCHAR AS source_type,
 
@@ -394,23 +338,26 @@ export async function GET() {
                           ri.requisition_item_id
                   )
 
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM rfq_items rfi
-                      WHERE rfi.source_requisition_item_id =
-                          ri.requisition_item_id
-                  )
+                 AND NOT EXISTS (
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE rfi.source_requisition_item_id =
+        ri.requisition_item_id
+      AND rf.deleted_at IS NULL
+)
 
                 ORDER BY
                     pr.transaction_date DESC,
                     ri.requisition_item_id
                 `,
-                [companyId]
-            ),
+        [companyId],
+      ),
 
-            // Procurement Requisition items.
-            db.query(
-                `
+      // Procurement Requisition items.
+      db.query(
+        `
                 SELECT
                     '${SOURCE_PROCUREMENT}'::VARCHAR AS source_type,
 
@@ -475,8 +422,7 @@ export async function GET() {
                     )
 
                 WHERE pro.company_id = $1
-                  AND pro.status = 'CREATED'
-                  AND pro.deleted_at IS NULL
+  AND pro.status = 'CREATED'
 
                   AND pr.status = 'APPROVED'
                   AND pr.deleted_at IS NULL
@@ -489,27 +435,31 @@ export async function GET() {
                       )
                   )
 
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM rfq_items rfi
-                      WHERE
-                          rfi.source_requisition_item_id =
-                              pri.source_requisition_item_id
-                          OR
-                          rfi.procurement_requisition_item_id =
-                              pri.procurement_requisition_item_id
-                  )
-
+                 AND NOT EXISTS (
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE
+        (
+            rfi.source_requisition_item_id =
+                pri.source_requisition_item_id
+            OR
+            rfi.procurement_requisition_item_id =
+                pri.procurement_requisition_item_id
+        )
+        AND rf.deleted_at IS NULL
+)
                 ORDER BY
                     pro.transaction_date DESC,
                     pri.procurement_requisition_item_id
                 `,
-                [companyId]
-            ),
+        [companyId],
+      ),
 
-            // Direct Purchase: active, non-archived products only.
-            db.query(
-                `
+      // Direct Purchase: active, non-archived products only.
+      db.query(
+        `
                 SELECT
                     '${SOURCE_DIRECT}'::VARCHAR AS source_type,
 
@@ -549,82 +499,82 @@ export async function GET() {
                   AND p.deleted_at IS NULL
 
                 ORDER BY p.product_name
-                `
-            ),
+                `,
+      ),
 
-            // Company details remain in the central database.
-            pool.query(
-                `
+      // Company details remain in the central database.
+      pool.query(
+        `
                 SELECT *
                 FROM companies
                 WHERE company_id = $1
                 LIMIT 1
                 `,
-                [companyId]
-            ),
-        ]);
+        [companyId],
+      ),
+    ]);
 
-        const availableItems = purchaseItemsResult.rows.map((item) => ({
-            ...item,
-            source_type: SOURCE_PURCHASE,
-            source_label: "Purchase Requisition",
-            source_document_number: item.req_number,
-            source_document_date: item.req_date,
-            source_item_id: item.source_requisition_item_id,
-        }));
+    const availableItems = purchaseItemsResult.rows.map((item) => ({
+      ...item,
+      source_type: SOURCE_PURCHASE,
+      source_label: "Purchase Requisition",
+      source_document_number: item.req_number,
+      source_document_date: item.req_date,
+      source_item_id: item.source_requisition_item_id,
+    }));
 
-        const procurementItems = procurementItemsResult.rows.map((item) => ({
-            ...item,
-            source_type: SOURCE_PROCUREMENT,
-            source_label: "Requisition for Procurement",
-            source_document_number: item.source_transaction_number,
-            source_document_date: item.source_transaction_date,
-            source_item_id: item.source_requisition_item_id,
-        }));
+    const procurementItems = procurementItemsResult.rows.map((item) => ({
+      ...item,
+      source_type: SOURCE_PROCUREMENT,
+      source_label: "Requisition for Procurement",
+      source_document_number: item.source_transaction_number,
+      source_document_date: item.source_transaction_date,
+      source_item_id: item.source_requisition_item_id,
+    }));
 
-        const directProducts = productsResult.rows.map((product) => ({
-            ...product,
-            source_type: SOURCE_DIRECT,
-            source_label: "Direct Purchase",
-            source_document_number: "Direct Purchase",
-            source_document_date: null,
-            source_item_id: product.product_id,
-        }));
+    const directProducts = productsResult.rows.map((product) => ({
+      ...product,
+      source_type: SOURCE_DIRECT,
+      source_label: "Direct Purchase",
+      source_document_number: "Direct Purchase",
+      source_document_date: null,
+      source_item_id: product.product_id,
+    }));
 
-        const companyRow = companyResult.rows[0] || {};
+    const companyRow = companyResult.rows[0] || {};
 
-        const companyData = {
-            ...companyRow,
-            companyName: companyRow.company_name || "",
-        };
+    const companyData = {
+      ...companyRow,
+      companyName: companyRow.company_name || "",
+    };
 
-        const [canCreate, canUpdate, canDelete] = await Promise.all([
-            hasPermission(user.roleId, "rfqs", "create"),
-            hasPermission(user.roleId, "rfqs", "update"),
-            hasPermission(user.roleId, "rfqs", "delete"),
-        ]);
+    const [canCreate, canUpdate, canDelete] = await Promise.all([
+      hasPermission(user.roleId, "rfqs", "create"),
+      hasPermission(user.roleId, "rfqs", "update"),
+      hasPermission(user.roleId, "rfqs", "delete"),
+    ]);
 
-        return NextResponse.json({
-            rfqs: historyResult.rows,
-            suppliers: suppliersResult.rows,
-            availableItems,
-            procurementItems,
-            directProducts,
-            company: companyData,
-            permissions: {
-                canCreate,
-                canUpdate,
-                canDelete,
-            },
-        });
-    } catch (error) {
-        console.error("GET /api/rfqs error:", error);
+    return NextResponse.json({
+      rfqs: historyResult.rows,
+      suppliers: suppliersResult.rows,
+      availableItems,
+      procurementItems,
+      directProducts,
+      company: companyData,
+      permissions: {
+        canCreate,
+        canUpdate,
+        canDelete,
+      },
+    });
+  } catch (error) {
+    console.error("GET /api/rfqs error:", error);
 
-        return NextResponse.json(
-            { message: getErrorMessage(error) },
-            { status: getErrorStatus(error) }
-        );
-    }
+    return NextResponse.json(
+      { message: getErrorMessage(error) },
+      { status: getErrorStatus(error) },
+    );
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -632,79 +582,75 @@ export async function GET() {
 /* -------------------------------------------------------------------------- */
 
 export async function POST(request) {
-    let client;
-    let transactionStarted = false;
+  let client;
+  let transactionStarted = false;
 
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        await requirePermission(user, "rfqs", "create");
+    await requirePermission(user, "rfqs", "create");
 
-        if (!user.companyId) {
-            return NextResponse.json(
-                { message: "No company is assigned to your account." },
-                { status: 400 }
-            );
-        }
+    if (!user.companyId) {
+      return NextResponse.json(
+        { message: "No company is assigned to your account." },
+        { status: 400 },
+      );
+    }
 
-        const body = await request.json();
+    const body = await request.json();
 
-        const companyId = Number(user.companyId);
-        const userId = Number(user.userId);
+    const companyId = Number(user.companyId);
+    const userId = Number(user.userId);
 
-        const transactionDate = body.transactionDate;
+    const transactionDate = body.transactionDate;
 
-        const status = String(body.status || "DRAFT").toUpperCase();
-        const project = String(body.project || "").trim();
-        const referenceNumber = String(body.referenceNumber || "").trim();
-        const memo = String(body.memo || "").trim();
+    const status = String(body.status || "DRAFT").toUpperCase();
+    const project = String(body.project || "").trim();
+    const referenceNumber = String(body.referenceNumber || "").trim();
+    const memo = String(body.memo || "").trim();
 
-        const selectedItems = validateSelections(
-            normalizeSelectedItems(body)
-        );
+    const selectedItems = validateSelections(normalizeSelectedItems(body));
 
-        const supplierIds = [
-            ...new Set(
-                (Array.isArray(body.supplierIds) ? body.supplierIds : [])
-                    .map(Number)
-                    .filter(
-                        (id) => Number.isSafeInteger(id) && id > 0
-                    )
-            ),
-        ];
+    const supplierIds = [
+      ...new Set(
+        (Array.isArray(body.supplierIds) ? body.supplierIds : [])
+          .map(Number)
+          .filter((id) => Number.isSafeInteger(id) && id > 0),
+      ),
+    ];
 
-        if (!transactionDate) {
-            throw validationError("Please select a transaction date.");
-        }
+    if (!transactionDate) {
+      throw validationError("Please select a transaction date.");
+    }
 
-        if (!ALLOWED_STATUSES.includes(status)) {
-            throw validationError("Invalid RFQ status.");
-        }
+    if (!ALLOWED_STATUSES.includes(status)) {
+      throw validationError("Invalid RFQ status.");
+    }
 
-        if (!supplierIds.length) {
-            throw validationError("Please select at least one supplier.");
-        }
+    if (!supplierIds.length) {
+      throw validationError("Please select at least one supplier.");
+    }
 
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
-        transactionStarted = true;
+    await client.query("BEGIN");
+    transactionStarted = true;
 
-        // Serialize RFQ number generation for this company.
-        await client.query(
-            `
+    // Serialize RFQ number generation for this company.
+    await client.query(
+      `
             SELECT pg_advisory_xact_lock(
                 $1::INTEGER,
                 $2::INTEGER
             )
             `,
-            [companyId, 741205]
-        );
+      [companyId, 741205],
+    );
 
-        // Suppliers must still be active and not archived.
-        const supplierCheck = await client.query(
-            `
+    // Suppliers must still be active and not archived.
+    const supplierCheck = await client.query(
+      `
             SELECT supplier_id
             FROM suppliers
             WHERE supplier_id = ANY($1::INTEGER[])
@@ -712,38 +658,38 @@ export async function POST(request) {
               AND deleted_at IS NULL
             FOR UPDATE
             `,
-            [supplierIds]
-        );
+      [supplierIds],
+    );
 
-        if (supplierCheck.rows.length !== supplierIds.length) {
-            throw validationError(
-                "One or more selected suppliers are invalid, inactive, or archived."
-            );
-        }
+    if (supplierCheck.rows.length !== supplierIds.length) {
+      throw validationError(
+        "One or more selected suppliers are invalid, inactive, or archived.",
+      );
+    }
 
-        const purchaseSelections = selectedItems.filter(
-            (item) => item.sourceType === SOURCE_PURCHASE
-        );
+    const purchaseSelections = selectedItems.filter(
+      (item) => item.sourceType === SOURCE_PURCHASE,
+    );
 
-        const procurementSelections = selectedItems.filter(
-            (item) => item.sourceType === SOURCE_PROCUREMENT
-        );
+    const procurementSelections = selectedItems.filter(
+      (item) => item.sourceType === SOURCE_PROCUREMENT,
+    );
 
-        const directSelections = selectedItems.filter(
-            (item) => item.sourceType === SOURCE_DIRECT
-        );
+    const directSelections = selectedItems.filter(
+      (item) => item.sourceType === SOURCE_DIRECT,
+    );
 
-        const lockedLines = [];
+    const lockedLines = [];
 
-        /* ------------------------------------------------------------------ */
-        /* 1. Purchase Requisition items                                      */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* 1. Purchase Requisition items                                      */
+    /* ------------------------------------------------------------------ */
 
-        if (purchaseSelections.length) {
-            const ids = purchaseSelections.map((item) => item.itemId);
+    if (purchaseSelections.length) {
+      const ids = purchaseSelections.map((item) => item.itemId);
 
-            const result = await client.query(
-                `
+      const result = await client.query(
+        `
                 SELECT
                     ri.requisition_item_id AS source_requisition_item_id,
                     ri.requisition_id AS source_requisition_id,
@@ -785,44 +731,47 @@ export async function POST(request) {
                           ri.requisition_item_id
                   )
 
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM rfq_items rfi
-                      WHERE rfi.source_requisition_item_id =
-                          ri.requisition_item_id
-                  )
+                 AND NOT EXISTS (
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE rfi.source_requisition_item_id =
+        ri.requisition_item_id
+      AND rf.deleted_at IS NULL
+)
 
                 FOR UPDATE OF ri, pr
                 `,
-                [ids, companyId]
-            );
+        [ids, companyId],
+      );
 
-            if (result.rows.length !== ids.length) {
-                throw validationError(
-                    "One or more Purchase Requisition items are no longer available, archived, inactive, or already converted. Refresh the page and try again."
-                );
-            }
+      if (result.rows.length !== ids.length) {
+        throw validationError(
+          "One or more Purchase Requisition items are no longer available, archived, inactive, or already converted. Refresh the page and try again.",
+        );
+      }
 
-            lockedLines.push(
-                ...result.rows.map((line) => ({
-                    ...line,
-                    source_type: SOURCE_PURCHASE,
-                    procurement_requisition_id: null,
-                    procurement_requisition_item_id: null,
-                }))
-            );
-        }
+      lockedLines.push(
+        ...result.rows.map((line) => ({
+          ...line,
+          source_type: SOURCE_PURCHASE,
+          procurement_requisition_id: null,
+          procurement_requisition_item_id: null,
+        })),
+      );
+    }
 
-        /* ------------------------------------------------------------------ */
-        /* 2. Procurement Requisition items                                   */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* 2. Procurement Requisition items                                   */
+    /* ------------------------------------------------------------------ */
 
-        if (procurementSelections.length) {
-            // The frontend sends the original PR item ID as sourceItemId.
-            const ids = procurementSelections.map((item) => item.itemId);
+    if (procurementSelections.length) {
+      // The frontend sends the original PR item ID as sourceItemId.
+      const ids = procurementSelections.map((item) => item.itemId);
 
-            const result = await client.query(
-                `
+      const result = await client.query(
+        `
                 SELECT
                     pri.procurement_requisition_item_id,
                     pri.procurement_requisition_id,
@@ -875,8 +824,7 @@ export async function POST(request) {
                     ANY($1::INTEGER[])
 
                   AND pro.company_id = $2
-                  AND pro.status = 'CREATED'
-                  AND pro.deleted_at IS NULL
+AND pro.status = 'CREATED'
 
                   AND pr.status = 'APPROVED'
                   AND pr.deleted_at IS NULL
@@ -890,46 +838,48 @@ export async function POST(request) {
                   )
 
                   AND NOT EXISTS (
-                      SELECT 1
-                      FROM rfq_items rfi
-                      WHERE
-                          rfi.source_requisition_item_id =
-                              pri.source_requisition_item_id
-                          OR
-                          rfi.procurement_requisition_item_id =
-                              pri.procurement_requisition_item_id
-                  )
-
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE
+        (
+            rfi.source_requisition_item_id =
+                pri.source_requisition_item_id
+            OR
+            rfi.procurement_requisition_item_id =
+                pri.procurement_requisition_item_id
+        )
+        AND rf.deleted_at IS NULL
+)
                 FOR UPDATE OF pri, pro, pr, ori
                 `,
-                [ids, companyId]
-            );
+        [ids, companyId],
+      );
 
-            if (result.rows.length !== ids.length) {
-                throw validationError(
-                    "One or more Procurement Requisition items are no longer available, archived, inactive, or already converted. Refresh the page and try again."
-                );
-            }
+      if (result.rows.length !== ids.length) {
+        throw validationError(
+          "One or more Procurement Requisition items are no longer available, archived, inactive, or already converted. Refresh the page and try again.",
+        );
+      }
 
-            lockedLines.push(
-                ...result.rows.map((line) => ({
-                    ...line,
-                    source_type: SOURCE_PROCUREMENT,
-                }))
-            );
-        }
+      lockedLines.push(
+        ...result.rows.map((line) => ({
+          ...line,
+          source_type: SOURCE_PROCUREMENT,
+        })),
+      );
+    }
 
-        /* ------------------------------------------------------------------ */
-        /* 3. Direct Purchase products                                        */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* 3. Direct Purchase products                                        */
+    /* ------------------------------------------------------------------ */
 
-        if (directSelections.length) {
-            const productIds = directSelections.map(
-                (item) => item.itemId
-            );
+    if (directSelections.length) {
+      const productIds = directSelections.map((item) => item.itemId);
 
-            const result = await client.query(
-                `
+      const result = await client.query(
+        `
                 SELECT
                     p.product_id,
                     p.product_name,
@@ -956,103 +906,117 @@ export async function POST(request) {
 
                 FOR UPDATE OF p
                 `,
-                [productIds]
-            );
+        [productIds],
+      );
 
-            if (result.rows.length !== productIds.length) {
-                throw validationError(
-                    "One or more selected products are invalid, inactive, or archived. Refresh the page and try again."
-                );
-            }
-
-            const selectedQuantityByProduct = new Map(
-                directSelections.map((item) => [
-                    item.itemId,
-                    item.quantity,
-                ])
-            );
-
-            lockedLines.push(
-                ...result.rows.map((product) => ({
-                    source_type: SOURCE_DIRECT,
-
-                    source_requisition_id: null,
-                    source_requisition_item_id: null,
-                    procurement_requisition_id: null,
-                    procurement_requisition_item_id: null,
-
-                    product_id: product.product_id,
-                    item_description: product.item_description,
-                    uom: product.uom,
-
-                    quantity: selectedQuantityByProduct.get(
-                        product.product_id
-                    ),
-
-                    department: null,
-                    class_name: null,
-                    warehouse_id: null,
-                }))
-            );
-        }
-
-        /* ------------------------------------------------------------------ */
-        /* Final duplicate validation                                         */
-        /* ------------------------------------------------------------------ */
-
-        const originalSourceIds = lockedLines
-            .filter(
-                (line) =>
-                    line.source_requisition_item_id !== null &&
-                    line.source_requisition_item_id !== undefined
-            )
-            .map((line) => Number(line.source_requisition_item_id));
-
-        if (
-            new Set(originalSourceIds).size !== originalSourceIds.length
-        ) {
-            throw validationError(
-                "The same original Purchase Requisition item cannot be added twice to one RFQ."
-            );
-        }
-
-        if (originalSourceIds.length) {
-            const duplicateCheck = await client.query(
-                `
-                SELECT source_requisition_item_id
-                FROM rfq_items
-                WHERE source_requisition_item_id =
-                    ANY($1::INTEGER[])
-                `,
-                [originalSourceIds]
-            );
-
-            if (duplicateCheck.rows.length) {
-                throw validationError(
-                    "One or more original Purchase Requisition items have already been added to an RFQ."
-                );
-            }
-        }
-
-        /* ------------------------------------------------------------------ */
-        /* Generate RFQ transaction number                                    */
-        /* ------------------------------------------------------------------ */
-
-                /* ------------------------------------------------------------------ */
-        /* Generate RFQ transaction number                                    */
-        /* ------------------------------------------------------------------ */
-
-        const transactionNumber = await getNextRFQNumber(
-            companyId,
-            client
+      if (result.rows.length !== productIds.length) {
+        throw validationError(
+          "One or more selected products are invalid, inactive, or archived. Refresh the page and try again.",
         );
+      }
 
-        /* ------------------------------------------------------------------ */
-        /* Insert RFQ header                                                  */
-        /* ------------------------------------------------------------------ */
+      const selectedQuantityByProduct = new Map(
+        directSelections.map((item) => [item.itemId, item.quantity]),
+      );
 
-        const headerResult = await client.query(
-            `
+      lockedLines.push(
+        ...result.rows.map((product) => ({
+          source_type: SOURCE_DIRECT,
+
+          source_requisition_id: null,
+          source_requisition_item_id: null,
+          procurement_requisition_id: null,
+          procurement_requisition_item_id: null,
+
+          product_id: product.product_id,
+          item_description: product.item_description,
+          uom: product.uom,
+
+          quantity: selectedQuantityByProduct.get(product.product_id),
+
+          department: null,
+          class_name: null,
+          warehouse_id: null,
+        })),
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Final duplicate validation                                         */
+    /* ------------------------------------------------------------------ */
+
+    const originalSourceIds = lockedLines
+      .filter(
+        (line) =>
+          line.source_requisition_item_id !== null &&
+          line.source_requisition_item_id !== undefined,
+      )
+      .map((line) => Number(line.source_requisition_item_id));
+
+    if (new Set(originalSourceIds).size !== originalSourceIds.length) {
+      throw validationError(
+        "The same original Purchase Requisition item cannot be added twice to one RFQ.",
+      );
+    }
+
+    if (originalSourceIds.length) {
+      const duplicateCheck = await client.query(
+        `
+                SELECT rfi.source_requisition_item_id
+FROM rfq_items rfi
+INNER JOIN rfqs rf
+    ON rf.rfq_id = rfi.rfq_id
+WHERE rfi.source_requisition_item_id =
+    ANY($1::INTEGER[])
+  AND rf.deleted_at IS NULL
+                `,
+        [originalSourceIds],
+      );
+
+      if (duplicateCheck.rows.length) {
+        throw validationError(
+          "One or more original Purchase Requisition items have already been added to an RFQ.",
+        );
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Generate RFQ transaction number                                    */
+    /* ------------------------------------------------------------------ */
+
+    const numberResult = await client.query(
+      `
+            SELECT
+                COALESCE(
+                    MAX(
+                        NULLIF(
+                            REGEXP_REPLACE(
+                                transaction_number,
+                                '[^0-9]',
+                                '',
+                                'g'
+                            ),
+                            ''
+                        )::BIGINT
+                    ),
+                    0
+                ) + 1 AS next_number
+            FROM rfqs
+            WHERE company_id = $1
+            `,
+      [companyId],
+    );
+
+    const nextNumber = Number(numberResult.rows[0].next_number);
+
+    const transactionNumber = `RFQ-${String(nextNumber).padStart(6, "0")}`;
+
+    /* ------------------------------------------------------------------ */
+    /* Insert RFQ header                                                  */
+    /* ------------------------------------------------------------------ */
+
+    const headerResult = await client.query(
+      `
             INSERT INTO rfqs (
                 company_id,
                 transaction_number,
@@ -1066,27 +1030,27 @@ export async function POST(request) {
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING *
             `,
-            [
-                companyId,
-                transactionNumber,
-                transactionDate,
-                status,
-                project || null,
-                referenceNumber || null,
-                memo || null,
-                userId,
-            ]
-        );
+      [
+        companyId,
+        transactionNumber,
+        transactionDate,
+        status,
+        project || null,
+        referenceNumber || null,
+        memo || null,
+        userId,
+      ],
+    );
 
-        const rfq = headerResult.rows[0];
+    const rfq = headerResult.rows[0];
 
-        /* ------------------------------------------------------------------ */
-        /* Insert invited suppliers                                           */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* Insert invited suppliers                                           */
+    /* ------------------------------------------------------------------ */
 
-        for (const supplierId of supplierIds) {
-            await client.query(
-                `
+    for (const supplierId of supplierIds) {
+      await client.query(
+        `
                 INSERT INTO rfq_vendors (
                     rfq_id,
                     supplier_id,
@@ -1094,17 +1058,17 @@ export async function POST(request) {
                 )
                 VALUES ($1, $2, 'INVITED')
                 `,
-                [rfq.rfq_id, supplierId]
-            );
-        }
+        [rfq.rfq_id, supplierId],
+      );
+    }
 
-        /* ------------------------------------------------------------------ */
-        /* Insert RFQ transaction lines                                       */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* Insert RFQ transaction lines                                       */
+    /* ------------------------------------------------------------------ */
 
-        for (const line of lockedLines) {
-            await client.query(
-                `
+    for (const line of lockedLines) {
+      await client.query(
+        `
                 INSERT INTO rfq_items (
                     rfq_id,
                     source_requisition_id,
@@ -1125,51 +1089,51 @@ export async function POST(request) {
                     $8, $9, $10, $11, $12, $13
                 )
                 `,
-                [
-                    rfq.rfq_id,
-                    line.source_requisition_id,
-                    line.source_requisition_item_id,
-                    line.product_id,
-                    line.item_description,
-                    line.uom,
-                    line.quantity,
-                    line.department,
-                    line.class_name,
-                    line.warehouse_id,
-                    line.source_type,
-                    line.procurement_requisition_id,
-                    line.procurement_requisition_item_id,
-                ]
-            );
-        }
-
-        await client.query("COMMIT");
-        transactionStarted = false;
-
-        return NextResponse.json(
-            {
-                message: "RFQ created successfully.",
-                rfq: {
-                    rfqId: rfq.rfq_id,
-                    transactionNumber: rfq.transaction_number,
-                },
-            },
-            { status: 201 }
-        );
-    } catch (error) {
-        if (transactionStarted && client) {
-            await client.query("ROLLBACK").catch(() => {});
-        }
-
-        console.error("POST /api/rfqs error:", error);
-
-        return NextResponse.json(
-            { message: getErrorMessage(error) },
-            { status: getErrorStatus(error) }
-        );
-    } finally {
-        if (client) {
-            client.release();
-        }
+        [
+          rfq.rfq_id,
+          line.source_requisition_id,
+          line.source_requisition_item_id,
+          line.product_id,
+          line.item_description,
+          line.uom,
+          line.quantity,
+          line.department,
+          line.class_name,
+          line.warehouse_id,
+          line.source_type,
+          line.procurement_requisition_id,
+          line.procurement_requisition_item_id,
+        ],
+      );
     }
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    return NextResponse.json(
+      {
+        message: "RFQ created successfully.",
+        rfq: {
+          rfqId: rfq.rfq_id,
+          transactionNumber: rfq.transaction_number,
+        },
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (transactionStarted && client) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+
+    console.error("POST /api/rfqs error:", error);
+
+    return NextResponse.json(
+      { message: getErrorMessage(error) },
+      { status: getErrorStatus(error) },
+    );
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
 }
