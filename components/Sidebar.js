@@ -205,6 +205,8 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/reports/profit-loss": "profit_loss",
   "/dashboard/reports/profit-loss-statement": "profit_loss", // NEW
   "/dashboard/reports/balance-sheet": "balance_sheet",
+  "/dashboard/reports/balance-sheet-report": "balance_sheet",
+    "/dashboard/reports/account-ledger": "financial_ledger",
 };
 
 
