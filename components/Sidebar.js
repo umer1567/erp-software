@@ -312,7 +312,7 @@ export function ModeSelector({ mode, onModeChange }) {
     `flex items-center justify-center rounded-md p-1.5 transition-colors ${
       active
         ? "bg-blue-600 text-white shadow-sm"
-        : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+        : "text-blue-100/60 hover:bg-slate-100 hover:text-slate-800"
     }`;
 
   return (
@@ -694,7 +694,7 @@ function SidebarContent({
   function renderPermissionStatus() {
     if (permissionsLoading) {
       return (
-        <div className="flex items-center gap-2 px-2 py-3 text-xs text-slate-400">
+        <div className="flex items-center gap-2 px-2 py-3 text-xs text-blue-100/75">
           <RefreshCw size={14} className="animate-spin" />
           Loading permissions...
         </div>
@@ -749,7 +749,7 @@ function SidebarContent({
               className={`block rounded-md px-2 py-1.5 text-xs transition-colors ${
                 active
                   ? "bg-blue-600/20 font-semibold text-blue-300"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                  : "text-blue-100/75 hover:bg-slate-800 hover:text-white"
               }`}
             >
               {item.name}
@@ -819,7 +819,7 @@ function SidebarContent({
             onClick={() => setSidebarCollapsed(true)}
             aria-label="Hide sidebar"
             title="Hide sidebar"
-            className="hidden shrink-0 items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white md:flex"
+            className="hidden shrink-0 items-center justify-center rounded-lg p-2 text-blue-100/75 transition-colors hover:bg-slate-800 hover:text-white md:flex"
           >
             <ChevronLeft size={19} />
           </button>
@@ -894,7 +894,7 @@ function SidebarContent({
         {!permissionsLoading &&
           !permissionsError &&
           visibleModules.length === 0 && (
-            <p className="px-3 py-4 text-center text-xs text-slate-400">
+            <p className="px-3 py-4 text-center text-xs text-blue-100/75">
               No modules are available for your account.
             </p>
           )}
@@ -915,7 +915,7 @@ function SidebarContent({
         <div className="min-w-0 flex-1">{renderDashboardLink(true)}</div>
 
         {permissionsLoading && (
-          <div className="flex flex-1 items-center justify-center gap-2 px-3 text-xs text-slate-400">
+          <div className="flex flex-1 items-center justify-center gap-2 px-3 text-xs text-blue-100/75">
             <RefreshCw size={13} className="animate-spin" />
             Loading...
           </div>
@@ -966,9 +966,9 @@ function SidebarContent({
                 </button>
 
                 {isOpen && (
-                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-slate-700 bg-slate-950 p-3 text-white shadow-2xl">
-                    <div className="mb-3 flex items-center gap-2 border-b border-slate-800 pb-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/20 text-blue-400">
+                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] p-3 text-white shadow-2xl">
+                    <div className="mb-3 flex items-center gap-2 border-b border-white/15 pb-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
                         <ModuleIcon size={17} />
                       </div>
 
@@ -986,7 +986,7 @@ function SidebarContent({
                     <Link
                       href={`/dashboard/modules/${module.id}`}
                       onClick={handleNavigation}
-                      className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+                      className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
                     >
                       <Grid3X3 size={13} />
                       Open {module.name} module
@@ -1009,7 +1009,7 @@ function SidebarContent({
       <header
         data-sidebar-root
         data-erp-sidebar
-        className="sticky top-0 z-[80] w-full shrink-0 border-b border-slate-800 bg-slate-950 text-white shadow-lg"
+        className="sticky top-0 z-[80] w-full shrink-0 border-b border-white/15 bg-gradient-to-r from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-lg"
       >
         {/* Desktop horizontal navigation */}
         <div className="hidden min-h-12 w-full items-center gap-2 px-3 lg:flex">
@@ -1019,7 +1019,7 @@ function SidebarContent({
             className="flex shrink-0 items-center gap-1.5"
             title="ERP System"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-[10px] font-bold">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/25 bg-white/15 text-[10px] font-bold">
               ERP
             </div>
 
@@ -1028,7 +1028,7 @@ function SidebarContent({
             </span>
           </Link>
 
-          <div className="h-6 w-px shrink-0 bg-slate-700" />
+          <div className="h-6 w-px shrink-0 bg-white/20" />
 
           {renderHorizontalModules()}
 
@@ -1038,7 +1038,7 @@ function SidebarContent({
             type="button"
             onClick={handleLogout}
             title="Logout"
-            className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+            className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
           >
             <LogOut size={14} />
             <span>Logout</span>
@@ -1052,7 +1052,7 @@ function SidebarContent({
             onClick={handleNavigation}
             className="flex min-w-0 items-center gap-2"
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-600 text-[10px] font-bold">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/15 text-[10px] font-bold">
               ERP
             </div>
 
@@ -1065,7 +1065,7 @@ function SidebarContent({
             <button
               type="button"
               onClick={() => setMobileOpen((current) => !current)}
-              className="rounded-lg border border-slate-700 p-1.5 text-slate-200 transition-colors hover:bg-slate-800"
+              className="rounded-lg border border-white/20 p-1.5 text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
               aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={mobileOpen}
             >
@@ -1076,16 +1076,16 @@ function SidebarContent({
 
         {/* Mobile three-level navigation */}
         {mobileOpen && (
-          <div className="border-t border-slate-800 p-2 lg:hidden">
+          <div className="border-t border-white/15 p-2 lg:hidden">
             <div className="max-h-[70dvh] overflow-y-auto overscroll-contain">
               {renderVerticalModules()}
             </div>
 
-            <div className="border-t border-slate-800 pt-2">
+            <div className="border-t border-white/15 pt-2">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
               >
                 <LogOut size={15} />
                 Logout
@@ -1153,25 +1153,25 @@ function SidebarContent({
       <aside
         data-sidebar-root
         data-erp-sidebar
-        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-slate-800 bg-slate-950 text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
+        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${sidebarCollapsed ? "md:hidden" : ""}`}
       >
         {/* Sidebar brand and collapse button */}
-        <div className="relative z-20 flex h-14 shrink-0 items-center border-b border-slate-800 bg-slate-950">
+        <div className="relative z-20 flex h-14 shrink-0 items-center border-b border-white/15 bg-transparent">
           <Link
             href="/dashboard"
             onClick={handleNavigation}
             className="flex min-w-0 flex-1 items-center gap-2.5 px-4"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15 text-xs font-bold">
               ERP
             </div>
 
             <div className="min-w-0">
               <h1 className="text-base font-bold tracking-wide">ERP System</h1>
 
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-blue-100/75">
                 Enterprise Resource Planning
               </p>
             </div>
@@ -1182,17 +1182,17 @@ function SidebarContent({
         {renderVerticalModules()}
 
         {/* Sidebar footer */}
-        <div className="relative z-20 shrink-0 border-t border-slate-800 bg-slate-950 p-2">
+        <div className="relative z-20 shrink-0 border-t border-white/15 bg-slate-950 p-2">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-red-600 hover:text-white"
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-blue-100 transition-colors hover:bg-red-600 hover:text-white"
           >
             <LogOut size={16} />
             <span>Logout</span>
           </button>
 
-          <p className="mt-1.5 text-center text-[10px] text-slate-500">
+          <p className="mt-1.5 text-center text-[10px] text-blue-100/60">
             Developed for your business
           </p>
         </div>
