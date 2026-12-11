@@ -70,7 +70,7 @@ const CUSTOMER_COLUMNS = [
 ];
 
 const DEFAULT_CUSTOMER_COLUMNS = Object.fromEntries(
-  CUSTOMER_COLUMNS.map(({ key }) => [key, true])
+  CUSTOMER_COLUMNS.map(({ key }) => [key, true]),
 );
 
 /* =========================================================
@@ -103,15 +103,9 @@ function getCustomerColumnsServerSnapshot() {
 
 function saveCustomerColumns(value) {
   try {
-    window.localStorage.setItem(
-      COLUMN_STORAGE_KEY,
-      JSON.stringify(value)
-    );
+    window.localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(value));
   } catch (error) {
-    console.error(
-      "Unable to save customer column preferences:",
-      error
-    );
+    console.error("Unable to save customer column preferences:", error);
   }
 
   customerColumnListeners.forEach((listener) => listener());
@@ -124,11 +118,7 @@ function parseCustomerColumns(raw) {
     try {
       const result = JSON.parse(raw);
 
-      if (
-        result &&
-        typeof result === "object" &&
-        !Array.isArray(result)
-      ) {
+      if (result && typeof result === "object" && !Array.isArray(result)) {
         parsed = result;
       }
     } catch {
@@ -137,17 +127,10 @@ function parseCustomerColumns(raw) {
   }
 
   const visible = Object.fromEntries(
-    CUSTOMER_COLUMNS.map(({ key }) => [
-      key,
-      parsed[key] !== false,
-    ])
+    CUSTOMER_COLUMNS.map(({ key }) => [key, parsed[key] !== false]),
   );
 
-  if (
-    !CUSTOMER_COLUMNS.some(
-      ({ key }) => visible[key] !== false
-    )
-  ) {
+  if (!CUSTOMER_COLUMNS.some(({ key }) => visible[key] !== false)) {
     visible[CUSTOMER_COLUMNS[0].key] = true;
   }
 
@@ -158,27 +141,20 @@ function useCustomerColumnVisibility() {
   const raw = useSyncExternalStore(
     subscribeCustomerColumns,
     getCustomerColumnsSnapshot,
-    getCustomerColumnsServerSnapshot
+    getCustomerColumnsServerSnapshot,
   );
 
-  const visible = useMemo(
-    () => parseCustomerColumns(raw),
-    [raw]
-  );
+  const visible = useMemo(() => parseCustomerColumns(raw), [raw]);
 
   const toggleColumn = useCallback((key) => {
-    const validColumn = CUSTOMER_COLUMNS.some(
-      (column) => column.key === key
-    );
+    const validColumn = CUSTOMER_COLUMNS.some((column) => column.key === key);
 
     if (!validColumn) return;
 
-    const current = parseCustomerColumns(
-      getCustomerColumnsSnapshot()
-    );
+    const current = parseCustomerColumns(getCustomerColumnsSnapshot());
 
     const visibleCount = CUSTOMER_COLUMNS.filter(
-      (column) => current[column.key] !== false
+      (column) => current[column.key] !== false,
     ).length;
 
     if (current[key] !== false && visibleCount <= 1) {
@@ -200,7 +176,7 @@ function useCustomerColumnVisibility() {
   }, []);
 
   const visibleColumnCount = CUSTOMER_COLUMNS.filter(
-    (column) => visible[column.key] !== false
+    (column) => visible[column.key] !== false,
   ).length;
 
   return {
@@ -218,13 +194,10 @@ function useCustomerColumnVisibility() {
 function formatAmount(value) {
   const amount = Number(value ?? 0);
 
-  return (Number.isFinite(amount) ? amount : 0).toLocaleString(
-    "en-PK",
-    {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }
-  );
+  return (Number.isFinite(amount) ? amount : 0).toLocaleString("en-PK", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function formatCount(value) {
@@ -244,18 +217,13 @@ async function readResponse(response) {
     try {
       data = JSON.parse(text);
     } catch {
-      throw new Error(
-        `Invalid server response (HTTP ${response.status}).`
-      );
+      throw new Error(`Invalid server response (HTTP ${response.status}).`);
     }
   }
 
   if (!response.ok || data.success === false) {
     throw new Error(
-      getErrorMessage(
-        data,
-        `Request failed (HTTP ${response.status}).`
-      )
+      getErrorMessage(data, `Request failed (HTTP ${response.status}).`),
     );
   }
 
@@ -269,7 +237,7 @@ function normalizePermission(data) {
       ? data.permissions.find(
           (item) =>
             item.permission_key === PERMISSION_KEY ||
-            item.permissionKey === PERMISSION_KEY
+            item.permissionKey === PERMISSION_KEY,
         )
       : null) ||
     data;
@@ -291,14 +259,10 @@ function normalizePermission(data) {
   if (!hasPermissionFields) return null;
 
   return {
-    canView:
-      (permission.can_view ?? permission.canView) === true,
-    canCreate:
-      (permission.can_create ?? permission.canCreate) === true,
-    canUpdate:
-      (permission.can_update ?? permission.canUpdate) === true,
-    canDelete:
-      (permission.can_delete ?? permission.canDelete) === true,
+    canView: (permission.can_view ?? permission.canView) === true,
+    canCreate: (permission.can_create ?? permission.canCreate) === true,
+    canUpdate: (permission.can_update ?? permission.canUpdate) === true,
+    canDelete: (permission.can_delete ?? permission.canDelete) === true,
   };
 }
 
@@ -342,11 +306,8 @@ function ColumnVisibilityMenu({
       >
         <Columns3 className="h-4 w-4" />
         Columns
-
         <ChevronDown
-          className={`h-4 w-4 transition-transform ${
-            open ? "rotate-180" : ""
-          }`}
+          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -385,8 +346,7 @@ function ColumnVisibilityMenu({
             <div className="max-h-64 space-y-1 overflow-y-auto overscroll-contain pr-1">
               {columns.map((column) => {
                 const checked = visible[column.key] !== false;
-                const isLastVisible =
-                  checked && visibleCount === 1;
+                const isLastVisible = checked && visibleCount === 1;
 
                 return (
                   <label
@@ -438,16 +398,9 @@ function ColumnVisibilityMenu({
    STAT CARD
 ========================================================= */
 
-function StatCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  color,
-  accent,
-}) {
+function StatCard({ title, value, description, icon: Icon, color, accent }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+    <div className="group relative overflow-hidden border-b border-slate-200 bg-transparent p-5 transition duration-300 dark:border-slate-800">
       <div className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
 
       <div className="flex items-start justify-between gap-3">
@@ -592,6 +545,11 @@ export default function CustomersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
+  // Collapsible section states
+  const [isHeaderOpen, setIsHeaderOpen] = useState(true);
+  const [isOverviewOpen, setIsOverviewOpen] = useState(true);
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(true);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -643,16 +601,14 @@ export default function CustomersPage() {
 
       if (!normalized) {
         throw new Error(
-          'Customers permission was not found. Verify that the permission key is "customers" and is assigned to your role.'
+          'Customers permission was not found. Verify that the permission key is "customers" and is assigned to your role.',
         );
       }
 
       setPermission(normalized);
     } catch (err) {
       setPermission(null);
-      setPermissionError(
-        err.message || "Unable to load customer permissions."
-      );
+      setPermissionError(err.message || "Unable to load customer permissions.");
     } finally {
       setPermissionLoading(false);
     }
@@ -686,27 +642,21 @@ export default function CustomersPage() {
       setAccountsLoading(true);
 
       try {
-        const response = await fetch(
-          "/api/accounts?postingOnly=true",
-          {
-            method: "GET",
-            cache: "no-store",
-            headers: {
-              Accept: "application/json",
-            },
-          }
-        );
+        const response = await fetch("/api/accounts?postingOnly=true", {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
+        });
 
         const data = await readResponse(response);
 
-        const accounts = Array.isArray(data.accounts)
-          ? data.accounts
-          : [];
+        const accounts = Array.isArray(data.accounts) ? data.accounts : [];
 
         const filteredAccounts = accounts.filter((account) => {
           return (
-            String(account.account_type || "").toUpperCase() ===
-              "ASSET" &&
+            String(account.account_type || "").toUpperCase() === "ASSET" &&
             account.is_active === true &&
             account.is_group === false &&
             String(account.account_name || "")
@@ -737,15 +687,13 @@ export default function CustomersPage() {
 
         if (filteredAccounts.length === 0) {
           setError(
-            "No active posting Receivable Account was found. Please check your Chart of Accounts."
+            "No active posting Receivable Account was found. Please check your Chart of Accounts.",
           );
         }
       } catch (err) {
         if (isMounted) {
           setReceivableAccounts([]);
-          setError(
-            err.message || "Failed to load receivable accounts."
-          );
+          setError(err.message || "Failed to load receivable accounts.");
         }
       } finally {
         if (isMounted) {
@@ -787,11 +735,7 @@ export default function CustomersPage() {
         const data = await readResponse(response);
 
         if (!controller.signal.aborted) {
-          setCustomers(
-            Array.isArray(data.customers)
-              ? data.customers
-              : []
-          );
+          setCustomers(Array.isArray(data.customers) ? data.customers : []);
         }
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -833,11 +777,7 @@ export default function CustomersPage() {
 
       const data = await readResponse(response);
 
-      setCustomers(
-        Array.isArray(data.customers)
-          ? data.customers
-          : []
-      );
+      setCustomers(Array.isArray(data.customers) ? data.customers : []);
     } catch (err) {
       setError(err.message || "Failed to load customers.");
     } finally {
@@ -941,14 +881,9 @@ export default function CustomersPage() {
     }
 
     const openingBalance =
-      form.openingBalance === ""
-        ? 0
-        : Number(form.openingBalance);
+      form.openingBalance === "" ? 0 : Number(form.openingBalance);
 
-    const creditLimit =
-      form.creditLimit === ""
-        ? 0
-        : Number(form.creditLimit);
+    const creditLimit = form.creditLimit === "" ? 0 : Number(form.creditLimit);
 
     if (
       !Number.isFinite(openingBalance) ||
@@ -957,18 +892,13 @@ export default function CustomersPage() {
       creditLimit < 0
     ) {
       setError(
-        "Opening balance and credit limit must be valid non-negative numbers."
+        "Opening balance and credit limit must be valid non-negative numbers.",
       );
       return;
     }
 
-    if (
-      !form.customerCode.trim() ||
-      !form.customerName.trim()
-    ) {
-      setError(
-        "Customer code and customer name are required."
-      );
+    if (!form.customerCode.trim() || !form.customerName.trim()) {
+      setError("Customer code and customer name are required.");
       return;
     }
 
@@ -981,13 +911,10 @@ export default function CustomersPage() {
       !form.receivableAccountId ||
       !receivableAccounts.some(
         (account) =>
-          String(account.account_id) ===
-          String(form.receivableAccountId)
+          String(account.account_id) === String(form.receivableAccountId),
       )
     ) {
-      setError(
-        "Please select a valid Receivable Account before saving."
-      );
+      setError("Please select a valid Receivable Account before saving.");
       return;
     }
 
@@ -998,9 +925,7 @@ export default function CustomersPage() {
     try {
       const isEditing = Boolean(editingId);
 
-      const url = isEditing
-        ? `/api/customers/${editingId}`
-        : "/api/customers";
+      const url = isEditing ? `/api/customers/${editingId}` : "/api/customers";
 
       const response = await fetch(url, {
         method: isEditing ? "PUT" : "POST",
@@ -1015,9 +940,7 @@ export default function CustomersPage() {
           phone: form.phone.trim(),
           email: form.email.trim(),
           address: form.address.trim(),
-          receivableAccountId: Number(
-            form.receivableAccountId
-          ),
+          receivableAccountId: Number(form.receivableAccountId),
           openingBalance,
           creditLimit,
         }),
@@ -1026,9 +949,7 @@ export default function CustomersPage() {
       const data = await readResponse(response);
 
       if (!data.customer) {
-        throw new Error(
-          "The API did not return the saved customer."
-        );
+        throw new Error("The API did not return the saved customer.");
       }
 
       if (isEditing) {
@@ -1036,8 +957,8 @@ export default function CustomersPage() {
           current.map((customer) =>
             String(customer.customer_id) === String(editingId)
               ? { ...customer, ...data.customer }
-              : customer
-          )
+              : customer,
+          ),
         );
 
         setSuccess("Customer updated successfully.");
@@ -1047,7 +968,7 @@ export default function CustomersPage() {
           ...current.filter(
             (customer) =>
               String(customer.customer_id) !==
-              String(data.customer.customer_id)
+              String(data.customer.customer_id),
           ),
         ]);
 
@@ -1077,11 +998,11 @@ export default function CustomersPage() {
     if (deletingId !== null) return;
 
     const customer = customers.find(
-      (item) => String(item.customer_id) === String(id)
+      (item) => String(item.customer_id) === String(id),
     );
 
     const confirmed = window.confirm(
-      `Delete customer "${customer?.customer_name || "this customer"}"?`
+      `Delete customer "${customer?.customer_name || "this customer"}"?`,
     );
 
     if (!confirmed) return;
@@ -1101,9 +1022,7 @@ export default function CustomersPage() {
       await readResponse(response);
 
       setCustomers((current) =>
-        current.filter(
-          (item) => String(item.customer_id) !== String(id)
-        )
+        current.filter((item) => String(item.customer_id) !== String(id)),
       );
 
       setSuccess("Customer deleted successfully.");
@@ -1131,15 +1050,13 @@ export default function CustomersPage() {
       ].some((value) =>
         String(value ?? "")
           .toLowerCase()
-          .includes(normalizedSearch)
+          .includes(normalizedSearch),
       );
 
       const matchesStatus =
         statusFilter === "all" ||
-        (statusFilter === "active" &&
-          customer.is_active === true) ||
-        (statusFilter === "inactive" &&
-          customer.is_active !== true);
+        (statusFilter === "active" && customer.is_active === true) ||
+        (statusFilter === "inactive" && customer.is_active !== true);
 
       return matchesSearch && matchesStatus;
     });
@@ -1150,21 +1067,19 @@ export default function CustomersPage() {
   ======================================================= */
 
   const activeCount = customers.filter(
-    (customer) => customer.is_active === true
+    (customer) => customer.is_active === true,
   ).length;
 
   const inactiveCount = customers.length - activeCount;
 
   const totalBalance = customers.reduce(
-    (total, customer) =>
-      total + (Number(customer.customer_balance) || 0),
-    0
+    (total, customer) => total + (Number(customer.customer_balance) || 0),
+    0,
   );
 
   const totalSales = customers.reduce(
-    (total, customer) =>
-      total + (Number(customer.total_sales) || 0),
-    0
+    (total, customer) => total + (Number(customer.total_sales) || 0),
+    0,
   );
 
   /* =======================================================
@@ -1192,131 +1107,117 @@ export default function CustomersPage() {
   ======================================================= */
 
   return (
-    <main className="min-h-screen min-w-0 overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <main className="erp-listing-bg min-h-screen min-w-0 overflow-x-hidden text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto w-full max-w-[1700px] min-w-0 space-y-6 p-4 sm:p-6 lg:space-y-8 lg:p-8">
-
         {/* HEADER */}
 
-        <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-indigo-700 to-violet-800 p-6 text-white shadow-xl shadow-indigo-900/10 sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-
-          <div className="pointer-events-none absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
-
-          <div className="relative flex flex-col justify-between gap-6 xl:flex-row xl:items-center">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-inner backdrop-blur-sm sm:h-16 sm:w-16">
-                <Users className="h-7 w-7 sm:h-8 sm:w-8" />
-              </div>
-
-              <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-blue-50">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Customer Relationship Management
+        {!showForm && (
+          <header className="erp-gradient-header relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-emerald-600 p-6 text-white shadow-lg sm:p-8">
+            <div className="relative flex flex-col justify-between gap-6 xl:flex-row xl:items-center">
+              <div className="flex min-w-0 items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-inner backdrop-blur-sm sm:h-16 sm:w-16">
+                  <Users className="h-7 w-7 text-white sm:h-8 sm:w-8" />
                 </div>
 
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-                  Customers
-                </h1>
+                <div className="min-w-0">
+                  <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-blue-100">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Customer Relationship Management
+                  </div>
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
-                  Manage your customer directory, contact information,
-                  account balances, and credit limits in one place.
-                </p>
+                  <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
+                    Customers
+                  </h1>
+
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-50 sm:text-base">
+                    Manage your customer directory, contact information, account
+                    balances, and credit limits in one place.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="relative flex flex-wrap items-center gap-3">
-              {!showForm ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={loadCustomers}
-                    disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
-                  >
-                    <RefreshCw
-                      className={`h-4 w-4 ${
-                        loading ? "animate-spin" : ""
-                      }`}
-                    />
-                    Refresh
-                  </button>
-
-                  {canCreate && (
+              <div className="relative flex flex-wrap items-center gap-3">
+                {!showForm ? (
+                  <>
                     <button
                       type="button"
-                      onClick={openAddForm}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
+                      onClick={loadCustomers}
+                      disabled={loading}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
                     >
-                      <UserPlus className="h-4 w-4" />
-                      Add Customer
+                      <RefreshCw
+                        className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                      />
+                      Refresh
                     </button>
-                  )}
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back to Customers
-                </button>
-              )}
-            </div>
-          </div>
 
-          <div className="relative mt-7 grid grid-cols-1 gap-4 border-t border-white/20 pt-5 sm:grid-cols-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                <Users className="h-5 w-5 text-blue-100" />
-              </div>
-
-              <div>
-                <p className="text-xs text-blue-100">
-                  Total customers
-                </p>
-
-                <p className="mt-0.5 text-lg font-bold">
-                  {formatCount(customers.length)}
-                </p>
+                    {canCreate && (
+                      <button
+                        type="button"
+                        onClick={openAddForm}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-50"
+                      >
+                        <UserPlus className="h-4 w-4" />
+                        Add Customer
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={closeForm}
+                    disabled={saving}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to Customers
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                <ShieldCheck className="h-5 w-5 text-emerald-200" />
+            <div className="relative mt-7 grid grid-cols-1 gap-4 border-t border-white/20 pt-5 sm:grid-cols-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                  <Users className="h-5 w-5 text-white" />
+                </div>
+
+                <div>
+                  <p className="text-xs text-blue-100">Total customers</p>
+                  <p className="mt-0.5 text-lg font-bold text-white">
+                    {formatCount(customers.length)}
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <p className="text-xs text-blue-100">
-                  Active accounts
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                  <ShieldCheck className="h-5 w-5 text-white" />
+                </div>
 
-                <p className="mt-0.5 text-lg font-bold">
-                  {formatCount(activeCount)}
-                </p>
+                <div>
+                  <p className="text-xs text-blue-100">Active accounts</p>
+                  <p className="mt-0.5 text-lg font-bold text-white">
+                    {formatCount(activeCount)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                  <Building2 className="h-5 w-5 text-white" />
+                </div>
+
+                <div>
+                  <p className="text-xs text-blue-100">Inactive accounts</p>
+                  <p className="mt-0.5 text-lg font-bold text-white">
+                    {formatCount(inactiveCount)}
+                  </p>
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                <Building2 className="h-5 w-5 text-blue-100" />
-              </div>
-
-              <div>
-                <p className="text-xs text-blue-100">
-                  Inactive accounts
-                </p>
-
-                <p className="mt-0.5 text-lg font-bold">
-                  {formatCount(inactiveCount)}
-                </p>
-              </div>
-            </div>
-          </div>
-        </header>
+          </header>
+        )}
 
         {/* ALERTS */}
 
@@ -1365,7 +1266,6 @@ export default function CustomersPage() {
         {loading && customers.length === 0 && !showForm ? (
           <LoadingState />
         ) : showForm ? (
-
           /* ADD / EDIT FORM */
 
           <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -1400,7 +1300,6 @@ export default function CustomersPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-
                 {/* CUSTOMER CODE */}
 
                 <div>
@@ -1509,10 +1408,7 @@ export default function CustomersPage() {
                 {/* RECEIVABLE ACCOUNT - BESIDE ADDRESS */}
 
                 <div>
-                  <label
-                    htmlFor="receivableAccountId"
-                    className={labelClass}
-                  >
+                  <label htmlFor="receivableAccountId" className={labelClass}>
                     Receivable Account
                   </label>
 
@@ -1525,16 +1421,13 @@ export default function CustomersPage() {
                       value={form.receivableAccountId}
                       onChange={handleChange}
                       disabled={
-                        accountsLoading ||
-                        receivableAccounts.length === 0
+                        accountsLoading || receivableAccounts.length === 0
                       }
                       required
                       className={`${inputClass} appearance-none pl-10`}
                     >
                       {accountsLoading ? (
-                        <option value="">
-                          Loading accounts...
-                        </option>
+                        <option value="">Loading accounts...</option>
                       ) : receivableAccounts.length === 0 ? (
                         <option value="">
                           No receivable account available
@@ -1570,7 +1463,6 @@ export default function CustomersPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-
                 {/* OPENING BALANCE */}
 
                 <div>
@@ -1691,65 +1583,86 @@ export default function CustomersPage() {
             </form>
           </section>
         ) : (
-
           /* CUSTOMER DIRECTORY */
 
           <>
             {/* SUMMARY */}
 
-            <section>
-              <div className="mb-4">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                  Customer Overview
-                </h2>
+            <section className="border-b border-slate-200 pb-6 dark:border-slate-800">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+                    Customer Overview
+                  </h2>
 
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  A quick snapshot of your customer accounts and balances.
-                </p>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    A quick snapshot of your customer accounts and balances.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsOverviewOpen((previous) => !previous)}
+                  aria-expanded={isOverviewOpen}
+                  aria-label={
+                    isOverviewOpen
+                      ? "Collapse Customer Overview"
+                      : "Expand Customer Overview"
+                  }
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <ChevronDown
+                    className={`h-5 w-5 transition-transform duration-200 ${
+                      isOverviewOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                  title="Total Customers"
-                  value={formatCount(customers.length)}
-                  description="All customer records"
-                  icon={Users}
-                  color="bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300"
-                  accent="bg-blue-500"
-                />
+              {isOverviewOpen && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <StatCard
+                    title="Total Customers"
+                    value={formatCount(customers.length)}
+                    description="All customer records"
+                    icon={Users}
+                    color="bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300"
+                    accent="bg-blue-500"
+                  />
 
-                <StatCard
-                  title="Active Customers"
-                  value={formatCount(activeCount)}
-                  description="Accounts currently active"
-                  icon={CheckCircle2}
-                  color="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  accent="bg-emerald-500"
-                />
+                  <StatCard
+                    title="Active Customers"
+                    value={formatCount(activeCount)}
+                    description="Accounts currently active"
+                    icon={CheckCircle2}
+                    color="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    accent="bg-emerald-500"
+                  />
 
-                <StatCard
-                  title="Customer Balance"
-                  value={formatAmount(totalBalance)}
-                  description="Combined balance from customer records"
-                  icon={Wallet}
-                  color="bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300"
-                  accent="bg-amber-500"
-                />
+                  <StatCard
+                    title="Customer Balance"
+                    value={formatAmount(totalBalance)}
+                    description="Combined balance from customer records"
+                    icon={Wallet}
+                    color="bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300"
+                    accent="bg-amber-500"
+                  />
 
-                <StatCard
-                  title="Total Sales"
-                  value={formatAmount(totalSales)}
-                  description="Combined recorded customer sales"
-                  icon={TrendingUp}
-                  color="bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300"
-                  accent="bg-violet-500"
-                />
-              </div>
+                  <StatCard
+                    title="Total Sales"
+                    value={formatAmount(totalSales)}
+                    description="Combined recorded customer sales"
+                    icon={TrendingUp}
+                    color="bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300"
+                    accent="bg-violet-500"
+                  />
+                </div>
+              )}
             </section>
 
             {/* CUSTOMER DIRECTORY */}
 
-            <section className="relative z-20 overflow-visible rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <section className="relative z-20 overflow-visible bg-transparent">
               <div className="relative z-30 border-b border-slate-200 p-5 dark:border-slate-800 sm:p-6">
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
                   <div className="flex items-center gap-3">
@@ -1766,527 +1679,548 @@ export default function CustomersPage() {
                         Search and manage your customer records.
                       </p>
                     </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      {filteredCustomers.length} of {customers.length} records
-                    </span>
 
                     <button
                       type="button"
-                      onClick={loadCustomers}
-                      disabled={loading}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                      onClick={() =>
+                        setIsDirectoryOpen((previous) => !previous)
+                      }
+                      aria-expanded={isDirectoryOpen}
+                      aria-label={
+                        isDirectoryOpen
+                          ? "Collapse Customer Directory"
+                          : "Expand Customer Directory"
+                      }
+                      className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
-                      <RefreshCw
-                        className={`h-4 w-4 ${
-                          loading ? "animate-spin" : ""
+                      <ChevronDown
+                        className={`h-5 w-5 transition-transform duration-200 ${
+                          isDirectoryOpen ? "rotate-180" : ""
                         }`}
                       />
-                      Refresh
                     </button>
+                  </div>
 
-                    {canCreate && (
+                  {isDirectoryOpen && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {filteredCustomers.length} of {customers.length} records
+                      </span>
+
                       <button
                         type="button"
-                        onClick={openAddForm}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
+                        onClick={loadCustomers}
+                        disabled={loading}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
-                        <Plus className="h-4 w-4" />
-                        Add Customer
+                        <RefreshCw
+                          className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                        />
+                        Refresh
                       </button>
-                    )}
 
-                    <ColumnVisibilityMenu
-                      columns={CUSTOMER_COLUMNS}
-                      visible={visibleColumns}
-                      visibleCount={visibleColumnCount}
-                      onToggle={toggleColumn}
-                      onReset={resetColumns}
-                    />
-                  </div>
+                      {canCreate && (
+                        <button
+                          type="button"
+                          onClick={openAddForm}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Add Customer
+                        </button>
+                      )}
+
+                      <ColumnVisibilityMenu
+                        columns={CUSTOMER_COLUMNS}
+                        visible={visibleColumns}
+                        visibleCount={visibleColumnCount}
+                        onToggle={toggleColumn}
+                        onReset={resetColumns}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* SEARCH AND FILTERS */}
 
-                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_220px_auto]">
-                  <div className="relative min-w-0">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                {isDirectoryOpen && (
+                  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_220px_auto]">
+                    <div className="relative min-w-0">
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
-                    <input
-                      type="search"
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value)
-                      }
-                      placeholder="Search name, code, phone, or email..."
-                      aria-label="Search customers"
-                      className={`${inputClass} pl-10`}
-                    />
-                  </div>
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search name, code, phone, or email..."
+                        aria-label="Search customers"
+                        className={`${inputClass} pl-10`}
+                      />
+                    </div>
 
-                  <div className="relative min-w-0">
-                    <select
-                      value={statusFilter}
-                      onChange={(event) =>
-                        setStatusFilter(event.target.value)
-                      }
-                      aria-label="Filter customer status"
-                      className={`${inputClass} appearance-none pr-10`}
-                    >
-                      <option value="all">All Statuses</option>
-                      <option value="active">Active Customers</option>
-                      <option value="inactive">Inactive Customers</option>
-                    </select>
+                    <div className="relative min-w-0">
+                      <select
+                        value={statusFilter}
+                        onChange={(event) =>
+                          setStatusFilter(event.target.value)
+                        }
+                        aria-label="Filter customer status"
+                        className={`${inputClass} appearance-none pr-10`}
+                      >
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active Customers</option>
+                        <option value="inactive">Inactive Customers</option>
+                      </select>
 
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  </div>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearch("");
-                      setStatusFilter("all");
-                    }}
-                    disabled={!search && statusFilter === "all"}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                  >
-                    <X className="h-4 w-4" />
-                    Clear Filters
-                  </button>
-                </div>
-              </div>
-
-              {/* TABLE LOADING */}
-
-              {loading && customers.length === 0 ? (
-                <div className="flex min-h-64 items-center justify-center gap-3 p-8 text-sm text-slate-500 dark:text-slate-400">
-                  <LoaderCircle className="h-5 w-5 animate-spin text-blue-600" />
-                  Loading customers...
-                </div>
-              ) : filteredCustomers.length === 0 ? (
-
-                /* EMPTY STATE */
-
-                <div className="flex min-h-72 flex-col items-center justify-center px-6 py-14 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
-                    {customers.length === 0 ? (
-                      <Users className="h-8 w-8 text-slate-400" />
-                    ) : (
-                      <Search className="h-8 w-8 text-slate-400" />
-                    )}
-                  </div>
-
-                  <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
-                    {customers.length === 0
-                      ? "No customers yet"
-                      : "No matching customers"}
-                  </h3>
-
-                  <p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
-                    {customers.length === 0
-                      ? "Create your first customer to start managing customer accounts and balances."
-                      : "Try another search term or clear the filters to see more customers."}
-                  </p>
-
-                  {customers.length === 0 && canCreate ? (
-                    <button
-                      type="button"
-                      onClick={openAddForm}
-                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Add First Customer
-                    </button>
-                  ) : customers.length > 0 ? (
                     <button
                       type="button"
                       onClick={() => {
                         setSearch("");
                         setStatusFilter("all");
                       }}
-                      className="mt-5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      disabled={!search && statusFilter === "all"}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
+                      <X className="h-4 w-4" />
                       Clear Filters
                     </button>
-                  ) : null}
-                </div>
-              ) : (
+                  </div>
+                )}
+              </div>
+
+              {/* TABLE LOADING */}
+
+              {isDirectoryOpen && (
                 <>
-                  {/* DESKTOP TABLE */}
+                  {loading && customers.length === 0 ? (
+                    <div className="flex min-h-64 items-center justify-center gap-3 p-8 text-sm text-slate-500 dark:text-slate-400">
+                      <LoaderCircle className="h-5 w-5 animate-spin text-blue-600" />
+                      Loading customers...
+                    </div>
+                  ) : filteredCustomers.length === 0 ? (
+                    /* EMPTY STATE */
 
-                  <div className="hidden w-full overflow-x-auto [scrollbar-width:thin] md:block">
-                    <table
-                      style={{
-                        minWidth: `${visibleColumnCount * 160}px`,
-                      }}
-                      className="w-full table-auto text-left text-sm"
-                    >
-                      <colgroup>
-                        {visibleColumns.customer && (
-                          <col style={{ width: "19%" }} />
+                    <div className="flex min-h-72 flex-col items-center justify-center px-6 py-14 text-center">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                        {customers.length === 0 ? (
+                          <Users className="h-8 w-8 text-slate-400" />
+                        ) : (
+                          <Search className="h-8 w-8 text-slate-400" />
                         )}
+                      </div>
 
-                        {visibleColumns.contact && (
-                          <col style={{ width: "19%" }} />
-                        )}
+                      <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                        {customers.length === 0
+                          ? "No customers yet"
+                          : "No matching customers"}
+                      </h3>
 
-                        {visibleColumns.sales && (
-                          <col style={{ width: "13%" }} />
-                        )}
+                      <p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+                        {customers.length === 0
+                          ? "Create your first customer to start managing customer accounts and balances."
+                          : "Try another search term or clear the filters to see more customers."}
+                      </p>
 
-                        {visibleColumns.paid && (
-                          <col style={{ width: "13%" }} />
-                        )}
+                      {customers.length === 0 && canCreate ? (
+                        <button
+                          type="button"
+                          onClick={openAddForm}
+                          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Add First Customer
+                        </button>
+                      ) : customers.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearch("");
+                            setStatusFilter("all");
+                          }}
+                          className="mt-5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        >
+                          Clear Filters
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <>
+                      {/* DESKTOP TABLE */}
 
-                        {visibleColumns.balance && (
-                          <col style={{ width: "13%" }} />
-                        )}
-
-                        {visibleColumns.status && (
-                          <col style={{ width: "11%" }} />
-                        )}
-
-                        {visibleColumns.actions &&
-                          (canUpdate || canDelete) && (
-                            <col style={{ width: "12%" }} />
-                          )}
-                      </colgroup>
-
-                      <thead className="bg-slate-50 dark:bg-slate-800/80">
-                        <tr className="border-b border-slate-200 dark:border-slate-800">
-                          {visibleColumns.customer && (
-                            <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
-                              Customer
-                            </th>
-                          )}
-
-                          {visibleColumns.contact && (
-                            <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
-                              Contact Details
-                            </th>
-                          )}
-
-                          {visibleColumns.sales && (
-                            <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
-                              Sales
-                            </th>
-                          )}
-
-                          {visibleColumns.paid && (
-                            <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
-                              Paid
-                            </th>
-                          )}
-
-                          {visibleColumns.balance && (
-                            <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
-                              Balance
-                            </th>
-                          )}
-
-                          {visibleColumns.status && (
-                            <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
-                              Status
-                            </th>
-                          )}
-
-                          {visibleColumns.actions &&
-                            (canUpdate || canDelete) && (
-                              <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
-                                Actions
-                              </th>
-                            )}
-                        </tr>
-                      </thead>
-
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {filteredCustomers.map((customer) => (
-                          <tr
-                            key={customer.customer_id}
-                            className="transition-colors hover:bg-blue-50/50 dark:hover:bg-blue-950/20"
-                          >
+                      <div className="hidden w-full overflow-x-auto [scrollbar-width:thin] md:block">
+                        <table
+                          style={{
+                            minWidth: `${visibleColumnCount * 160}px`,
+                          }}
+                          className="w-full table-auto text-left text-sm"
+                        >
+                          <colgroup>
                             {visibleColumns.customer && (
-                              <td className="min-w-0 px-3 py-4">
-                                <div className="flex min-w-0 items-center gap-2">
+                              <col style={{ width: "19%" }} />
+                            )}
+
+                            {visibleColumns.contact && (
+                              <col style={{ width: "19%" }} />
+                            )}
+
+                            {visibleColumns.sales && (
+                              <col style={{ width: "13%" }} />
+                            )}
+
+                            {visibleColumns.paid && (
+                              <col style={{ width: "13%" }} />
+                            )}
+
+                            {visibleColumns.balance && (
+                              <col style={{ width: "13%" }} />
+                            )}
+
+                            {visibleColumns.status && (
+                              <col style={{ width: "11%" }} />
+                            )}
+
+                            {visibleColumns.actions &&
+                              (canUpdate || canDelete) && (
+                                <col style={{ width: "12%" }} />
+                              )}
+                          </colgroup>
+
+                          <thead className="bg-slate-50 dark:bg-slate-800/80">
+                            <tr className="border-b border-slate-200 dark:border-slate-800">
+                              {visibleColumns.customer && (
+                                <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
+                                  Customer
+                                </th>
+                              )}
+
+                              {visibleColumns.contact && (
+                                <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
+                                  Contact Details
+                                </th>
+                              )}
+
+                              {visibleColumns.sales && (
+                                <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
+                                  Sales
+                                </th>
+                              )}
+
+                              {visibleColumns.paid && (
+                                <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
+                                  Paid
+                                </th>
+                              )}
+
+                              {visibleColumns.balance && (
+                                <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
+                                  Balance
+                                </th>
+                              )}
+
+                              {visibleColumns.status && (
+                                <th className="break-words px-3 py-4 font-semibold text-slate-500 dark:text-slate-300">
+                                  Status
+                                </th>
+                              )}
+
+                              {visibleColumns.actions &&
+                                (canUpdate || canDelete) && (
+                                  <th className="break-words px-3 py-4 text-right font-semibold text-slate-500 dark:text-slate-300">
+                                    Actions
+                                  </th>
+                                )}
+                            </tr>
+                          </thead>
+
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {filteredCustomers.map((customer) => (
+                              <tr
+                                key={customer.customer_id}
+                                className="transition-colors hover:bg-blue-50/50 dark:hover:bg-blue-950/20"
+                              >
+                                {visibleColumns.customer && (
+                                  <td className="min-w-0 px-3 py-4">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <CustomerAvatar
+                                        name={customer.customer_name}
+                                      />
+
+                                      <div className="min-w-0">
+                                        <p className="break-words font-semibold text-slate-900 dark:text-white">
+                                          {customer.customer_name ||
+                                            "Unnamed Customer"}
+                                        </p>
+
+                                        <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">
+                                          Code: {customer.customer_code || "—"}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </td>
+                                )}
+
+                                {visibleColumns.contact && (
+                                  <td className="min-w-0 px-3 py-4">
+                                    <div className="min-w-0 space-y-1.5">
+                                      <p className="flex min-w-0 items-start gap-2 break-words text-slate-700 dark:text-slate-300">
+                                        <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+
+                                        <span className="min-w-0 break-all">
+                                          {customer.phone || "No phone"}
+                                        </span>
+                                      </p>
+
+                                      <p className="flex min-w-0 items-start gap-2 break-all text-xs text-slate-500 dark:text-slate-400">
+                                        <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+
+                                        <span className="min-w-0 break-all">
+                                          {customer.email || "No email"}
+                                        </span>
+                                      </p>
+                                    </div>
+                                  </td>
+                                )}
+
+                                {visibleColumns.sales && (
+                                  <td className="break-words px-3 py-4 text-right font-medium tabular-nums text-slate-700 dark:text-slate-300">
+                                    {formatAmount(customer.total_sales)}
+                                  </td>
+                                )}
+
+                                {visibleColumns.paid && (
+                                  <td className="break-words px-3 py-4 text-right font-medium tabular-nums text-slate-700 dark:text-slate-300">
+                                    {formatAmount(customer.total_paid)}
+                                  </td>
+                                )}
+
+                                {visibleColumns.balance && (
+                                  <td className="break-words px-3 py-4 text-right">
+                                    <span className="font-bold tabular-nums text-slate-900 dark:text-white">
+                                      {formatAmount(customer.customer_balance)}
+                                    </span>
+                                  </td>
+                                )}
+
+                                {visibleColumns.status && (
+                                  <td className="px-3 py-4">
+                                    <StatusBadge
+                                      active={customer.is_active === true}
+                                    />
+                                  </td>
+                                )}
+
+                                {visibleColumns.actions &&
+                                  (canUpdate || canDelete) && (
+                                    <td className="px-2 py-4">
+                                      <div className="flex flex-wrap justify-end gap-1.5">
+                                        {canUpdate && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              editCustomer(customer)
+                                            }
+                                            aria-label={`Edit ${customer.customer_name}`}
+                                            title="Edit customer"
+                                            className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-900 dark:hover:bg-blue-950/40 dark:hover:text-blue-300"
+                                          >
+                                            <Pencil className="h-3.5 w-3.5" />
+                                            Edit
+                                          </button>
+                                        )}
+
+                                        {canDelete && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              deleteCustomer(
+                                                customer.customer_id,
+                                              )
+                                            }
+                                            disabled={deletingId !== null}
+                                            aria-label={`Delete ${customer.customer_name}`}
+                                            title="Delete customer"
+                                            className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/50 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40"
+                                          >
+                                            {String(deletingId) ===
+                                            String(customer.customer_id) ? (
+                                              <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                                            ) : (
+                                              <Trash2 className="h-3.5 w-3.5" />
+                                            )}
+                                            Delete
+                                          </button>
+                                        )}
+                                      </div>
+                                    </td>
+                                  )}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* MOBILE CARDS */}
+
+                      <div className="grid grid-cols-1 gap-4 p-4 md:hidden">
+                        {filteredCustomers.map((customer) => (
+                          <article
+                            key={customer.customer_id}
+                            className="border-b border-slate-200 bg-transparent p-4 transition dark:border-slate-800"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              {visibleColumns.customer && (
+                                <div className="flex min-w-0 items-center gap-3">
                                   <CustomerAvatar
                                     name={customer.customer_name}
                                   />
 
                                   <div className="min-w-0">
-                                    <p className="break-words font-semibold text-slate-900 dark:text-white">
+                                    <h3 className="break-words font-bold text-slate-900 dark:text-white">
                                       {customer.customer_name ||
                                         "Unnamed Customer"}
-                                    </p>
+                                    </h3>
 
                                     <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">
-                                      Code: {customer.customer_code || "—"}
+                                      {customer.customer_code ||
+                                        "No customer code"}
                                     </p>
                                   </div>
                                 </div>
-                              </td>
-                            )}
+                              )}
 
-                            {visibleColumns.contact && (
-                              <td className="min-w-0 px-3 py-4">
-                                <div className="min-w-0 space-y-1.5">
-                                  <p className="flex min-w-0 items-start gap-2 break-words text-slate-700 dark:text-slate-300">
-                                    <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-
-                                    <span className="min-w-0 break-all">
-                                      {customer.phone || "No phone"}
-                                    </span>
-                                  </p>
-
-                                  <p className="flex min-w-0 items-start gap-2 break-all text-xs text-slate-500 dark:text-slate-400">
-                                    <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-
-                                    <span className="min-w-0 break-all">
-                                      {customer.email || "No email"}
-                                    </span>
-                                  </p>
-                                </div>
-                              </td>
-                            )}
-
-                            {visibleColumns.sales && (
-                              <td className="break-words px-3 py-4 text-right font-medium tabular-nums text-slate-700 dark:text-slate-300">
-                                {formatAmount(customer.total_sales)}
-                              </td>
-                            )}
-
-                            {visibleColumns.paid && (
-                              <td className="break-words px-3 py-4 text-right font-medium tabular-nums text-slate-700 dark:text-slate-300">
-                                {formatAmount(customer.total_paid)}
-                              </td>
-                            )}
-
-                            {visibleColumns.balance && (
-                              <td className="break-words px-3 py-4 text-right">
-                                <span className="font-bold tabular-nums text-slate-900 dark:text-white">
-                                  {formatAmount(customer.customer_balance)}
-                                </span>
-                              </td>
-                            )}
-
-                            {visibleColumns.status && (
-                              <td className="px-3 py-4">
+                              {visibleColumns.status && (
                                 <StatusBadge
                                   active={customer.is_active === true}
                                 />
-                              </td>
+                              )}
+                            </div>
+
+                            {visibleColumns.contact && (
+                              <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/70">
+                                <p className="flex items-start gap-2 break-all text-slate-600 dark:text-slate-300">
+                                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                  {customer.phone || "No phone"}
+                                </p>
+
+                                <p className="flex items-start gap-2 break-all text-slate-600 dark:text-slate-300">
+                                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                  {customer.email || "No email"}
+                                </p>
+
+                                {customer.address && (
+                                  <p className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
+                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+
+                                    <span className="break-words">
+                                      {customer.address}
+                                    </span>
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {(visibleColumns.sales ||
+                              visibleColumns.paid ||
+                              visibleColumns.balance) && (
+                              <div className="mt-4 grid grid-cols-2 gap-3">
+                                {visibleColumns.sales && (
+                                  <div className="min-w-0 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                      Total Sales
+                                    </p>
+
+                                    <p className="mt-1 break-words font-bold text-slate-900 dark:text-white">
+                                      {formatAmount(customer.total_sales)}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {visibleColumns.paid && (
+                                  <div className="min-w-0 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                      Total Paid
+                                    </p>
+
+                                    <p className="mt-1 break-words font-bold text-emerald-700 dark:text-emerald-300">
+                                      {formatAmount(customer.total_paid)}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {visibleColumns.balance && (
+                                  <div className="col-span-2 min-w-0 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                      Customer Balance
+                                    </p>
+
+                                    <p className="mt-1 break-words text-lg font-bold text-blue-800 dark:text-blue-300">
+                                      {formatAmount(customer.customer_balance)}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
                             )}
 
                             {visibleColumns.actions &&
                               (canUpdate || canDelete) && (
-                                <td className="px-2 py-4">
-                                  <div className="flex flex-wrap justify-end gap-1.5">
-                                    {canUpdate && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          editCustomer(customer)
-                                        }
-                                        aria-label={`Edit ${customer.customer_name}`}
-                                        title="Edit customer"
-                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-900 dark:hover:bg-blue-950/40 dark:hover:text-blue-300"
-                                      >
-                                        <Pencil className="h-3.5 w-3.5" />
-                                        Edit
-                                      </button>
-                                    )}
+                                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                                  {canUpdate && (
+                                    <button
+                                      type="button"
+                                      onClick={() => editCustomer(customer)}
+                                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-blue-950/40 dark:hover:text-blue-300"
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                      Edit
+                                    </button>
+                                  )}
 
-                                    {canDelete && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          deleteCustomer(
-                                            customer.customer_id
-                                          )
-                                        }
-                                        disabled={deletingId !== null}
-                                        aria-label={`Delete ${customer.customer_name}`}
-                                        title="Delete customer"
-                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/50 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40"
-                                      >
-                                        {String(deletingId) ===
-                                        String(customer.customer_id) ? (
-                                          <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                                        ) : (
-                                          <Trash2 className="h-3.5 w-3.5" />
-                                        )}
-                                        Delete
-                                      </button>
-                                    )}
-                                  </div>
-                                </td>
+                                  {canDelete && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        deleteCustomer(customer.customer_id)
+                                      }
+                                      disabled={deletingId !== null}
+                                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
+                                    >
+                                      {String(deletingId) ===
+                                      String(customer.customer_id) ? (
+                                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                                      ) : (
+                                        <Trash2 className="h-4 w-4" />
+                                      )}
+                                      Delete
+                                    </button>
+                                  )}
+                                </div>
                               )}
-                          </tr>
+                          </article>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      </div>
 
-                  {/* MOBILE CARDS */}
+                      {/* FOOTER */}
 
-                  <div className="grid grid-cols-1 gap-4 p-4 md:hidden">
-                    {filteredCustomers.map((customer) => (
-                      <article
-                        key={customer.customer_id}
-                        className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          {visibleColumns.customer && (
-                            <div className="flex min-w-0 items-center gap-3">
-                              <CustomerAvatar
-                                name={customer.customer_name}
-                              />
+                      <div className="flex flex-col gap-2 border-t border-slate-200 bg-transparent px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                        <p>
+                          Showing{" "}
+                          <strong className="text-slate-700 dark:text-slate-200">
+                            {filteredCustomers.length}
+                          </strong>{" "}
+                          customer
+                          {filteredCustomers.length === 1 ? "" : "s"}
+                        </p>
 
-                              <div className="min-w-0">
-                                <h3 className="break-words font-bold text-slate-900 dark:text-white">
-                                  {customer.customer_name ||
-                                    "Unnamed Customer"}
-                                </h3>
-
-                                <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">
-                                  {customer.customer_code ||
-                                    "No customer code"}
-                                </p>
-                              </div>
-                            </div>
-                          )}
-
-                          {visibleColumns.status && (
-                            <StatusBadge
-                              active={customer.is_active === true}
-                            />
-                          )}
-                        </div>
-
-                        {visibleColumns.contact && (
-                          <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/70">
-                            <p className="flex items-start gap-2 break-all text-slate-600 dark:text-slate-300">
-                              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                              {customer.phone || "No phone"}
-                            </p>
-
-                            <p className="flex items-start gap-2 break-all text-slate-600 dark:text-slate-300">
-                              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                              {customer.email || "No email"}
-                            </p>
-
-                            {customer.address && (
-                              <p className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-
-                                <span className="break-words">
-                                  {customer.address}
-                                </span>
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {(visibleColumns.sales ||
-                          visibleColumns.paid ||
-                          visibleColumns.balance) && (
-                          <div className="mt-4 grid grid-cols-2 gap-3">
-                            {visibleColumns.sales && (
-                              <div className="min-w-0 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                  Total Sales
-                                </p>
-
-                                <p className="mt-1 break-words font-bold text-slate-900 dark:text-white">
-                                  {formatAmount(customer.total_sales)}
-                                </p>
-                              </div>
-                            )}
-
-                            {visibleColumns.paid && (
-                              <div className="min-w-0 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                  Total Paid
-                                </p>
-
-                                <p className="mt-1 break-words font-bold text-emerald-700 dark:text-emerald-300">
-                                  {formatAmount(customer.total_paid)}
-                                </p>
-                              </div>
-                            )}
-
-                            {visibleColumns.balance && (
-                              <div className="col-span-2 min-w-0 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                  Customer Balance
-                                </p>
-
-                                <p className="mt-1 break-words text-lg font-bold text-blue-800 dark:text-blue-300">
-                                  {formatAmount(
-                                    customer.customer_balance
-                                  )}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {visibleColumns.actions &&
-                          (canUpdate || canDelete) && (
-                            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-                              {canUpdate && (
-                                <button
-                                  type="button"
-                                  onClick={() => editCustomer(customer)}
-                                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-blue-950/40 dark:hover:text-blue-300"
-                                >
-                                  <Pencil className="h-4 w-4" />
-                                  Edit
-                                </button>
-                              )}
-
-                              {canDelete && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    deleteCustomer(customer.customer_id)
-                                  }
-                                  disabled={deletingId !== null}
-                                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
-                                >
-                                  {String(deletingId) ===
-                                  String(customer.customer_id) ? (
-                                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="h-4 w-4" />
-                                  )}
-                                  Delete
-                                </button>
-                              )}
-                            </div>
-                          )}
-                      </article>
-                    ))}
-                  </div>
-
-                  {/* FOOTER */}
-
-                  <div className="flex flex-col gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                    <p>
-                      Showing{" "}
-                      <strong className="text-slate-700 dark:text-slate-200">
-                        {filteredCustomers.length}
-                      </strong>{" "}
-                      customer
-                      {filteredCustomers.length === 1 ? "" : "s"}
-                    </p>
-
-                    <p className="flex items-center gap-1.5">
-                      <ArrowUpRight className="h-4 w-4 text-blue-500" />
-                      Customer directory
-                    </p>
-                  </div>
+                        <p className="flex items-center gap-1.5">
+                          <ArrowUpRight className="h-4 w-4 text-blue-500" />
+                          Customer directory
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </section>

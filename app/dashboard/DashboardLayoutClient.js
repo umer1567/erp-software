@@ -1,21 +1,45 @@
-
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+
+const STORAGE_KEY = "erp-sidebar-mode";
 
 export default function DashboardLayoutClient({
   children,
   initialMode = "vertical",
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const modulesActive =
+    pathname === "/dashboard/modules" ||
+    pathname.startsWith("/dashboard/modules/");
+
   const [mode, setMode] = useState(initialMode);
-  const [collapsed, setCollapsed] = useState(false);
 
   const isHorizontal = mode === "horizontal";
 
-  function toggleSidebar() {
-    setCollapsed((current) => !current);
+  function handleModeChange(nextMode) {
+    if (nextMode !== "vertical" && nextMode !== "horizontal") {
+      return;
+    }
+
+    setMode(nextMode);
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, nextMode);
+
+      document.cookie = `${STORAGE_KEY}=${nextMode}; path=/; max-age=31536000; samesite=lax`;
+    } catch (error) {
+      console.error("Could not save dashboard layout:", error);
+    }
+
+    if (modulesActive) {
+      router.push("/dashboard");
+    }
   }
 
   return (
@@ -33,12 +57,9 @@ export default function DashboardLayoutClient({
             : "flex min-h-dvh w-full flex-col md:flex-row"
         }
       >
-        <Sidebar
-          mode={mode}
-          onModeChange={setMode}
-          collapsed={collapsed}
-          onToggleCollapsed={toggleSidebar}
-        />
+        {!modulesActive && (
+          <Sidebar mode={mode} onModeChange={handleModeChange} />
+        )}
 
         <div
           className={
@@ -48,19 +69,17 @@ export default function DashboardLayoutClient({
           }
         >
           <div
-            className="sticky top-0 z-30 shrink-0 border-b backdrop-blur-xl"
+            className="relative z-30 shrink-0 border-b backdrop-blur-xl"
             style={{
               backgroundColor: "var(--erp-surface)",
               borderColor: "var(--erp-border)",
             }}
           >
-            <Header />
+            <Header mode={mode} onModeChange={handleModeChange} />
           </div>
 
           <main className="min-h-0 min-w-0 w-full flex-1 px-4 py-5 sm:px-6 sm:py-7 xl:px-9 xl:py-8">
-            <div className="mx-auto w-full max-w-[1800px]">
-              {children}
-            </div>
+            <div className="mx-auto w-full max-w-[1800px]">{children}</div>
           </main>
         </div>
       </div>

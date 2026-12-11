@@ -34,14 +34,12 @@ export async function GET() {
 
     if (!Number.isInteger(roleId) || roleId <= 0) {
       return jsonResponse(
-        {
-          success: false,
-          message: "Your account does not have a valid role.",
-        },
+        { success: false, message: "Your account does not have a valid role." },
         403
       );
     }
 
+    // ADMIN must also have dashboard -> View enabled.
     const canViewDashboard = await hasPermission(
       roleId,
       "dashboard",
@@ -61,84 +59,90 @@ export async function GET() {
     const db = await getTenantDb(user);
     client = await db.connect();
 
-    // Use one checked-out client sequentially.
-    // Do not run concurrent client.query() calls with Promise.all().
-
-    const salesResult = await client.query(`
-      SELECT
-        COUNT(*)::int AS total_invoices,
-        COALESCE(SUM(total_amount), 0)::numeric AS total_sales,
-        COALESCE(SUM(paid_amount), 0)::numeric AS sales_received,
-        COALESCE(SUM(balance_amount), 0)::numeric AS sales_outstanding
-      FROM sales_invoices
-    `);
-
-    const purchasesResult = await client.query(`
-      SELECT
-        COUNT(*)::int AS total_purchases,
-        COALESCE(SUM(total_amount), 0)::numeric AS total_purchases_amount,
-        COALESCE(SUM(paid_amount), 0)::numeric AS purchases_paid,
-        COALESCE(SUM(balance_amount), 0)::numeric AS purchases_outstanding
-      FROM purchases
-    `);
-
-    const salesPaymentsResult = await client.query(`
-      SELECT COALESCE(SUM(amount), 0)::numeric AS total
-      FROM sales_payments
-    `);
-
-    const purchasePaymentsResult = await client.query(`
-      SELECT COALESCE(SUM(amount), 0)::numeric AS total
-      FROM purchase_payments
-    `);
-
-    const invoiceStatusResult = await client.query(`
-      SELECT
-        CASE
-          WHEN COALESCE(balance_amount, 0) <= 0 THEN 'Paid'
-          WHEN COALESCE(paid_amount, 0) > 0 THEN 'Partial'
-          ELSE 'Unpaid'
-        END AS payment_status,
-        COUNT(*)::int AS count
-      FROM sales_invoices
-      GROUP BY 1
-    `);
-
-    const monthlyResult = await client.query(`
-      WITH months AS (
-        SELECT generate_series(
-          date_trunc('month', CURRENT_DATE) - INTERVAL '5 months',
-          date_trunc('month', CURRENT_DATE),
-          INTERVAL '1 month'
-        ) AS month_start
-      ),
-      sales AS (
+    const [
+      salesResult,
+      purchasesResult,
+      salesPaymentsResult,
+      purchasePaymentsResult,
+      invoiceStatusResult,
+      monthlyResult,
+    ] = await Promise.all([
+      client.query(`
         SELECT
-          date_trunc('month', invoice_date) AS month_start,
-          SUM(total_amount) AS amount
+          COUNT(*)::int AS total_invoices,
+          COALESCE(SUM(total_amount), 0)::numeric AS total_sales,
+          COALESCE(SUM(paid_amount), 0)::numeric AS sales_received,
+          COALESCE(SUM(balance_amount), 0)::numeric AS sales_outstanding
         FROM sales_invoices
-        WHERE invoice_date >=
-          date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
-        GROUP BY 1
-      ),
-      purchases AS (
+      `),
+
+      client.query(`
         SELECT
-          date_trunc('month', purchase_date) AS month_start,
-          SUM(total_amount) AS amount
+          COUNT(*)::int AS total_purchases,
+          COALESCE(SUM(total_amount), 0)::numeric AS total_purchases_amount,
+          COALESCE(SUM(paid_amount), 0)::numeric AS purchases_paid,
+          COALESCE(SUM(balance_amount), 0)::numeric AS purchases_outstanding
         FROM purchases
-        WHERE purchase_date >=
-          date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
+      `),
+
+      client.query(`
+        SELECT COALESCE(SUM(amount), 0)::numeric AS total
+        FROM sales_payments
+      `),
+
+      client.query(`
+        SELECT COALESCE(SUM(amount), 0)::numeric AS total
+        FROM purchase_payments
+      `),
+
+      client.query(`
+        SELECT
+          CASE
+            WHEN COALESCE(balance_amount, 0) <= 0 THEN 'Paid'
+            WHEN COALESCE(paid_amount, 0) > 0 THEN 'Partial'
+            ELSE 'Unpaid'
+          END AS payment_status,
+          COUNT(*)::int AS count
+        FROM sales_invoices
         GROUP BY 1
-      )
-      SELECT
-        TO_CHAR(months.month_start, 'Mon') AS month,
-        COALESCE(sales.amount, 0)::numeric AS sales,
-        COALESCE(purchases.amount, 0)::numeric AS purchases
-      FROM months
-      LEFT JOIN sales USING (month_start)
-      LEFT JOIN purchases USING (month_start)
-      ORDER BY months.month_start
-    `);
+      `),
+
+      client.query(`
+        WITH months AS (
+          SELECT generate_series(
+            date_trunc('month', CURRENT_DATE) - INTERVAL '5 months',
+            date_trunc('month', CURRENT_DATE),
+            INTERVAL '1 month'
+          ) AS month_start
+        ),
+        sales AS (
+          SELECT
+            date_trunc('month', invoice_date) AS month_start,
+            SUM(total_amount) AS amount
+          FROM sales_invoices
+          WHERE invoice_date >=
+            date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
+          GROUP BY 1
+        ),
+        purchases AS (
+          SELECT
+            date_trunc('month', purchase_date) AS month_start,
+            SUM(total_amount) AS amount
+          FROM purchases
+          WHERE purchase_date >=
+            date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
+          GROUP BY 1
+        )
+        SELECT
+          TO_CHAR(months.month_start, 'Mon') AS month,
+          COALESCE(sales.amount, 0)::numeric AS sales,
+          COALESCE(purchases.amount, 0)::numeric AS purchases
+        FROM months
+        LEFT JOIN sales USING (month_start)
+        LEFT JOIN purchases USING (month_start)
+        ORDER BY months.month_start
+      `),
+    ]);
 
     return jsonResponse({
       success: true,

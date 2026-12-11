@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import pool, { getTenantDb } from "@/lib/db";
+import { randomUUID } from "crypto";
+import { getTenantDb } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
 
@@ -10,252 +11,155 @@ export const dynamic = "force-dynamic";
 // ============================================================
 
 function positiveId(value) {
-    const number = Number(value);
+  const number = Number(value);
 
-    return Number.isInteger(number) && number > 0
-        ? number
-        : null;
+  return Number.isInteger(number) && number > 0 ? number : null;
 }
 
 function positiveNumber(value, defaultValue = 0) {
-    const number = Number(value ?? defaultValue);
+  const number = Number(value ?? defaultValue);
 
-    return Number.isFinite(number) && number >= 0
-        ? number
-        : null;
+  return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
-// ============================================================
-// PURCHASE INVOICE NUMBER GENERATION
-// Central sequence: independent per company and year
-// ============================================================
+function invoiceNumber() {
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
 
-async function getNextPurchaseInvoiceNumber(
-    companyId,
-    purchaseDate,
-    tenantClient
-) {
-    const numericCompanyId = Number(companyId);
-
-    if (
-        !Number.isSafeInteger(numericCompanyId) ||
-        numericCompanyId <= 0
-    ) {
-        throw new Error(
-            "Invalid company ID for Purchase Invoice numbering."
-        );
-    }
-
-    const year = purchaseDate
-        ? String(purchaseDate).slice(0, 4)
-        : String(new Date().getFullYear());
-
-    if (!/^\d{4}$/.test(year)) {
-        throw new Error(
-            "Invalid year for Purchase Invoice numbering."
-        );
-    }
-
-    const sequenceName =
-        `purchase_invoice_company_${numericCompanyId}_${year}_seq`;
-
-    // Create the sequence in the central ERP database.
-    await pool.query(`
-        CREATE SEQUENCE IF NOT EXISTS public."${sequenceName}"
-        START WITH 1
-        INCREMENT BY 1
-    `);
-
-    // Check existing invoices, including archived records.
-    for (let attempt = 0; attempt < 1000; attempt++) {
-        const sequenceResult = await pool.query(
-            `
-            SELECT nextval($1::regclass)::TEXT AS sequence_value
-            `,
-            [`public.${sequenceName}`]
-        );
-
-        const sequenceValue =
-            sequenceResult.rows[0].sequence_value;
-
-        const candidateNumber =
-            `PI-${year}-${String(sequenceValue).padStart(6, "0")}`;
-
-        const existingResult = await tenantClient.query(
-            `
-            SELECT 1
-            FROM purchases
-            WHERE company_id = $1
-              AND purchase_number = $2
-            LIMIT 1
-            `,
-            [numericCompanyId, candidateNumber]
-        );
-
-        if (existingResult.rowCount === 0) {
-            return candidateNumber;
-        }
-    }
-
-    throw new Error(
-        "Could not generate a unique Purchase Invoice number."
-    );
+  return `PI-${date}-${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 function errorResponse(error) {
-    if (error.message === "UNAUTHORIZED") {
-        return NextResponse.json(
-            { message: "Authentication required." },
-            { status: 401 }
-        );
-    }
-
-    if (error.message === "FORBIDDEN") {
-        return NextResponse.json(
-            { message: "You do not have permission to perform this action." },
-            { status: 403 }
-        );
-    }
-
-    console.error("PURCHASE INVOICE API ERROR:", error);
-
+  if (error.message === "UNAUTHORIZED") {
     return NextResponse.json(
-        {
-            message: error.message || "Internal server error.",
-        },
-        {
-            status: error.code ? 500 : 400,
-        }
+      { message: "Authentication required." },
+      { status: 401 },
     );
+  }
+
+  if (error.message === "FORBIDDEN") {
+    return NextResponse.json(
+      { message: "You do not have permission to perform this action." },
+      { status: 403 },
+    );
+  }
+
+  console.error("PURCHASE INVOICE API ERROR:", error);
+
+  return NextResponse.json(
+    {
+      message: error.message || "Internal server error.",
+    },
+    {
+      status: error.code ? 500 : 400,
+    },
+  );
 }
 
 async function getAuthorizedUser(action = "view") {
-    const user = await getCurrentUser();
+  const user = await getCurrentUser();
 
-    if (!user) {
-        throw new Error("UNAUTHORIZED");
-    }
+  if (!user) {
+    throw new Error("UNAUTHORIZED");
+  }
 
-    if (!user.companyId) {
-        throw new Error("User is not assigned to a company.");
-    }
+  if (!user.companyId) {
+    throw new Error("User is not assigned to a company.");
+  }
 
-    await requirePermission(user, "purchase_invoices", action);
+  await requirePermission(user, "purchase_invoices", action);
 
-    return user;
+  return user;
 }
 
 function normalizeItems(items) {
-    if (!Array.isArray(items) || items.length === 0) {
-        throw new Error("Add at least one invoice item.");
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("Add at least one invoice item.");
+  }
+
+  return items.map((item, index) => {
+    const productId = positiveId(item.productId ?? item.product_id);
+
+    const quantity = Number(item.quantity);
+
+    const unitCost = positiveNumber(item.unitCost ?? item.unit_cost);
+
+    const discount = positiveNumber(item.discount);
+
+    const tax = positiveNumber(item.tax);
+
+    if (!productId) {
+      throw new Error(`Invalid product on line ${index + 1}.`);
     }
 
-    return items.map((item, index) => {
-        const productId = positiveId(
-            item.productId ?? item.product_id
-        );
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new Error(`Invalid quantity on line ${index + 1}.`);
+    }
 
-        const quantity = Number(
-            item.quantity
-        );
+    if (unitCost === null || discount === null || tax === null) {
+      throw new Error(`Invalid cost, discount or tax on line ${index + 1}.`);
+    }
 
-        const unitCost = positiveNumber(
-            item.unitCost ?? item.unit_cost
-        );
+    const gross = quantity * unitCost;
 
-        const discount = positiveNumber(
-            item.discount
-        );
+    if (discount > gross) {
+      throw new Error(
+        `Discount cannot exceed the item amount on line ${index + 1}.`,
+      );
+    }
 
-        const tax = positiveNumber(
-            item.tax
-        );
+    const lineTotal = gross - discount + tax;
 
-        if (!productId) {
-            throw new Error(`Invalid product on line ${index + 1}.`);
-        }
-
-        if (!Number.isFinite(quantity) || quantity <= 0) {
-            throw new Error(`Invalid quantity on line ${index + 1}.`);
-        }
-
-        if (
-            unitCost === null ||
-            discount === null ||
-            tax === null
-        ) {
-            throw new Error(`Invalid cost, discount or tax on line ${index + 1}.`);
-        }
-
-        const gross = quantity * unitCost;
-
-        if (discount > gross) {
-            throw new Error(
-                `Discount cannot exceed the item amount on line ${index + 1}.`
-            );
-        }
-
-        const lineTotal = gross - discount + tax;
-
-        return {
-            productId,
-            quantity,
-            unitCost,
-            discount,
-            tax,
-            lineTotal,
-            itemDescription:
-                String(
-                    item.itemDescription ??
-                    item.item_description ??
-                    ""
-                ).trim(),
-            uom: String(item.uom ?? "").trim(),
-            itemReceiptItemId: positiveId(
-                item.itemReceiptItemId ??
-                item.item_receipt_item_id
-            ),
-        };
-    });
+    return {
+      productId,
+      quantity,
+      unitCost,
+      discount,
+      tax,
+      lineTotal,
+      itemDescription: String(
+        item.itemDescription ?? item.item_description ?? "",
+      ).trim(),
+      uom: String(item.uom ?? "").trim(),
+      itemReceiptItemId: positiveId(
+        item.itemReceiptItemId ?? item.item_receipt_item_id,
+      ),
+    };
+  });
 }
 
-async function validateSupplierAndWarehouse(
-    client,
-    supplierId,
-    warehouseId
-) {
-    const supplier = await client.query(
-        `
+async function validateSupplierAndWarehouse(client, supplierId, warehouseId) {
+  const supplier = await client.query(
+    `
         SELECT supplier_id, supplier_name
         FROM suppliers
         WHERE supplier_id = $1
           AND is_active = TRUE
         `,
-        [supplierId]
-    );
+    [supplierId],
+  );
 
-    if (!supplier.rows.length) {
-        throw new Error("Supplier does not exist or is inactive.");
-    }
+  if (!supplier.rows.length) {
+    throw new Error("Supplier does not exist or is inactive.");
+  }
 
-    const warehouse = await client.query(
-        `
+  const warehouse = await client.query(
+    `
         SELECT warehouse_id, warehouse_name
         FROM warehouses
         WHERE warehouse_id = $1
           AND is_active = TRUE
         `,
-        [warehouseId]
-    );
+    [warehouseId],
+  );
 
-    if (!warehouse.rows.length) {
-        throw new Error("Warehouse does not exist or is inactive.");
-    }
+  if (!warehouse.rows.length) {
+    throw new Error("Warehouse does not exist or is inactive.");
+  }
 
-    return {
-        supplier: supplier.rows[0],
-        warehouse: warehouse.rows[0],
-    };
+  return {
+    supplier: supplier.rows[0],
+    warehouse: warehouse.rows[0],
+  };
 }
 
 // ============================================================
@@ -265,22 +169,22 @@ async function validateSupplierAndWarehouse(
 // ============================================================
 
 async function validateReceiptItems(
-    client,
-    {
-        companyId,
-        receiptId,
-        supplierId,
-        warehouseId,
-        items,
-        excludePurchaseId = null,
-    }
+  client,
+  {
+    companyId,
+    receiptId,
+    supplierId,
+    warehouseId,
+    items,
+    excludePurchaseId = null,
+  },
 ) {
-    if (!receiptId) {
-        throw new Error("Select an Item Receipt.");
-    }
+  if (!receiptId) {
+    throw new Error("Select an Item Receipt.");
+  }
 
-    const receiptResult = await client.query(
-        `
+  const receiptResult = await client.query(
+    `
         SELECT
             item_receipt_id,
             receipt_number,
@@ -293,43 +197,43 @@ async function validateReceiptItems(
           AND company_id = $2
         FOR UPDATE
         `,
-        [receiptId, companyId]
+    [receiptId, companyId],
+  );
+
+  const receipt = receiptResult.rows[0];
+
+  if (!receipt) {
+    throw new Error("Item Receipt was not found for this company.");
+  }
+
+  if (receipt.status !== "APPROVED") {
+    throw new Error("Only approved Item Receipts can be invoiced.");
+  }
+
+  if (
+    Number(receipt.supplier_id) !== supplierId ||
+    Number(receipt.warehouse_id) !== warehouseId
+  ) {
+    throw new Error(
+      "Supplier and warehouse must match the selected Item Receipt.",
     );
+  }
 
-    const receipt = receiptResult.rows[0];
-
-    if (!receipt) {
-        throw new Error("Item Receipt was not found for this company.");
+  for (const item of items) {
+    if (!item.itemReceiptItemId) {
+      throw new Error(
+        "Every Item Receipt invoice line must reference a receipt item.",
+      );
     }
+  }
 
-    if (receipt.status !== "APPROVED") {
-        throw new Error("Only approved Item Receipts can be invoiced.");
-    }
+  const receiptItemIds = [
+    ...new Set(items.map((item) => item.itemReceiptItemId)),
+  ].sort((a, b) => a - b);
 
-    if (
-        Number(receipt.supplier_id) !== supplierId ||
-        Number(receipt.warehouse_id) !== warehouseId
-    ) {
-        throw new Error(
-            "Supplier and warehouse must match the selected Item Receipt."
-        );
-    }
-
-    for (const item of items) {
-        if (!item.itemReceiptItemId) {
-            throw new Error(
-                "Every Item Receipt invoice line must reference a receipt item."
-            );
-        }
-    }
-
-    const receiptItemIds = [
-        ...new Set(items.map((item) => item.itemReceiptItemId)),
-    ].sort((a, b) => a - b);
-
-    for (const receiptItemId of receiptItemIds) {
-        const receiptItemResult = await client.query(
-            `
+  for (const receiptItemId of receiptItemIds) {
+    const receiptItemResult = await client.query(
+      `
             SELECT
                 item_receipt_item_id,
                 item_receipt_id,
@@ -343,29 +247,23 @@ async function validateReceiptItems(
               AND item_receipt_id = $2
             FOR UPDATE
             `,
-            [receiptItemId, receiptId]
-        );
+      [receiptItemId, receiptId],
+    );
 
-        if (!receiptItemResult.rows.length) {
-            throw new Error(
-                "An invoice line does not belong to the selected Item Receipt."
-            );
-        }
+    if (!receiptItemResult.rows.length) {
+      throw new Error(
+        "An invoice line does not belong to the selected Item Receipt.",
+      );
+    }
 
-        const receiptItem = receiptItemResult.rows[0];
+    const receiptItem = receiptItemResult.rows[0];
 
-        const requestedQuantity = items
-            .filter(
-                (item) =>
-                    item.itemReceiptItemId === receiptItemId
-            )
-            .reduce(
-                (total, item) => total + item.quantity,
-                0
-            );
+    const requestedQuantity = items
+      .filter((item) => item.itemReceiptItemId === receiptItemId)
+      .reduce((total, item) => total + item.quantity, 0);
 
-        const invoicedResult = await client.query(
-            `
+    const invoicedResult = await client.query(
+      `
             SELECT COALESCE(SUM(pi.quantity), 0) AS invoiced_quantity
             FROM purchase_items pi
             INNER JOIN purchases p
@@ -377,44 +275,35 @@ async function validateReceiptItems(
                     OR p.purchase_id <> $2
               )
             `,
-            [receiptItemId, excludePurchaseId]
-        );
+      [receiptItemId, excludePurchaseId],
+    );
 
-        const alreadyInvoiced = Number(
-            invoicedResult.rows[0].invoiced_quantity
-        );
+    const alreadyInvoiced = Number(invoicedResult.rows[0].invoiced_quantity);
 
-        const receivedQuantity = Number(
-            receiptItem.quantity_received
-        );
+    const receivedQuantity = Number(receiptItem.quantity_received);
 
-        const remainingQuantity =
-            receivedQuantity - alreadyInvoiced;
+    const remainingQuantity = receivedQuantity - alreadyInvoiced;
 
-        if (requestedQuantity > remainingQuantity + 1) {
-            throw new Error(
-                `Cannot invoice ${requestedQuantity} units. ` +
-                `Only ${Math.max(0, remainingQuantity)} units remain uninvoiced ` +
-                `for receipt item ${receiptItemId}.`
-            );
-        }
-
-        const matchingLines = items.filter(
-            (item) =>
-                item.itemReceiptItemId === receiptItemId
-        );
-
-        for (const line of matchingLines) {
-            if (
-                Number(line.productId) !==
-                Number(receiptItem.product_id)
-            ) {
-                throw new Error(
-                    "Invoice product does not match its Item Receipt product."
-                );
-            }
-        }
+    if (requestedQuantity > remainingQuantity + 1) {
+      throw new Error(
+        `Cannot invoice ${requestedQuantity} units. ` +
+          `Only ${Math.max(0, remainingQuantity)} units remain uninvoiced ` +
+          `for receipt item ${receiptItemId}.`,
+      );
     }
+
+    const matchingLines = items.filter(
+      (item) => item.itemReceiptItemId === receiptItemId,
+    );
+
+    for (const line of matchingLines) {
+      if (Number(line.productId) !== Number(receiptItem.product_id)) {
+        throw new Error(
+          "Invoice product does not match its Item Receipt product.",
+        );
+      }
+    }
+  }
 }
 
 // ============================================================
@@ -422,12 +311,10 @@ async function validateReceiptItems(
 // ============================================================
 
 async function validateProducts(client, items) {
-    const productIds = [
-        ...new Set(items.map((item) => item.productId)),
-    ];
+  const productIds = [...new Set(items.map((item) => item.productId))];
 
-    const result = await client.query(
-        `
+  const result = await client.query(
+    `
         SELECT
             product_id,
             product_name,
@@ -437,54 +324,42 @@ async function validateProducts(client, items) {
         FROM products
         WHERE product_id = ANY($1::INTEGER[])
         `,
-        [productIds]
-    );
+    [productIds],
+  );
 
-    const productMap = new Map(
-        result.rows.map((product) => [
-            Number(product.product_id),
-            product,
-        ])
-    );
+  const productMap = new Map(
+    result.rows.map((product) => [Number(product.product_id), product]),
+  );
 
-    if (productMap.size !== productIds.length) {
-        throw new Error("One or more products do not exist.");
+  if (productMap.size !== productIds.length) {
+    throw new Error("One or more products do not exist.");
+  }
+
+  for (const item of items) {
+    const product = productMap.get(item.productId);
+
+    if (!product.is_active) {
+      throw new Error(`Product "${product.product_name}" is inactive.`);
     }
 
-    for (const item of items) {
-        const product = productMap.get(item.productId);
-
-        if (!product.is_active) {
-            throw new Error(
-                `Product "${product.product_name}" is inactive.`
-            );
-        }
-
-        if (!item.itemDescription) {
-            item.itemDescription = product.product_name;
-        }
-
-        if (!item.uom) {
-            item.uom =
-                product.purchase_unit ||
-                product.unit ||
-                "PCS";
-        }
+    if (!item.itemDescription) {
+      item.itemDescription = product.product_name;
     }
+
+    if (!item.uom) {
+      item.uom = product.purchase_unit || product.unit || "PCS";
+    }
+  }
 }
 
 // ============================================================
 // INSERT INVOICE ITEMS
 // ============================================================
 
-async function insertInvoiceItems(
-    client,
-    purchaseId,
-    items
-) {
-    for (const item of items) {
-        await client.query(
-            `
+async function insertInvoiceItems(client, purchaseId, items) {
+  for (const item of items) {
+    await client.query(
+      `
             INSERT INTO purchase_items (
                 purchase_id,
                 product_id,
@@ -502,20 +377,20 @@ async function insertInvoiceItems(
                 $6, $7, $8, $9, $10
             )
             `,
-            [
-                purchaseId,
-                item.productId,
-                item.quantity,
-                item.unitCost,
-                item.discount,
-                item.tax,
-                item.lineTotal,
-                item.itemReceiptItemId,
-                item.itemDescription,
-                item.uom,
-            ]
-        );
-    }
+      [
+        purchaseId,
+        item.productId,
+        item.quantity,
+        item.unitCost,
+        item.discount,
+        item.tax,
+        item.lineTotal,
+        item.itemReceiptItemId,
+        item.itemDescription,
+        item.uom,
+      ],
+    );
+  }
 }
 
 // ============================================================
@@ -523,21 +398,19 @@ async function insertInvoiceItems(
 // ============================================================
 
 export async function GET(request) {
-    try {
-        const user = await getAuthorizedUser("view");
+  try {
+    const user = await getAuthorizedUser("view");
 
-        // Operational data lives in the company's own database.
-        const db = await getTenantDb(user);
+    // Operational data lives in the company's own database.
+    const db = await getTenantDb(user);
 
-        const { searchParams } = new URL(request.url);
+    const { searchParams } = new URL(request.url);
 
-        const purchaseId = positiveId(
-            searchParams.get("id")
-        );
+    const purchaseId = positiveId(searchParams.get("id"));
 
-        if (purchaseId) {
-            const result = await db.query(
-                `
+    if (purchaseId) {
+      const result = await db.query(
+        `
                 SELECT
                     p.*,
                     s.supplier_name,
@@ -554,18 +427,18 @@ export async function GET(request) {
                 WHERE p.purchase_id = $1
                   AND p.company_id = $2
                 `,
-                [purchaseId, user.companyId]
-            );
+        [purchaseId, user.companyId],
+      );
 
-            if (!result.rows.length) {
-                return NextResponse.json(
-                    { message: "Purchase Invoice not found." },
-                    { status: 404 }
-                );
-            }
+      if (!result.rows.length) {
+        return NextResponse.json(
+          { message: "Purchase Invoice not found." },
+          { status: 404 },
+        );
+      }
 
-            const itemsResult = await db.query(
-                `
+      const itemsResult = await db.query(
+        `
                 SELECT
                     pi.*,
                     pr.product_name,
@@ -576,17 +449,17 @@ export async function GET(request) {
                 WHERE pi.purchase_id = $1
                 ORDER BY pi.purchase_item_id
                 `,
-                [purchaseId]
-            );
+        [purchaseId],
+      );
 
-            return NextResponse.json({
-                invoice: result.rows[0],
-                items: itemsResult.rows,
-            });
-        }
+      return NextResponse.json({
+        invoice: result.rows[0],
+        items: itemsResult.rows,
+      });
+    }
 
-        const result = await db.query(
-            `
+    const result = await db.query(
+      `
             SELECT
                 p.*,
                 s.supplier_name,
@@ -603,15 +476,15 @@ export async function GET(request) {
             WHERE p.company_id = $1
             ORDER BY p.purchase_id DESC
             `,
-            [user.companyId]
-        );
+      [user.companyId],
+    );
 
-        return NextResponse.json({
-            invoices: result.rows,
-        });
-    } catch (error) {
-        return errorResponse(error);
-    }
+    return NextResponse.json({
+      invoices: result.rows,
+    });
+  } catch (error) {
+    return errorResponse(error);
+  }
 }
 
 // ============================================================
@@ -619,119 +492,91 @@ export async function GET(request) {
 // ============================================================
 
 export async function POST(request) {
-    let client;
+  let client;
 
-    try {
-        const user = await getAuthorizedUser("create");
-        const body = await request.json();
+  try {
+    const user = await getAuthorizedUser("create");
+    const body = await request.json();
 
-        const supplierId = positiveId(body.supplierId);
-        const warehouseId = positiveId(body.warehouseId);
+    const supplierId = positiveId(body.supplierId);
+    const warehouseId = positiveId(body.warehouseId);
 
-        const sourceType = String(
-            body.sourceType || "MANUAL"
-        ).toUpperCase();
+    const sourceType = String(body.sourceType || "MANUAL").toUpperCase();
 
-        const receiptId = positiveId(body.itemReceiptId);
+    const receiptId = positiveId(body.itemReceiptId);
 
-        const purchaseDate =
-            body.purchaseDate || body.purchase_date;
+    const purchaseDate = body.purchaseDate || body.purchase_date;
 
-        const purchaseDiscount = positiveNumber(
-            body.discount ?? body.purchaseDiscount
-        );
+    const purchaseDiscount = positiveNumber(
+      body.discount ?? body.purchaseDiscount,
+    );
 
-        const purchaseTax = positiveNumber(
-            body.tax ?? body.purchaseTax
-        );
+    const purchaseTax = positiveNumber(body.tax ?? body.purchaseTax);
 
-        if (!supplierId || !warehouseId) {
-            throw new Error("Select a supplier and warehouse.");
-        }
+    if (!supplierId || !warehouseId) {
+      throw new Error("Select a supplier and warehouse.");
+    }
 
-        if (!["MANUAL", "ITEM_RECEIPT"].includes(sourceType)) {
-            throw new Error("Invalid invoice source type.");
-        }
+    if (!["MANUAL", "ITEM_RECEIPT"].includes(sourceType)) {
+      throw new Error("Invalid invoice source type.");
+    }
 
-        if (
-            sourceType === "ITEM_RECEIPT" &&
-            !receiptId
-        ) {
-            throw new Error("Select an Item Receipt.");
-        }
+    if (sourceType === "ITEM_RECEIPT" && !receiptId) {
+      throw new Error("Select an Item Receipt.");
+    }
 
-        if (
-            sourceType === "MANUAL" &&
-            receiptId
-        ) {
-            throw new Error(
-                "Manual invoices cannot be linked to an Item Receipt."
-            );
-        }
+    if (sourceType === "MANUAL" && receiptId) {
+      throw new Error("Manual invoices cannot be linked to an Item Receipt.");
+    }
 
-        if (purchaseDiscount === null || purchaseTax === null) {
-            throw new Error("Invalid invoice discount or tax.");
-        }
+    if (purchaseDiscount === null || purchaseTax === null) {
+      throw new Error("Invalid invoice discount or tax.");
+    }
 
-        const items = normalizeItems(body.items);
+    const items = normalizeItems(body.items);
 
-        if (
-            items.some(
-                (item) =>
-                    sourceType === "ITEM_RECEIPT"
-                        ? !item.itemReceiptItemId
-                        : Boolean(item.itemReceiptItemId)
-            )
-        ) {
-            throw new Error(
-                "Invoice lines do not match the selected source type."
-            );
-        }
+    if (
+      items.some((item) =>
+        sourceType === "ITEM_RECEIPT"
+          ? !item.itemReceiptItemId
+          : Boolean(item.itemReceiptItemId),
+      )
+    ) {
+      throw new Error("Invoice lines do not match the selected source type.");
+    }
 
-        // Operational data lives in the company's own database.
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    // Operational data lives in the company's own database.
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
+    await client.query("BEGIN");
 
-        await validateSupplierAndWarehouse(
-            client,
-            supplierId,
-            warehouseId
-        );
+    await validateSupplierAndWarehouse(client, supplierId, warehouseId);
 
-        await validateProducts(client, items);
+    await validateProducts(client, items);
 
-        if (sourceType === "ITEM_RECEIPT") {
-            await validateReceiptItems(client, {
-                companyId: user.companyId,
-                receiptId,
-                supplierId,
-                warehouseId,
-                items,
-            });
-        }
+    if (sourceType === "ITEM_RECEIPT") {
+      await validateReceiptItems(client, {
+        companyId: user.companyId,
+        receiptId,
+        supplierId,
+        warehouseId,
+        items,
+      });
+    }
 
-        const subtotal = items.reduce(
-            (total, item) => total + item.lineTotal,
-            0
-        );
+    const subtotal = items.reduce((total, item) => total + item.lineTotal, 0);
 
-        const totalAmount =
-            subtotal - purchaseDiscount + purchaseTax;
+    const totalAmount = subtotal - purchaseDiscount + purchaseTax;
 
-        if (totalAmount < 0) {
-            throw new Error("Invoice total cannot be negative.");
-        }
+    if (totalAmount < 0) {
+      throw new Error("Invoice total cannot be negative.");
+    }
 
-        const number = await getNextPurchaseInvoiceNumber(
-    user.companyId,
-    purchaseDate,
-    client
-);
+    const number = invoiceNumber();
 
-        const purchaseResult = await client.query(
-            `
+    const purchaseResult = await client.query(
+      `
             INSERT INTO purchases (
                 purchase_number,
                 supplier_id,
@@ -759,48 +604,42 @@ export async function POST(request) {
             )
             RETURNING *
             `,
-            [
-                number,
-                supplierId,
-                warehouseId,
-                purchaseDate || null,
-                subtotal,
-                purchaseDiscount,
-                purchaseTax,
-                totalAmount,
-                body.notes || null,
-                sourceType,
-                sourceType === "ITEM_RECEIPT"
-                    ? receiptId
-                    : null,
-                user.companyId,
-            ]
-        );
+      [
+        number,
+        supplierId,
+        warehouseId,
+        purchaseDate || null,
+        subtotal,
+        purchaseDiscount,
+        purchaseTax,
+        totalAmount,
+        body.notes || null,
+        sourceType,
+        sourceType === "ITEM_RECEIPT" ? receiptId : null,
+        user.companyId,
+      ],
+    );
 
-        const purchase = purchaseResult.rows[0];
+    const purchase = purchaseResult.rows[0];
 
-        await insertInvoiceItems(
-            client,
-            purchase.purchase_id,
-            items
-        );
+    await insertInvoiceItems(client, purchase.purchase_id, items);
 
-        await client.query("COMMIT");
+    await client.query("COMMIT");
 
-        return NextResponse.json(
-            {
-                message: "Purchase Invoice draft created successfully.",
-                invoice: purchase,
-                items,
-            },
-            { status: 201 }
-        );
-    } catch (error) {
-        await client?.query("ROLLBACK").catch(() => {});
-        return errorResponse(error);
-    } finally {
-        client?.release();
-    }
+    return NextResponse.json(
+      {
+        message: "Purchase Invoice draft created successfully.",
+        invoice: purchase,
+        items,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    await client?.query("ROLLBACK").catch(() => {});
+    return errorResponse(error);
+  } finally {
+    client?.release();
+  }
 }
 
 // ============================================================
@@ -808,153 +647,125 @@ export async function POST(request) {
 // ============================================================
 
 export async function PUT(request) {
-    let client;
+  let client;
 
-    try {
-        const user = await getAuthorizedUser("update");
-        const body = await request.json();
+  try {
+    const user = await getAuthorizedUser("update");
+    const body = await request.json();
 
-        const purchaseId = positiveId(
-            body.purchaseId ?? body.purchase_id
-        );
+    const purchaseId = positiveId(body.purchaseId ?? body.purchase_id);
 
-        const supplierId = positiveId(body.supplierId);
-        const warehouseId = positiveId(body.warehouseId);
+    const supplierId = positiveId(body.supplierId);
+    const warehouseId = positiveId(body.warehouseId);
 
-        const sourceType = String(
-            body.sourceType || "MANUAL"
-        ).toUpperCase();
+    const sourceType = String(body.sourceType || "MANUAL").toUpperCase();
 
-        const receiptId = positiveId(body.itemReceiptId);
+    const receiptId = positiveId(body.itemReceiptId);
 
-        const purchaseDate =
-            body.purchaseDate || body.purchase_date;
+    const purchaseDate = body.purchaseDate || body.purchase_date;
 
-        const purchaseDiscount = positiveNumber(
-            body.discount ?? body.purchaseDiscount
-        );
+    const purchaseDiscount = positiveNumber(
+      body.discount ?? body.purchaseDiscount,
+    );
 
-        const purchaseTax = positiveNumber(
-            body.tax ?? body.purchaseTax
-        );
+    const purchaseTax = positiveNumber(body.tax ?? body.purchaseTax);
 
-        if (!purchaseId) {
-            throw new Error("Invalid Purchase Invoice ID.");
-        }
+    if (!purchaseId) {
+      throw new Error("Invalid Purchase Invoice ID.");
+    }
 
-        if (!supplierId || !warehouseId) {
-            throw new Error("Select a supplier and warehouse.");
-        }
+    if (!supplierId || !warehouseId) {
+      throw new Error("Select a supplier and warehouse.");
+    }
 
-        if (!["MANUAL", "ITEM_RECEIPT"].includes(sourceType)) {
-            throw new Error("Invalid invoice source type.");
-        }
+    if (!["MANUAL", "ITEM_RECEIPT"].includes(sourceType)) {
+      throw new Error("Invalid invoice source type.");
+    }
 
-        if (
-            sourceType === "ITEM_RECEIPT" &&
-            !receiptId
-        ) {
-            throw new Error("Select an Item Receipt.");
-        }
+    if (sourceType === "ITEM_RECEIPT" && !receiptId) {
+      throw new Error("Select an Item Receipt.");
+    }
 
-        if (
-            sourceType === "MANUAL" &&
-            receiptId
-        ) {
-            throw new Error(
-                "Manual invoices cannot be linked to an Item Receipt."
-            );
-        }
+    if (sourceType === "MANUAL" && receiptId) {
+      throw new Error("Manual invoices cannot be linked to an Item Receipt.");
+    }
 
-        if (purchaseDiscount === null || purchaseTax === null) {
-            throw new Error("Invalid invoice discount or tax.");
-        }
+    if (purchaseDiscount === null || purchaseTax === null) {
+      throw new Error("Invalid invoice discount or tax.");
+    }
 
-        const items = normalizeItems(body.items);
+    const items = normalizeItems(body.items);
 
-        if (
-            items.some(
-                (item) =>
-                    sourceType === "ITEM_RECEIPT"
-                        ? !item.itemReceiptItemId
-                        : Boolean(item.itemReceiptItemId)
-            )
-        ) {
-            throw new Error(
-                "Invoice lines do not match the selected source type."
-            );
-        }
+    if (
+      items.some((item) =>
+        sourceType === "ITEM_RECEIPT"
+          ? !item.itemReceiptItemId
+          : Boolean(item.itemReceiptItemId),
+      )
+    ) {
+      throw new Error("Invoice lines do not match the selected source type.");
+    }
 
-        // Operational data lives in the company's own database.
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    // Operational data lives in the company's own database.
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
+    await client.query("BEGIN");
 
-        const existingResult = await client.query(
-            `
+    const existingResult = await client.query(
+      `
             SELECT *
             FROM purchases
             WHERE purchase_id = $1
               AND company_id = $2
             FOR UPDATE
             `,
-            [purchaseId, user.companyId]
-        );
+      [purchaseId, user.companyId],
+    );
 
-        const existing = existingResult.rows[0];
+    const existing = existingResult.rows[0];
 
-        if (!existing) {
-            throw new Error("Purchase Invoice not found.");
-        }
+    if (!existing) {
+      throw new Error("Purchase Invoice not found.");
+    }
 
-        if (existing.document_status !== "DRAFT") {
-            throw new Error(
-                "Only draft Purchase Invoices can be edited."
-            );
-        }
+    if (existing.document_status !== "DRAFT") {
+      throw new Error("Only draft Purchase Invoices can be edited.");
+    }
 
-        await validateSupplierAndWarehouse(
-            client,
-            supplierId,
-            warehouseId
-        );
+    await validateSupplierAndWarehouse(client, supplierId, warehouseId);
 
-        await validateProducts(client, items);
+    await validateProducts(client, items);
 
-        if (sourceType === "ITEM_RECEIPT") {
-            await validateReceiptItems(client, {
-                companyId: user.companyId,
-                receiptId,
-                supplierId,
-                warehouseId,
-                items,
-                excludePurchaseId: purchaseId,
-            });
-        }
+    if (sourceType === "ITEM_RECEIPT") {
+      await validateReceiptItems(client, {
+        companyId: user.companyId,
+        receiptId,
+        supplierId,
+        warehouseId,
+        items,
+        excludePurchaseId: purchaseId,
+      });
+    }
 
-        const subtotal = items.reduce(
-            (total, item) => total + item.lineTotal,
-            0
-        );
+    const subtotal = items.reduce((total, item) => total + item.lineTotal, 0);
 
-        const totalAmount =
-            subtotal - purchaseDiscount + purchaseTax;
+    const totalAmount = subtotal - purchaseDiscount + purchaseTax;
 
-        if (totalAmount < 0) {
-            throw new Error("Invoice total cannot be negative.");
-        }
+    if (totalAmount < 0) {
+      throw new Error("Invoice total cannot be negative.");
+    }
 
-        await client.query(
-            `
+    await client.query(
+      `
             DELETE FROM purchase_items
             WHERE purchase_id = $1
             `,
-            [purchaseId]
-        );
+      [purchaseId],
+    );
 
-        const updatedResult = await client.query(
-            `
+    const updatedResult = await client.query(
+      `
             UPDATE purchases
             SET
                 supplier_id = $1,
@@ -978,43 +789,37 @@ export async function PUT(request) {
               AND company_id = $12
             RETURNING *
             `,
-            [
-                supplierId,
-                warehouseId,
-                purchaseDate || null,
-                subtotal,
-                purchaseDiscount,
-                purchaseTax,
-                totalAmount,
-                body.notes || null,
-                sourceType,
-                sourceType === "ITEM_RECEIPT"
-                    ? receiptId
-                    : null,
-                purchaseId,
-                user.companyId,
-            ]
-        );
+      [
+        supplierId,
+        warehouseId,
+        purchaseDate || null,
+        subtotal,
+        purchaseDiscount,
+        purchaseTax,
+        totalAmount,
+        body.notes || null,
+        sourceType,
+        sourceType === "ITEM_RECEIPT" ? receiptId : null,
+        purchaseId,
+        user.companyId,
+      ],
+    );
 
-        await insertInvoiceItems(
-            client,
-            purchaseId,
-            items
-        );
+    await insertInvoiceItems(client, purchaseId, items);
 
-        await client.query("COMMIT");
+    await client.query("COMMIT");
 
-        return NextResponse.json({
-            message: "Purchase Invoice draft updated successfully.",
-            invoice: updatedResult.rows[0],
-            items,
-        });
-    } catch (error) {
-        await client?.query("ROLLBACK").catch(() => {});
-        return errorResponse(error);
-    } finally {
-        client?.release();
-    }
+    return NextResponse.json({
+      message: "Purchase Invoice draft updated successfully.",
+      invoice: updatedResult.rows[0],
+      items,
+    });
+  } catch (error) {
+    await client?.query("ROLLBACK").catch(() => {});
+    return errorResponse(error);
+  } finally {
+    client?.release();
+  }
 }
 
 // ============================================================
@@ -1022,76 +827,98 @@ export async function PUT(request) {
 // ============================================================
 
 export async function DELETE(request) {
-    let client;
+  let client;
 
-    try {
-        const user = await getAuthorizedUser("delete");
+  try {
+    const user = await getAuthorizedUser("delete");
 
-        const { searchParams } = new URL(request.url);
+    const { searchParams } = new URL(request.url);
 
-        const purchaseId = positiveId(
-            searchParams.get("id")
-        );
+    const purchaseId = positiveId(searchParams.get("id"));
 
-        if (!purchaseId) {
-            throw new Error("Invalid Purchase Invoice ID.");
-        }
+    if (!purchaseId) {
+      throw new Error("Invalid Purchase Invoice ID.");
+    }
 
-        // Operational data lives in the company's own database.
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    // Operational data lives in the company's own database.
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
+    await client.query("BEGIN");
 
-        const result = await client.query(
-            `
+    const result = await client.query(
+      `
             SELECT purchase_id, document_status
             FROM purchases
             WHERE purchase_id = $1
               AND company_id = $2
             FOR UPDATE
             `,
-            [purchaseId, user.companyId]
-        );
+      [purchaseId, user.companyId],
+    );
 
-        const invoice = result.rows[0];
+    const invoice = result.rows[0];
 
-        if (!invoice) {
-            throw new Error("Purchase Invoice not found.");
-        }
+    if (!invoice) {
+      throw new Error("Purchase Invoice not found.");
+    }
 
-        if (invoice.document_status !== "DRAFT") {
-            throw new Error(
-                "Only draft Purchase Invoices can be deleted."
-            );
-        }
+    if (invoice.document_status !== "DRAFT") {
+      throw new Error("Only draft Purchase Invoices can be deleted.");
+    }
+    const dependencyCheck = await client.query(
+      `
+    SELECT
+        (
+            SELECT COUNT(*)
+            FROM purchase_payments
+            WHERE purchase_id = $1
+        ) AS payment_count,
+        (
+            SELECT COUNT(*)
+            FROM purchase_returns
+            WHERE purchase_id = $1
+        ) AS return_count
+    `,
+      [purchaseId],
+    );
 
-        await client.query(
-            `
+    const paymentCount = Number(dependencyCheck.rows[0]?.payment_count || 0);
+
+    const returnCount = Number(dependencyCheck.rows[0]?.return_count || 0);
+
+    if (paymentCount > 0 || returnCount > 0) {
+      throw new Error(
+        "This Purchase Invoice cannot be deleted because linked Purchase Payments or Purchase Returns exist.",
+      );
+    }
+
+    await client.query(
+      `
             DELETE FROM purchase_items
             WHERE purchase_id = $1
             `,
-            [purchaseId]
-        );
+      [purchaseId],
+    );
 
-        await client.query(
-            `
+    await client.query(
+      `
             DELETE FROM purchases
             WHERE purchase_id = $1
               AND company_id = $2
             `,
-            [purchaseId, user.companyId]
-        );
+      [purchaseId, user.companyId],
+    );
 
-        await client.query("COMMIT");
+    await client.query("COMMIT");
 
-        return NextResponse.json({
-            message: "Purchase Invoice draft deleted successfully.",
-        });
-    } catch (error) {
-        await client?.query("ROLLBACK").catch(() => {});
-        return errorResponse(error);
-    } finally {
-        client?.release();
-    }
+    return NextResponse.json({
+      message: "Purchase Invoice draft deleted successfully.",
+    });
+  } catch (error) {
+    await client?.query("ROLLBACK").catch(() => {});
+    return errorResponse(error);
+  } finally {
+    client?.release();
+  }
 }

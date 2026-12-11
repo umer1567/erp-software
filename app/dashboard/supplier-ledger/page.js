@@ -607,10 +607,10 @@ export default function SupplierLedgerPage() {
   // --------------------------------------------------
 
   return (
-    <main className="min-h-screen bg-slate-100 px-3 py-5 transition-colors sm:px-5 sm:py-7 lg:px-8 dark:bg-[#080f1d]">
+    <main className="erp-listing-bg min-h-screen px-3 py-5 transition-colors sm:px-5 sm:py-7 lg:px-8 dark:bg-[#080f1d]">
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* PAGE HEADER */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#122b49] to-[#075b52] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+        <section className="erp-gradient-header relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#122b49] to-[#075b52] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
           <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 right-1/3 h-52 w-52 rounded-full bg-emerald-400/10 blur-3xl" />
 

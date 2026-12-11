@@ -7,19 +7,16 @@ import autoTable from "jspdf-autotable";
 const PERMISSION_KEY = "sales_payment";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-blue-400 dark:focus:ring-blue-400/10";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:ring-blue-400/10";
 
 const labelClass =
-  "mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300";
+  "mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200";
 
 const primaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
 
 const secondaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800";
-
-const cardClass =
-  "rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/30 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/10";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700";
 
 const defaultPermissions = {
   can_view: false,
@@ -77,6 +74,7 @@ function Icon({ name, className = "h-5 w-5" }) {
       </>
     ),
     close: <path d="m6 6 12 12M18 6 6 18" />,
+    chevron: <path d="m6 9 6 6 6-6" />,
     eye: (
       <>
         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -146,22 +144,22 @@ function PaymentMethodBadge({ method }) {
   const normalized = String(method || "OTHER").toUpperCase();
 
   const styles = {
-    CASH: "bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20",
-    BANK: "bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-400/10 dark:text-blue-300 dark:ring-blue-400/20",
+    CASH: "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/30",
+    BANK: "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-500/30",
     CHEQUE:
-      "bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-400/10 dark:text-violet-300 dark:ring-violet-400/20",
-    CARD: "bg-cyan-50 text-cyan-700 ring-cyan-600/15 dark:bg-cyan-400/10 dark:text-cyan-300 dark:ring-cyan-400/20",
+      "bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-500/30",
+    CARD: "bg-cyan-50 text-cyan-700 ring-cyan-600/20 dark:bg-cyan-950/60 dark:text-cyan-300 dark:ring-cyan-500/30",
     OTHER:
-      "bg-slate-100 text-slate-700 ring-slate-600/10 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700",
+      "bg-slate-100 text-slate-700 ring-slate-600/20 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-500/30",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset ${
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${
         styles[normalized] || styles.OTHER
       }`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
       {normalized}
     </span>
   );
@@ -169,48 +167,57 @@ function PaymentMethodBadge({ method }) {
 
 function SummaryCard({ title, value, description, icon, accent }) {
   const accents = {
-    blue: {
-      icon: "bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
-      line: "from-blue-500 to-cyan-400",
-    },
-    green: {
-      icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300",
-      line: "from-emerald-500 to-teal-400",
-    },
-    violet: {
-      icon: "bg-violet-100 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300",
-      line: "from-violet-500 to-fuchsia-400",
-    },
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300",
+    green:
+      "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300",
+    violet:
+      "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300",
   };
 
-  const theme = accents[accent] || accents.blue;
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          {title}
+        </p>
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+            accents[accent] || accents.blue
+          }`}
+        >
+          <Icon name={icon} className="h-5 w-5" />
+        </span>
+      </div>
+
+      <p className="mt-4 break-words text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+        {value}
+      </p>
+      <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function SectionHeading({ number, title, subtitle, tone = "blue" }) {
+  const tones = {
+    blue: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+    indigo:
+      "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  };
 
   return (
-    <div
-      className={`${cardClass} group relative overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}
-    >
-      <div
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${theme.line}`}
-      />
-
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            {title}
-          </p>
-          <p className="mt-3 break-words text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            {value}
-          </p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {description}
-          </p>
-        </div>
-
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${theme.icon}`}
-        >
-          <Icon name={icon} className="h-6 w-6" />
-        </div>
+    <div className="mb-4 flex items-center gap-3">
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold ${
+          tones[tone] || tones.blue
+        }`}
+      >
+        {number}
+      </span>
+      <div>
+        <h3 className="font-bold text-slate-900 dark:text-white">{title}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
       </div>
     </div>
   );
@@ -229,8 +236,8 @@ function AccessDenied({ onBack }) {
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
-          You do not have permission to view Sales Payments. Please contact
-          your administrator to request access.
+          You do not have permission to view Sales Payments. Please contact your
+          administrator to request access.
         </p>
 
         <div className="mt-5 inline-flex rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-300">
@@ -322,7 +329,7 @@ export default function SalesPaymentsPage() {
   const [showColumnDropdown, setShowColumnDropdown] = useState(false);
 
   const visibleColumnCount = paymentColumns.filter(
-    (column) => visibleColumns[column.key]
+    (column) => visibleColumns[column.key],
   ).length;
 
   const allColumnsVisible = visibleColumnCount === paymentColumns.length;
@@ -332,25 +339,25 @@ export default function SalesPaymentsPage() {
   const canEdit = permissions.can_update;
 
   const selectedInvoice = invoices.find(
-    (invoice) => String(invoice.invoice_id) === String(invoiceId)
+    (invoice) => String(invoice.invoice_id) === String(invoiceId),
   );
 
   const selectedAccount = accounts.find(
-    (account) => String(account.account_id) === String(accountId)
+    (account) => String(account.account_id) === String(accountId),
   );
 
   const totalCollected = useMemo(
     () =>
       payments.reduce(
         (total, payment) => total + Number(payment.amount || 0),
-        0
+        0,
       ),
-    [payments]
+    [payments],
   );
 
   const paymentMethodsUsed = useMemo(
     () => new Set(payments.map((payment) => payment.payment_method)).size,
-    [payments]
+    [payments],
   );
 
   const filteredPayments = useMemo(() => {
@@ -399,10 +406,7 @@ export default function SalesPaymentsPage() {
   function getAccountLabel(account) {
     if (!account) return "-";
 
-    return [
-      account.account_code,
-      account.account_name,
-    ]
+    return [account.account_code, account.account_name]
       .filter(Boolean)
       .join(" - ");
   }
@@ -410,7 +414,7 @@ export default function SalesPaymentsPage() {
   function toggleColumn(key) {
     setVisibleColumns((previous) => {
       const selectedCount = paymentColumns.filter(
-        (column) => previous[column.key]
+        (column) => previous[column.key],
       ).length;
 
       if (previous[key] && selectedCount <= 1) {
@@ -428,9 +432,7 @@ export default function SalesPaymentsPage() {
     const showAll = !allColumnsVisible;
 
     setVisibleColumns(
-      Object.fromEntries(
-        paymentColumns.map((column) => [column.key, showAll])
-      )
+      Object.fromEntries(paymentColumns.map((column) => [column.key, showAll])),
     );
   }
 
@@ -445,16 +447,16 @@ export default function SalesPaymentsPage() {
       try {
         const response = await fetch(
           `/api/permissions/current?permissionKey=${encodeURIComponent(
-            PERMISSION_KEY
+            PERMISSION_KEY,
           )}`,
-          { cache: "no-store" }
+          { cache: "no-store" },
         );
 
         const data = await response.json();
 
         if (!response.ok) {
           throw new Error(
-            data.message || "Failed to load Sales Payment permissions."
+            data.message || "Failed to load Sales Payment permissions.",
           );
         }
 
@@ -463,8 +465,9 @@ export default function SalesPaymentsPage() {
         if (!permission && Array.isArray(data.permissions)) {
           permission = data.permissions.find(
             (item) =>
-              String(item.permission_key || "").trim().toLowerCase() ===
-              PERMISSION_KEY
+              String(item.permission_key || "")
+                .trim()
+                .toLowerCase() === PERMISSION_KEY,
           );
         }
 
@@ -480,7 +483,7 @@ export default function SalesPaymentsPage() {
 
         if (!permission) {
           throw new Error(
-            `Permission "${PERMISSION_KEY}" was not found in the API response.`
+            `Permission "${PERMISSION_KEY}" was not found in the API response.`,
           );
         }
 
@@ -498,7 +501,7 @@ export default function SalesPaymentsPage() {
         if (!cancelled) {
           setPermissions(defaultPermissions);
           setPermissionError(
-            err.message || "Unable to verify your permissions."
+            err.message || "Unable to verify your permissions.",
           );
         }
       } finally {
@@ -534,15 +537,11 @@ export default function SalesPaymentsPage() {
         const invoiceData = await invoiceResponse.json();
 
         if (!paymentResponse.ok) {
-          throw new Error(
-            paymentData.message || "Failed to load payments."
-          );
+          throw new Error(paymentData.message || "Failed to load payments.");
         }
 
         if (!invoiceResponse.ok) {
-          throw new Error(
-            invoiceData.message || "Failed to load invoices."
-          );
+          throw new Error(invoiceData.message || "Failed to load invoices.");
         }
 
         if (!cancelled) {
@@ -649,8 +648,14 @@ export default function SalesPaymentsPage() {
       return;
     }
 
-    if (!accounts.some((account) => String(account.account_id) === String(accountId))) {
-      setError("The selected Cash/Bank account is not available. Refresh the page and try again.");
+    if (
+      !accounts.some(
+        (account) => String(account.account_id) === String(accountId),
+      )
+    ) {
+      setError(
+        "The selected Cash/Bank account is not available. Refresh the page and try again.",
+      );
       return;
     }
 
@@ -682,16 +687,16 @@ export default function SalesPaymentsPage() {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-  ...(editingPaymentId ? { paymentId: editingPaymentId } : {}),
-  ...(editingPaymentId ? { paymentNumber } : {}),
-  invoiceId: Number(invoiceId),
-  paymentDate,
-  amount: Number(amount),
-  paymentMethod,
-  accountId: Number(accountId),
-  referenceNumber,
-  notes,
-}),
+          ...(editingPaymentId ? { paymentId: editingPaymentId } : {}),
+          paymentNumber,
+          invoiceId: Number(invoiceId),
+          paymentDate,
+          amount: Number(amount),
+          paymentMethod,
+          accountId: Number(accountId),
+          referenceNumber,
+          notes,
+        }),
       });
 
       const data = await response.json();
@@ -701,7 +706,7 @@ export default function SalesPaymentsPage() {
           data.message ||
             (editingPaymentId
               ? "Failed to update payment."
-              : "Failed to save payment.")
+              : "Failed to save payment."),
         );
       }
 
@@ -728,7 +733,7 @@ export default function SalesPaymentsPage() {
 
       const response = await fetch(
         `/api/sales-payments?paymentId=${encodeURIComponent(paymentId)}`,
-        { cache: "no-store" }
+        { cache: "no-store" },
       );
 
       const data = await response.json();
@@ -762,7 +767,7 @@ export default function SalesPaymentsPage() {
 
       const response = await fetch(
         `/api/sales-payments?paymentId=${encodeURIComponent(paymentId)}`,
-        { cache: "no-store" }
+        { cache: "no-store" },
       );
 
       const data = await response.json();
@@ -779,18 +784,16 @@ export default function SalesPaymentsPage() {
 
       setEditingPaymentId(payment.payment_id);
       setPaymentNumber(payment.payment_number || "");
-      setInvoiceId(
-        payment.invoice_id ? String(payment.invoice_id) : ""
-      );
+      setInvoiceId(payment.invoice_id ? String(payment.invoice_id) : "");
       setPaymentDate(
         payment.payment_date
           ? String(payment.payment_date).slice(0, 10)
-          : getToday()
+          : getToday(),
       );
       setAmount(
         payment.amount !== null && payment.amount !== undefined
           ? String(payment.amount)
-          : ""
+          : "",
       );
       setPaymentMethod(payment.payment_method || "CASH");
 
@@ -798,7 +801,7 @@ export default function SalesPaymentsPage() {
       setAccountId(
         payment.account_id !== null && payment.account_id !== undefined
           ? String(payment.account_id)
-          : ""
+          : "",
       );
 
       setReferenceNumber(payment.reference_number || "");
@@ -841,21 +844,9 @@ export default function SalesPaymentsPage() {
     doc.text("Customer Payment Receipt", 14, 28);
 
     doc.setFontSize(9);
-    doc.text(
-      `Payment #: ${payment.payment_number || "-"}`,
-      pageWidth - 80,
-      16
-    );
-    doc.text(
-      `Date: ${formatDate(payment.payment_date)}`,
-      pageWidth - 80,
-      23
-    );
-    doc.text(
-      `Method: ${payment.payment_method || "-"}`,
-      pageWidth - 80,
-      30
-    );
+    doc.text(`Payment #: ${payment.payment_number || "-"}`, pageWidth - 80, 16);
+    doc.text(`Date: ${formatDate(payment.payment_date)}`, pageWidth - 80, 23);
+    doc.text(`Method: ${payment.payment_method || "-"}`, pageWidth - 80, 30);
 
     doc.setTextColor(30, 41, 59);
     doc.setFont("helvetica", "bold");
@@ -884,13 +875,20 @@ export default function SalesPaymentsPage() {
         account_name: payment.account_name,
       }),
       pageWidth / 2,
-      83
+      83,
     );
 
     autoTable(doc, {
       startY: 94,
       head: [
-        ["Payment Number", "Invoice", "Method", "Account", "Reference", "Amount"],
+        [
+          "Payment Number",
+          "Invoice",
+          "Method",
+          "Account",
+          "Reference",
+          "Amount",
+        ],
       ],
       body: [
         [
@@ -935,7 +933,7 @@ export default function SalesPaymentsPage() {
       }),
       pageWidth - 14,
       finalY,
-      { align: "right" }
+      { align: "right" },
     );
 
     if (payment.notes) {
@@ -947,10 +945,7 @@ export default function SalesPaymentsPage() {
       finalY += 7;
       doc.setFont("helvetica", "normal");
 
-      const noteLines = doc.splitTextToSize(
-        payment.notes,
-        pageWidth - 28
-      );
+      const noteLines = doc.splitTextToSize(payment.notes, pageWidth - 28);
 
       doc.text(noteLines, 14, finalY);
     }
@@ -963,16 +958,13 @@ export default function SalesPaymentsPage() {
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 116, 139);
-    doc.text(
-      "Thank you for your payment.",
-      pageWidth / 2,
-      pageHeight - 19,
-      { align: "center" }
-    );
+    doc.text("Thank you for your payment.", pageWidth / 2, pageHeight - 19, {
+      align: "center",
+    });
 
     const filename = String(payment.payment_number || "Receipt").replace(
       /[^a-zA-Z0-9_-]/g,
-      "_"
+      "_",
     );
 
     doc.save(`Payment-${filename}.pdf`);
@@ -1007,77 +999,60 @@ export default function SalesPaymentsPage() {
   }
 
   return (
-    <div className="sales-payments-page min-h-screen space-y-7 bg-slate-50/70 p-4 text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100 sm:p-6 xl:p-8">
-      {/* Page header */}
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-emerald-600 p-6 text-white shadow-xl shadow-blue-900/10 sm:p-8">
-        <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl" />
-
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.8)]" />
-              ACCOUNTS RECEIVABLE
+    <div className="sales-payments-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+      {/* Page header (register view) */}
+      {!showPaymentForm && (
+        <div className="erp-gradient-header flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/60 dark:text-blue-300">
+              <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+              Sales Management
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               Sales Payments
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-50 sm:text-base">
-              Record customer receipts, track invoice balances, and keep your
-              payment history organized in one place.
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 sm:text-base">
+              Record customer receipts, track invoice balances, and review your
+              payment history.
             </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-blue-50">
-              <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
-                <Icon name="shield" className="h-4 w-4" />
-                Payment management
-              </span>
-
-              <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
-                <Icon name="receipt" className="h-4 w-4" />
-                Printable receipts
-              </span>
-            </div>
           </div>
 
-          {!showPaymentForm && canCreate && (
-            <button
-              type="button"
-              onClick={addPayment}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-blue-700 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-white/30"
-            >
-              <Icon name="plus" className="h-5 w-5" />
-              Record Payment
-              <Icon name="arrow" className="h-4 w-4" />
-            </button>
+          {canCreate && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={addPayment}
+                className={primaryButtonClass}
+              >
+                <Icon name="plus" className="h-4 w-4" />
+                Record Payment
+              </button>
+            </div>
           )}
         </div>
-      </section>
+      )}
 
       {/* Error message */}
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200"
+          className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/50">
-            <Icon name="info" className="h-5 w-5" />
-          </div>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/70">
+            <Icon name="info" className="h-4 w-4" />
+          </span>
 
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">Something needs your attention</p>
-            <p className="mt-1 text-sm">{error}</p>
-          </div>
+          <div className="min-w-0 flex-1 pt-1">{error}</div>
 
           <button
             type="button"
             onClick={() => setError("")}
-            className="rounded-lg p-1 text-red-700 transition hover:bg-red-100 dark:text-red-200 dark:hover:bg-red-900/60"
+            className="rounded-lg p-1 transition hover:bg-red-100 dark:hover:bg-red-900/60"
             aria-label="Dismiss error"
           >
-            <Icon name="close" className="h-5 w-5" />
+            <Icon name="close" className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -1115,11 +1090,12 @@ export default function SalesPaymentsPage() {
       {showPaymentForm && (
         <form
           onSubmit={savePayment}
-          className={`${cardClass} overflow-hidden`}
+          className="space-y-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7"
         >
-          <div className="flex flex-col gap-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-emerald-50 p-5 dark:border-slate-800 dark:from-blue-950/40 dark:via-slate-900 dark:to-emerald-950/30 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-lg shadow-blue-600/20">
+          {/* Header card */}
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                 <Icon
                   name={editingPaymentId ? "edit" : "wallet"}
                   className="h-6 w-6"
@@ -1127,7 +1103,7 @@ export default function SalesPaymentsPage() {
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
                   {editingPaymentId ? "Edit Payment" : "Record a Payment"}
                 </h2>
 
@@ -1139,227 +1115,195 @@ export default function SalesPaymentsPage() {
               </div>
             </div>
 
-            {editingPaymentId && (
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
-                <Icon name="edit" className="h-3.5 w-3.5" />
-                EDITING PAYMENT
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {editingPaymentId && (
+                <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800">
+                  Editing payment
+                </span>
+              )}
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  resetForm();
+                  setError("");
+                }}
+                className={secondaryButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
 
-          <div className="space-y-7 p-5 sm:p-7">
-            <div>
-              <div className="mb-4 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">
-                  1
-                </span>
+          {/* 01 PAYMENT DETAILS */}
+          <section>
+            <SectionHeading
+              number="01"
+              title="Payment Details"
+              subtitle="Invoice, date, amount, method, and deposit account."
+            />
 
-                <h3 className="font-bold text-slate-800 dark:text-slate-100">
-                  Payment details
-                </h3>
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="min-w-0">
+                <label className={labelClass}>Payment Number</label>
+                <input
+                  value={paymentNumber}
+                  onChange={(e) => setPaymentNumber(e.target.value)}
+                  placeholder="e.g. PAY-001"
+                  className={inputClass}
+                />
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  Leave blank if your API generates this number.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                <div>
-  <label className={labelClass}>Payment Number</label>
-  <input
-    type="text"
-    value={
-      editingPaymentId
-        ? paymentNumber
-        : "Auto-generated on save"
-    }
-    readOnly
-    className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}
-  />
-  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-    {editingPaymentId
-      ? "Payment number cannot be changed."
-      : "A unique payment number will be assigned automatically when saved."}
-  </p>
-</div>
+              <div className="min-w-0">
+                <label className={labelClass}>Sales Invoice *</label>
 
-                <div>
-                  <label className={labelClass}>
-                    Sales Invoice <span className="text-red-500">*</span>
-                  </label>
+                <select
+                  value={invoiceId}
+                  onChange={(e) => setInvoiceId(e.target.value)}
+                  required
+                  className={inputClass}
+                >
+                  <option value="">Select an invoice</option>
 
-                  <select
-                    value={invoiceId}
-                    onChange={(e) => setInvoiceId(e.target.value)}
-                    required
-                    className={inputClass}
-                  >
-                    <option value="">Select an invoice</option>
-
-                    {invoices
-                      .filter(
-                        (invoice) =>
-                          Number(invoice.balance_amount) > 0 ||
-                          String(invoice.invoice_id) === String(invoiceId)
-                      )
-                      .map((invoice) => (
-                        <option
-                          key={invoice.invoice_id}
-                          value={invoice.invoice_id}
-                        >
-                          {invoice.invoice_number} — {invoice.customer_name} —
-                          Balance: {formatMoney(invoice.balance_amount)}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Payment Date <span className="text-red-500">*</span>
-                  </label>
-
-                  <input
-                    type="date"
-                    value={paymentDate}
-                    onChange={(e) => setPaymentDate(e.target.value)}
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Amount <span className="text-red-500">*</span>
-                  </label>
-
-                  <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-bold text-slate-400 dark:text-slate-500">
-                      ₨
-                    </span>
-
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      required
-                      placeholder="0"
-                      className={`${inputClass} pl-9 font-semibold tabular-nums`}
-                    />
-                  </div>
-
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    Enter a positive amount in PKR.
-                  </p>
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Payment Method <span className="text-red-500">*</span>
-                  </label>
-
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    required
-                    className={inputClass}
-                  >
-                    <option value="CASH">Cash</option>
-                    <option value="BANK">Bank</option>
-                    <option value="CHEQUE">Cheque</option>
-                    <option value="CARD">Card</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-
-                {/* Cash / Bank account selection */}
-                <div>
-                  <label className={labelClass}>
-                    Deposit Account <span className="text-red-500">*</span>
-                  </label>
-
-                  <select
-                    value={accountId}
-                    onChange={(e) => setAccountId(e.target.value)}
-                    required
-                    className={inputClass}
-                  >
-                    {/* <option value="">Select Cash/Bank account</option> */}
-
-                    {accounts.map((account) => (
+                  {invoices
+                    .filter(
+                      (invoice) =>
+                        Number(invoice.balance_amount) > 0 ||
+                        String(invoice.invoice_id) === String(invoiceId),
+                    )
+                    .map((invoice) => (
                       <option
-                        key={account.account_id}
-                        value={account.account_id}
+                        key={invoice.invoice_id}
+                        value={invoice.invoice_id}
                       >
-                        {getAccountLabel(account)}
+                        {invoice.invoice_number} — {invoice.customer_name} —
+                        Balance: {formatMoney(invoice.balance_amount)}
                       </option>
                     ))}
-                  </select>
+                </select>
+              </div>
 
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    Select the Cash or Bank ledger account receiving this
-                    payment.
-                  </p>
+              <div className="min-w-0">
+                <label className={labelClass}>Payment Date *</label>
 
-                  {accounts.length === 0 && (
-                    <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
-                      No eligible Cash/Bank accounts were returned by the API.
-                    </p>
-                  )}
-                </div>
+                <input
+                  type="date"
+                  value={paymentDate}
+                  onChange={(e) => setPaymentDate(e.target.value)}
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-                <div>
-                  <label className={labelClass}>Reference Number</label>
+              <div className="min-w-0">
+                <label className={labelClass}>Amount *</label>
+
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-bold text-slate-400 dark:text-slate-500">
+                    ₨
+                  </span>
+
                   <input
-                    value={referenceNumber}
-                    onChange={(e) => setReferenceNumber(e.target.value)}
-                    placeholder="Optional transaction reference"
-                    className={inputClass}
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    required
+                    placeholder="0"
+                    className={`${inputClass} pl-9 font-semibold tabular-nums`}
                   />
                 </div>
+
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  Enter a positive amount in PKR.
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <label className={labelClass}>Payment Method *</label>
+
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  required
+                  className={inputClass}
+                >
+                  <option value="CASH">Cash</option>
+                  <option value="BANK">Bank</option>
+                  <option value="CHEQUE">Cheque</option>
+                  <option value="CARD">Card</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+
+              {/* Cash / Bank account selection */}
+              <div className="min-w-0">
+                <label className={labelClass}>Deposit Account *</label>
+
+                <select
+                  value={accountId}
+                  onChange={(e) => setAccountId(e.target.value)}
+                  required
+                  className={inputClass}
+                >
+                  {/* <option value="">Select Cash/Bank account</option> */}
+
+                  {accounts.map((account) => (
+                    <option key={account.account_id} value={account.account_id}>
+                      {getAccountLabel(account)}
+                    </option>
+                  ))}
+                </select>
+
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  Select the Cash or Bank ledger account receiving this payment.
+                </p>
+
+                {accounts.length === 0 && (
+                  <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+                    No eligible Cash/Bank accounts were returned by the API.
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Selected invoice summary */}
             {selectedInvoice && (
-              <div className="overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-emerald-50 dark:border-slate-700 dark:from-blue-950/30 dark:to-emerald-950/20">
-                <div className="flex items-center gap-2 border-b border-blue-100 px-5 py-3 dark:border-slate-700">
-                  <Icon
-                    name="receipt"
-                    className="h-4 w-4 text-blue-600 dark:text-blue-400"
-                  />
-
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                    Selected invoice summary
-                  </h3>
-
-                  <span className="ml-auto rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/70">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h4 className="font-bold text-slate-900 dark:text-white">
+                    Invoice Summary
+                  </h4>
+                  <span className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
                     {selectedInvoice.invoice_number || "Invoice"}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 divide-y divide-blue-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-slate-700">
-                  <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Invoice Total
-                    </p>
-                    <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
+                  <div className="flex justify-between gap-3 text-slate-600 dark:text-slate-300 sm:block">
+                    <span>Invoice Total</span>
+                    <p className="font-semibold text-slate-900 dark:text-white sm:mt-1">
                       ₨ {formatMoney(selectedInvoice.total_amount)}
                     </p>
                   </div>
 
-                  <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Already Paid
-                    </p>
-                    <p className="mt-2 text-xl font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className="flex justify-between gap-3 text-slate-600 dark:text-slate-300 sm:block">
+                    <span>Already Paid</span>
+                    <p className="font-semibold text-emerald-700 dark:text-emerald-300 sm:mt-1">
                       ₨ {formatMoney(selectedInvoice.paid_amount)}
                     </p>
                   </div>
 
-                  <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-3 border-t border-dashed border-slate-300 pt-4 dark:border-slate-600 sm:block sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <span className="font-bold text-slate-900 dark:text-white">
                       Remaining Balance
-                    </p>
-                    <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-300">
+                    </span>
+                    <p className="text-xl font-black tracking-tight text-blue-700 dark:text-blue-300 sm:mt-1">
                       ₨ {formatMoney(selectedInvoice.balance_amount)}
                     </p>
                   </div>
@@ -1369,173 +1313,138 @@ export default function SalesPaymentsPage() {
 
             {/* Selected account summary */}
             {selectedAccount && (
-              <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-400/20 dark:bg-emerald-400/[0.06]">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-100 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-900/60">
                   <Icon name="bank" className="h-5 w-5" />
                 </div>
 
-                <div>
-                  <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
                     Payment will be deposited into
                   </p>
-                  <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
+                  <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">
                     {getAccountLabel(selectedAccount)}
                   </p>
                 </div>
               </div>
             )}
+          </section>
 
-            <div>
-              <div className="mb-4 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
-                  2
-                </span>
+          {/* 02 ADDITIONAL INFORMATION */}
+          <section className="border-t border-slate-100 pt-6 dark:border-slate-800">
+            <SectionHeading
+              number="02"
+              title="Additional Information"
+              subtitle="Optional reference number and notes."
+              tone="indigo"
+            />
 
-                <h3 className="font-bold text-slate-800 dark:text-slate-100">
-                  Additional information
-                </h3>
-              </div>
-
-              <label className={labelClass}>Notes</label>
-
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={3}
-                placeholder="Add any relevant notes about this payment..."
-                className={`${inputClass} min-h-[100px] resize-y`}
-              />
-            </div>
-
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <Icon
-                  name="shield"
-                  className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="min-w-0">
+                <label className={labelClass}>Reference Number</label>
+                <input
+                  value={referenceNumber}
+                  onChange={(e) => setReferenceNumber(e.target.value)}
+                  placeholder="Optional transaction reference"
+                  className={inputClass}
                 />
-                Please verify the invoice, account, and amount before saving.
-              </p>
-
-              <div className="flex flex-wrap justify-end gap-3">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    resetForm();
-                    setError("");
-                  }}
-                  className={secondaryButtonClass}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={
-                    saving ||
-                    accounts.length === 0 ||
-                    (editingPaymentId ? !canEdit : !canCreate)
-                  }
-                  className={primaryButtonClass}
-                >
-                  {saving ? (
-                    <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      {editingPaymentId ? "Updating..." : "Saving..."}
-                    </>
-                  ) : (
-                    <>
-                      <Icon name="check" className="h-4 w-4" />
-                      {editingPaymentId ? "Update Payment" : "Save Payment"}
-                    </>
-                  )}
-                </button>
               </div>
+
+              <div className="min-w-0 md:col-span-2 xl:col-span-3">
+                <label className={labelClass}>Notes</label>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={4}
+                  placeholder="Add any relevant notes about this payment..."
+                  className={`${inputClass} resize-y`}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              Fields marked with * are required.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  resetForm();
+                  setError("");
+                }}
+                className={secondaryButtonClass}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={
+                  saving ||
+                  accounts.length === 0 ||
+                  (editingPaymentId ? !canEdit : !canCreate)
+                }
+                className={`${primaryButtonClass} min-w-[170px]`}
+              >
+                {saving ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    {editingPaymentId ? "Updating..." : "Saving..."}
+                  </>
+                ) : (
+                  <>
+                    <Icon name="check" className="h-4 w-4" />
+                    {editingPaymentId ? "Update Payment" : "Save Payment"}
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </form>
       )}
 
-      {/* Payment history */}
+      {/* Payment history (no overflow-hidden, so the Columns dropdown is never clipped) */}
       {!showPaymentForm && (
-        <section className={`${cardClass} relative overflow-visible`}>
-          <div className="border-b border-slate-200 p-5 dark:border-slate-800 sm:p-6">
-            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">
-                  <Icon name="receipt" className="h-5 w-5" />
-                </div>
-
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Payment History
-                  </h2>
-
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Search, review, and edit recorded customer payments.
-                  </p>
-                </div>
-              </div>
-
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                {payments.length}{" "}
-                {payments.length === 1 ? "payment" : "payments"}
-              </span>
+        <section className="rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col justify-between gap-3 rounded-t-3xl border-b border-slate-100 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:px-6">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Payment History
+              </h2>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Search, review, and edit recorded customer payments.
+              </p>
             </div>
 
-            <div className="mt-5 flex flex-col gap-3 xl:flex-row xl:items-center">
-              <div className="relative min-w-0 flex-1">
-                <Icon
-                  name="search"
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search payment, invoice, customer, or reference..."
-                  className={`${inputClass} pl-10`}
-                  aria-label="Search payments"
-                />
-              </div>
-
-              <select
-                value={methodFilter}
-                onChange={(e) => setMethodFilter(e.target.value)}
-                className={`${inputClass} xl:w-[220px]`}
-                aria-label="Filter by payment method"
-              >
-                <option value="ALL">All payment methods</option>
-                <option value="CASH">Cash</option>
-                <option value="BANK">Bank</option>
-                <option value="CHEQUE">Cheque</option>
-                <option value="CARD">Card</option>
-                <option value="OTHER">Other</option>
-              </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex w-fit items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                {payments.length} {payments.length === 1 ? "record" : "records"}
+              </span>
 
               {/* Columns dropdown */}
               <div className="relative z-[60] shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowColumnDropdown((previous) => !previous)
-                  }
-                  className={secondaryButtonClass}
+                  onClick={() => setShowColumnDropdown((previous) => !previous)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   aria-expanded={showColumnDropdown}
                   aria-haspopup="dialog"
                 >
-                  <Icon name="file" className="h-4 w-4" />
+                  <Icon name="eye" className="h-4 w-4" />
                   Columns
-
-                  <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
                     {visibleColumnCount}/{paymentColumns.length}
                   </span>
-
                   <Icon
-                    name="arrow"
-                    className={`h-3.5 w-3.5 transition-transform ${
-                      showColumnDropdown ? "rotate-90" : ""
+                    name="chevron"
+                    className={`h-3.5 w-3.5 transition ${
+                      showColumnDropdown ? "rotate-180" : ""
                     }`}
                   />
                 </button>
@@ -1550,62 +1459,37 @@ export default function SalesPaymentsPage() {
                     />
 
                     <div
-                      className="absolute right-0 top-full z-50 mt-2 flex w-72 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+                      className="absolute right-0 top-full z-50 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
                       role="dialog"
                       aria-label="Table column settings"
                     >
-                      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-4 dark:border-slate-700">
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                            Table Columns
-                          </h3>
-                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            {visibleColumnCount} of {paymentColumns.length}{" "}
-                            visible
-                          </p>
-                        </div>
+                      <div className="flex items-center justify-between px-2 pb-2 pt-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          Show columns
+                        </p>
 
                         <button
                           type="button"
-                          onClick={() => setShowColumnDropdown(false)}
-                          className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                          aria-label="Close"
+                          onClick={toggleAllColumns}
+                          className="text-xs font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200"
                         >
-                          <Icon name="close" className="h-4 w-4" />
+                          {allColumnsVisible ? "Hide all" : "Show all"}
                         </button>
                       </div>
 
-                      <div className="columns-dropdown-scroll min-h-0 max-h-[55vh] overflow-y-auto overscroll-contain p-3">
-                        <label className="mb-2 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 dark:border-blue-400/20 dark:bg-blue-400/10">
-                          <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
-                            Show All
-                          </span>
-
-                          <input
-                            type="checkbox"
-                            checked={allColumnsVisible}
-                            onChange={toggleAllColumns}
-                            className="h-4 w-4 shrink-0 cursor-pointer rounded accent-blue-600"
-                          />
-                        </label>
-
-                        <div className="mb-2 border-t border-slate-200 dark:border-slate-700" />
-
+                      <div className="max-h-72 overflow-y-auto [scrollbar-width:thin]">
                         {paymentColumns.map((column) => (
                           <label
                             key={column.key}
-                            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-3 transition hover:bg-blue-50 dark:hover:bg-slate-800"
+                            className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
-                            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                              {column.label}
-                            </span>
-
                             <input
                               type="checkbox"
                               checked={Boolean(visibleColumns[column.key])}
                               onChange={() => toggleColumn(column.key)}
-                              className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-slate-600"
+                              className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
                             />
+                            {column.label}
                           </label>
                         ))}
                       </div>
@@ -1616,33 +1500,60 @@ export default function SalesPaymentsPage() {
             </div>
           </div>
 
+          {/* Filters */}
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:px-6">
+            <div className="relative min-w-0 flex-1">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              />
+
+              <input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search payment, invoice, customer, or reference..."
+                className={`${inputClass} pl-10`}
+                aria-label="Search payments"
+              />
+            </div>
+
+            <select
+              value={methodFilter}
+              onChange={(e) => setMethodFilter(e.target.value)}
+              className={`${inputClass} sm:w-[220px]`}
+              aria-label="Filter by payment method"
+            >
+              <option value="ALL">All payment methods</option>
+              <option value="CASH">Cash</option>
+              <option value="BANK">Bank</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="CARD">Card</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+
           {loading ? (
-            <div className="flex flex-col items-center justify-center px-6 py-16">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400" />
-
-              <p className="mt-4 font-semibold text-slate-700 dark:text-slate-200">
-                Loading payment history
-              </p>
-
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Retrieving your latest payment records...
+            <div className="flex flex-col items-center justify-center gap-3 p-16">
+              <div className="h-9 w-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400" />
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                Loading payment history...
               </p>
             </div>
           ) : filteredPayments.length === 0 ? (
             <div className="px-6 py-16 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
-                <Icon name="receipt" className="h-8 w-8" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                <Icon name="receipt" className="h-7 w-7" />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+              <p className="mt-4 font-bold text-slate-800 dark:text-slate-100">
                 {payments.length === 0
                   ? "No payments recorded yet"
                   : "No matching payments"}
-              </h3>
+              </p>
 
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {payments.length === 0
-                  ? "Record your first customer payment to start building your payment history."
+                  ? "Record your first customer payment to see it listed here."
                   : "Try changing your search term or selecting another payment method."}
               </p>
 
@@ -1650,7 +1561,7 @@ export default function SalesPaymentsPage() {
                 <button
                   type="button"
                   onClick={addPayment}
-                  className={`${primaryButtonClass} mt-5`}
+                  className={`${primaryButtonClass} mt-4`}
                 >
                   <Icon name="plus" className="h-4 w-4" />
                   Record First Payment
@@ -1662,225 +1573,183 @@ export default function SalesPaymentsPage() {
                     setSearchTerm("");
                     setMethodFilter("ALL");
                   }}
-                  className={`${secondaryButtonClass} mt-5`}
+                  className={`${secondaryButtonClass} mt-4`}
                 >
                   Clear filters
                 </button>
               ) : null}
             </div>
           ) : (
-            <>
-              <div
-                className="payment-table-scroll w-full max-w-full overflow-x-auto overflow-y-hidden"
-                role="region"
-                aria-label="Sales payment history table"
-                tabIndex={0}
+            <div
+              className="w-full overflow-x-auto [scrollbar-width:thin]"
+              role="region"
+              aria-label="Sales payment history table"
+              tabIndex={0}
+            >
+              <table
+                className="w-full text-sm"
+                style={{
+                  minWidth: `${Math.max(visibleColumnCount * 145, 350)}px`,
+                }}
               >
-                <table
-                  className="w-full border-collapse text-left"
-                  style={{
-                    minWidth: `${Math.max(visibleColumnCount * 145, 350)}px`,
-                  }}
-                >
-                  <thead className="bg-slate-50 dark:bg-slate-950/70">
-                    <tr className="border-b border-slate-200 dark:border-slate-800">
-                      {paymentColumns
-                        .filter((column) => visibleColumns[column.key])
-                        .map((column) => (
-                          <th
-                            key={column.key}
-                            className={`whitespace-nowrap px-5 py-4 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 ${
-                              column.key === "amount"
-                                ? "text-right"
-                                : column.key === "actions"
-                                  ? "text-center"
-                                  : "text-left"
-                            }`}
-                          >
-                            {column.label}
-                          </th>
-                        ))}
-                    </tr>
-                  </thead>
+                <thead className="bg-slate-50 dark:bg-slate-800">
+                  <tr>
+                    {paymentColumns
+                      .filter((column) => visibleColumns[column.key])
+                      .map((column) => (
+                        <th
+                          key={column.key}
+                          className={`px-5 py-4 font-bold text-slate-500 dark:text-slate-300 ${
+                            column.key === "amount"
+                              ? "text-right"
+                              : column.key === "actions"
+                                ? "text-center"
+                                : "text-left"
+                          }`}
+                        >
+                          {column.label}
+                        </th>
+                      ))}
+                  </tr>
+                </thead>
 
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {filteredPayments.map((payment) => (
-                      <tr
-                        key={payment.payment_id}
-                        className="group transition-colors hover:bg-blue-50/50 dark:hover:bg-blue-400/[0.04]"
-                      >
-                        {visibleColumns.payment && (
-                          <td className="whitespace-nowrap px-5 py-4">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredPayments.map((payment) => (
+                    <tr
+                      key={payment.payment_id}
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    >
+                      {visibleColumns.payment && (
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <button
+                            type="button"
+                            onClick={() => viewPayment(payment.payment_id)}
+                            className="font-extrabold text-blue-700 hover:text-blue-900 hover:underline dark:text-blue-300 dark:hover:text-blue-200"
+                          >
+                            {payment.payment_number || "-"}
+                          </button>
+
+                          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                            ID: {payment.payment_id}
+                          </p>
+                        </td>
+                      )}
+
+                      {visibleColumns.invoice && (
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <span className="inline-flex whitespace-nowrap rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            {payment.invoice_number || "-"}
+                          </span>
+                        </td>
+                      )}
+
+                      {visibleColumns.customer && (
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <p className="max-w-[200px] truncate font-semibold text-slate-800 dark:text-slate-100">
+                            {payment.customer_name || "-"}
+                          </p>
+                        </td>
+                      )}
+
+                      {visibleColumns.date && (
+                        <td className="whitespace-nowrap px-5 py-4 text-slate-600 dark:text-slate-300">
+                          {formatDate(payment.payment_date)}
+                        </td>
+                      )}
+
+                      {visibleColumns.amount && (
+                        <td className="whitespace-nowrap px-5 py-4 text-right font-bold tabular-nums text-slate-900 dark:text-white">
+                          ₨ {formatMoney(payment.amount)}
+                        </td>
+                      )}
+
+                      {visibleColumns.method && (
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <PaymentMethodBadge method={payment.payment_method} />
+                        </td>
+                      )}
+
+                      {visibleColumns.reference && (
+                        <td className="max-w-[170px] truncate px-5 py-4 text-slate-500 dark:text-slate-400">
+                          {payment.reference_number || "—"}
+                        </td>
+                      )}
+
+                      {visibleColumns.actions && (
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <div className="flex items-center justify-center gap-2">
                             <button
                               type="button"
                               onClick={() => viewPayment(payment.payment_id)}
-                              className="font-bold text-blue-700 hover:underline dark:text-blue-300"
+                              className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
                             >
-                              {payment.payment_number || "-"}
+                              View
                             </button>
 
-                            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-                              ID: {payment.payment_id}
-                            </p>
-                          </td>
-                        )}
-
-                        {visibleColumns.invoice && (
-                          <td className="whitespace-nowrap px-5 py-4">
-                            <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                              {payment.invoice_number || "-"}
-                            </span>
-                          </td>
-                        )}
-
-                        {visibleColumns.customer && (
-                          <td className="px-5 py-4">
-                            <div className="flex items-center gap-3">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
-                                <Icon name="user" className="h-4 w-4" />
-                              </div>
-
-                              <span className="max-w-[180px] truncate text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                {payment.customer_name || "-"}
-                              </span>
-                            </div>
-                          </td>
-                        )}
-
-                        {visibleColumns.date && (
-                          <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600 dark:text-slate-300">
-                            <span className="inline-flex items-center gap-2">
-                              <Icon
-                                name="calendar"
-                                className="h-4 w-4 text-slate-400"
-                              />
-                              {formatDate(payment.payment_date)}
-                            </span>
-                          </td>
-                        )}
-
-                        {visibleColumns.amount && (
-                          <td className="whitespace-nowrap px-5 py-4 text-right">
-                            <span className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
-                              ₨ {formatMoney(payment.amount)}
-                            </span>
-                          </td>
-                        )}
-
-                        {visibleColumns.method && (
-                          <td className="whitespace-nowrap px-5 py-4">
-                            <PaymentMethodBadge
-                              method={payment.payment_method}
-                            />
-                          </td>
-                        )}
-
-                        {visibleColumns.reference && (
-                          <td className="max-w-[170px] truncate px-5 py-4 text-sm text-slate-500 dark:text-slate-400">
-                            {payment.reference_number || "—"}
-                          </td>
-                        )}
-
-                        {visibleColumns.actions && (
-                          <td className="whitespace-nowrap px-5 py-4">
-                            <div className="flex items-center justify-center gap-2">
+                            {canEdit && (
                               <button
                                 type="button"
-                                onClick={() => viewPayment(payment.payment_id)}
-                                title="View receipt"
-                                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300"
+                                onClick={() => editPayment(payment.payment_id)}
+                                className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
                               >
-                                <Icon name="eye" className="h-4 w-4" />
-                                View
+                                Edit
                               </button>
-
-                              {canEdit && (
-                                <button
-                                  type="button"
-                                  onClick={() => editPayment(payment.payment_id)}
-                                  title="Edit payment"
-                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-700 transition hover:bg-amber-100 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"
-                                >
-                                  <Icon name="edit" className="h-3.5 w-3.5" />
-                                  Edit
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-col gap-2 border-t border-slate-200 bg-slate-50/70 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                <span>
-                  Showing{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {filteredPayments.length}
-                  </strong>{" "}
-                  of{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {payments.length}
-                  </strong>{" "}
-                  payment records
-                </span>
-
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon
-                    name="shield"
-                    className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                  />
-                  Customer payment records
-                </span>
-              </div>
-            </>
+                            )}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
+
+          <div className="flex flex-col justify-between gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400 sm:flex-row sm:items-center sm:px-6">
+            <span>
+              Showing {filteredPayments.length} of {payments.length} payment
+              {payments.length === 1 ? "" : "s"}
+            </span>
+            <span>Amounts displayed in PKR format.</span>
+          </div>
         </section>
       )}
 
       {/* Receipt modal */}
       {selectedPayment && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-6"
-          onClick={(e) => {
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm sm:p-6"
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedPayment(null);
             }
           }}
         >
           <div
-            className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+            className="max-h-[94vh] w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-receipt-title"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-emerald-50 p-5 dark:border-slate-800 dark:from-blue-950/40 dark:to-emerald-950/30 sm:px-7">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-md">
-                  <Icon name="receipt" className="h-5 w-5" />
-                </div>
+            <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 dark:border-slate-700 dark:bg-slate-900 sm:px-7">
+              <div className="min-w-0">
+                <h2
+                  id="payment-receipt-title"
+                  className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"
+                >
+                  Payment Receipt
+                </h2>
 
-                <div className="min-w-0">
-                  <h2
-                    id="payment-receipt-title"
-                    className="text-lg font-bold text-slate-900 dark:text-white"
-                  >
-                    Payment Receipt
-                  </h2>
-
-                  <p className="mt-1 truncate text-sm text-slate-500 dark:text-slate-400">
-                    {selectedPayment.payment_number || "Receipt"}
-                  </p>
-                </div>
+                <p className="mt-1 truncate text-sm text-slate-500 dark:text-slate-400">
+                  {selectedPayment.payment_number || "Receipt"}
+                </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 aria-label="Close receipt"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
               >
                 <Icon name="close" className="h-5 w-5" />
               </button>
@@ -1888,46 +1757,38 @@ export default function SalesPaymentsPage() {
 
             <div
               id="payment-receipt"
-              className="receipt-print-area overflow-y-auto p-5 text-slate-800 dark:text-slate-100 sm:p-8"
+              className="max-h-[72vh] overflow-y-auto bg-white p-5 text-slate-900 sm:p-8"
             >
-              <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-6 dark:border-slate-700 sm:flex-row">
+              <div className="flex flex-col justify-between gap-5 border-b-2 border-slate-900 pb-6 sm:flex-row sm:items-start">
                 <div>
                   <div className="inline-flex items-center gap-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white">
-                      <Icon name="receipt" className="h-5 w-5" />
-                    </div>
-
-                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-xl font-black text-white">
+                      G
+                    </span>
+                    <h1 className="text-3xl font-black tracking-tight text-slate-900">
                       GOLDENLAKE
                     </h1>
                   </div>
-
-                  <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                  <p className="mt-2 text-sm text-slate-500">
                     Customer Payment Receipt
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-800/60 sm:min-w-[230px] sm:text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Payment Reference
+                <div className="sm:text-right">
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                    Payment Number
                   </p>
-
-                  <p className="mt-1 break-all font-bold text-slate-900 dark:text-white">
+                  <p className="mt-1 break-all text-xl font-extrabold text-slate-900">
                     {selectedPayment.payment_number || "-"}
                   </p>
-
-                  <p className="mt-3 text-slate-600 dark:text-slate-300">
-                    <strong>Date:</strong>{" "}
-                    {formatDate(selectedPayment.payment_date)}
+                  <p className="mt-2 text-sm text-slate-600">
+                    Date: {formatDate(selectedPayment.payment_date)}
                   </p>
-
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
-                    <strong>Method:</strong>{" "}
-                    {selectedPayment.payment_method || "-"}
+                  <p className="mt-1 text-sm text-slate-600">
+                    Method: {selectedPayment.payment_method || "-"}
                   </p>
-
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
-                    <strong>Account:</strong>{" "}
+                  <p className="mt-1 text-sm text-slate-600">
+                    Account:{" "}
                     {getAccountLabel({
                       account_code: selectedPayment.account_code,
                       account_name: selectedPayment.account_name,
@@ -1936,57 +1797,37 @@ export default function SalesPaymentsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 py-6 sm:grid-cols-2 sm:gap-8">
-                <div className="rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="grid grid-cols-1 gap-5 border-b border-slate-200 py-6 sm:grid-cols-2">
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-400">
                     Received From
                   </p>
-
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
-                      <Icon name="user" className="h-5 w-5" />
-                    </div>
-
-                    <div>
-                      <p className="font-bold text-slate-900 dark:text-white">
-                        {selectedPayment.customer_name || "-"}
-                      </p>
-
-                      {selectedPayment.customer_code && (
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          Customer code: {selectedPayment.customer_code}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  <p className="text-lg font-bold text-slate-900">
+                    {selectedPayment.customer_name || "-"}
+                  </p>
+                  {selectedPayment.customer_code && (
+                    <p className="mt-1 text-sm text-slate-500">
+                      Customer code: {selectedPayment.customer_code}
+                    </p>
+                  )}
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-400">
                     Against Invoice
                   </p>
-
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">
-                      <Icon name="file" className="h-5 w-5" />
-                    </div>
-
-                    <div>
-                      <p className="font-bold text-slate-900 dark:text-white">
-                        {selectedPayment.invoice_number || "-"}
-                      </p>
-
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Linked sales invoice
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-lg font-bold text-slate-900">
+                    {selectedPayment.invoice_number || "-"}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Linked sales invoice
+                  </p>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
-                <table className="w-full min-w-[650px] border-collapse text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800">
+              <div className="mt-6 w-full overflow-x-auto rounded-xl border border-slate-200 [scrollbar-width:thin]">
+                <table className="w-full min-w-[650px] text-sm">
+                  <thead className="bg-slate-50">
                     <tr>
                       {[
                         "Payment Number",
@@ -1995,10 +1836,12 @@ export default function SalesPaymentsPage() {
                         "Deposit Account",
                         "Reference",
                         "Amount",
-                      ].map((heading) => (
+                      ].map((heading, index) => (
                         <th
                           key={heading}
-                          className="border-b border-slate-200 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400"
+                          className={`px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-slate-500 ${
+                            index === 5 ? "text-right" : "text-left"
+                          }`}
                         >
                           {heading}
                         </th>
@@ -2006,32 +1849,27 @@ export default function SalesPaymentsPage() {
                     </tr>
                   </thead>
 
-                  <tbody>
-                    <tr className="bg-white dark:bg-slate-900">
-                      <td className="border-b border-slate-100 px-4 py-4 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                  <tbody className="divide-y divide-slate-100">
+                    <tr>
+                      <td className="px-4 py-4 text-slate-700">
                         {selectedPayment.payment_number || "-"}
                       </td>
-
-                      <td className="border-b border-slate-100 px-4 py-4 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                      <td className="px-4 py-4 text-slate-700">
                         {selectedPayment.invoice_number || "-"}
                       </td>
-
-                      <td className="border-b border-slate-100 px-4 py-4 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                      <td className="px-4 py-4 text-slate-700">
                         {selectedPayment.payment_method || "-"}
                       </td>
-
-                      <td className="border-b border-slate-100 px-4 py-4 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                      <td className="px-4 py-4 text-slate-700">
                         {getAccountLabel({
                           account_code: selectedPayment.account_code,
                           account_name: selectedPayment.account_name,
                         })}
                       </td>
-
-                      <td className="border-b border-slate-100 px-4 py-4 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                      <td className="px-4 py-4 text-slate-700">
                         {selectedPayment.reference_number || "-"}
                       </td>
-
-                      <td className="border-b border-slate-100 px-4 py-4 text-right text-sm font-bold text-slate-900 dark:border-slate-800 dark:text-white">
+                      <td className="px-4 py-4 text-right font-bold text-slate-900">
                         ₨ {formatMoney(selectedPayment.amount)}
                       </td>
                     </tr>
@@ -2040,43 +1878,41 @@ export default function SalesPaymentsPage() {
               </div>
 
               <div className="mt-6 flex justify-end">
-                <div className="w-full max-w-sm rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-400/20 dark:bg-emerald-400/[0.06]">
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                    Total Payment Received
-                  </p>
-
-                  <p className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-800 dark:text-emerald-200 sm:text-3xl">
-                    ₨ {formatMoney(selectedPayment.amount)}
-                  </p>
+                <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-extrabold text-slate-900">
+                      Total Payment Received
+                    </span>
+                    <span className="text-xl font-black tabular-nums text-blue-700">
+                      ₨ {formatMoney(selectedPayment.amount)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {selectedPayment.notes && (
-                <div className="mt-7 rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
-                  <p className="font-bold text-slate-900 dark:text-white">
-                    Notes
-                  </p>
-
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600 dark:text-slate-300">
+                <div className="mt-6 border-t border-slate-200 pt-5">
+                  <p className="font-bold text-slate-900">Notes</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
                     {selectedPayment.notes}
                   </p>
                 </div>
               )}
 
-              <div className="mt-10 border-t border-slate-200 pt-5 text-center text-sm text-slate-400 dark:border-slate-700">
+              <div className="mt-8 border-t border-slate-100 pt-5 text-center text-xs text-slate-400">
                 Thank you for your payment.
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
               {canEdit && (
                 <button
                   type="button"
                   onClick={() => editPayment(selectedPayment.payment_id)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
                 >
                   <Icon name="edit" className="h-4 w-4" />
-                  Edit
+                  Edit Payment
                 </button>
               )}
 
@@ -2101,7 +1937,7 @@ export default function SalesPaymentsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
-                className="inline-flex items-center justify-center rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600"
+                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
               >
                 Close
               </button>
@@ -2112,19 +1948,12 @@ export default function SalesPaymentsPage() {
 
       {/* Loading overlay */}
       {paymentLoading && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400" />
-
-            <div>
-              <p className="font-bold text-slate-900 dark:text-white">
-                Loading payment
-              </p>
-
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Please wait...
-              </p>
-            </div>
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
+          <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-100 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400" />
+            <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              Loading payment...
+            </span>
           </div>
         </div>
       )}
@@ -2132,22 +1961,90 @@ export default function SalesPaymentsPage() {
       {/* Theme-aware styling and print receipt */}
       <style jsx global>{`
         .sales-payments-page {
-          color-scheme: light;
+          background:
+            radial-gradient(
+              circle at 0% 0%,
+              rgba(219, 234, 254, 0.6),
+              transparent 28rem
+            ),
+            #f8fafc;
         }
 
         html[data-theme="dark"] .sales-payments-page {
+          background:
+            radial-gradient(
+              circle at 0% 0%,
+              rgba(30, 64, 175, 0.14),
+              transparent 28rem
+            ),
+            #020617;
+          color: #e2e8f0;
           color-scheme: dark;
+        }
+
+        .sales-payments-page * {
+          box-sizing: border-box;
+        }
+
+        .sales-payments-page button {
+          transition:
+            background-color 160ms ease,
+            box-shadow 160ms ease,
+            transform 160ms ease;
+        }
+
+        .sales-payments-page button:not(:disabled):active {
+          transform: translateY(1px);
         }
 
         .sales-payments-page input,
         .sales-payments-page select,
         .sales-payments-page textarea {
-          color: inherit;
+          color: #1e293b;
+          background-color: #fff;
         }
 
-        .sales-payments-page input::placeholder,
-        .sales-payments-page textarea::placeholder {
-          opacity: 1;
+        html[data-theme="dark"] .sales-payments-page input,
+        html[data-theme="dark"] .sales-payments-page select,
+        html[data-theme="dark"] .sales-payments-page textarea {
+          color: #f1f5f9;
+          background-color: #1e293b;
+          border-color: #475569;
+          color-scheme: dark;
+        }
+
+        html[data-theme="dark"] .sales-payments-page input::placeholder,
+        html[data-theme="dark"] .sales-payments-page textarea::placeholder {
+          color: #94a3b8;
+        }
+
+        .sales-payments-page input:focus,
+        .sales-payments-page select:focus,
+        .sales-payments-page textarea:focus {
+          outline: none;
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .sales-payments-page table {
+          border-collapse: separate;
+          border-spacing: 0;
+        }
+
+        .sales-payments-page th {
+          white-space: nowrap;
+        }
+
+        .sales-payments-page tbody tr {
+          transition: background-color 150ms ease;
+        }
+
+        .sales-payments-page tbody tr:hover {
+          background-color: #f8fafc;
+        }
+
+        html[data-theme="dark"] .sales-payments-page tbody tr:hover {
+          background-color: #1e293b;
         }
 
         .sales-payments-page select option {
@@ -2160,90 +2057,10 @@ export default function SalesPaymentsPage() {
           color: #f1f5f9;
         }
 
-        .columns-dropdown-scroll {
-          max-height: 55vh;
-          overflow-y: auto;
-          overflow-x: hidden;
-          scrollbar-width: thin;
-          scrollbar-color: #64748b #e2e8f0;
-          -webkit-overflow-scrolling: touch;
-          overscroll-behavior: contain;
-        }
-
-        .columns-dropdown-scroll::-webkit-scrollbar {
-          width: 9px;
-        }
-
-        .columns-dropdown-scroll::-webkit-scrollbar-track {
-          background: #e2e8f0;
-          border-radius: 20px;
-        }
-
-        .columns-dropdown-scroll::-webkit-scrollbar-thumb {
-          background: #64748b;
-          border: 2px solid #e2e8f0;
-          border-radius: 20px;
-        }
-
-        .columns-dropdown-scroll::-webkit-scrollbar-thumb:hover {
-          background: #475569;
-        }
-
-        .payment-table-scroll {
-          display: block;
-          width: 100%;
-          max-width: 100%;
-          overflow-x: auto;
-          overflow-y: hidden;
-          scrollbar-width: auto;
-          scrollbar-color: #64748b #e2e8f0;
-          -webkit-overflow-scrolling: touch;
-        }
-
-        .payment-table-scroll::-webkit-scrollbar {
-          height: 13px;
-        }
-
-        .payment-table-scroll::-webkit-scrollbar-track {
-          background: #e2e8f0;
-          border-radius: 20px;
-        }
-
-        .payment-table-scroll::-webkit-scrollbar-thumb {
-          background: #64748b;
-          border: 2px solid #e2e8f0;
-          border-radius: 20px;
-        }
-
-        .payment-table-scroll::-webkit-scrollbar-thumb:hover {
-          background: #475569;
-        }
-
-        html[data-theme="dark"] .columns-dropdown-scroll,
-        html[data-theme="dark"] .payment-table-scroll {
-          scrollbar-color: #64748b #1e293b;
-        }
-
-        html[data-theme="dark"]
-          .columns-dropdown-scroll::-webkit-scrollbar-track,
-        html[data-theme="dark"]
-          .payment-table-scroll::-webkit-scrollbar-track {
-          background: #1e293b;
-        }
-
-        html[data-theme="dark"]
-          .columns-dropdown-scroll::-webkit-scrollbar-thumb,
-        html[data-theme="dark"]
-          .payment-table-scroll::-webkit-scrollbar-thumb {
-          background: #64748b;
-          border-color: #1e293b;
-        }
-
-        html[data-theme="dark"]
-          .columns-dropdown-scroll::-webkit-scrollbar-thumb:hover,
-        html[data-theme="dark"]
-          .payment-table-scroll::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
+        #payment-receipt {
+          background: #fff;
+          color: #0f172a;
+          color-scheme: light;
         }
 
         @media print {
@@ -2263,53 +2080,18 @@ export default function SalesPaymentsPage() {
 
           #payment-receipt {
             position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            inset: 0 auto auto 0 !important;
             width: 100% !important;
             max-height: none !important;
             overflow: visible !important;
             padding: 0 !important;
+            background: #fff !important;
             color: #0f172a !important;
-            background: #ffffff !important;
+            box-shadow: none !important;
           }
 
-          #payment-receipt,
-          #payment-receipt * {
-            color: #0f172a !important;
-            border-color: #e2e8f0 !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-
-          #payment-receipt .bg-slate-50,
-          #payment-receipt .bg-white,
-          #payment-receipt .dark\\:bg-slate-900 {
-            background: #ffffff !important;
-          }
-
-          #payment-receipt .bg-emerald-50 {
-            background: #ecfdf5 !important;
-          }
-
-          #payment-receipt .text-emerald-800 {
-            color: #065f46 !important;
-          }
-
-          #payment-receipt .text-emerald-700 {
-            color: #047857 !important;
-          }
-
-          #payment-receipt .text-slate-500,
-          #payment-receipt .text-slate-400 {
-            color: #64748b !important;
-          }
-
-          #payment-receipt .text-slate-900 {
-            color: #0f172a !important;
-          }
-
-          #payment-receipt .text-slate-700 {
-            color: #334155 !important;
+          #payment-receipt table {
+            width: 100%;
           }
 
           .sales-payments-page {

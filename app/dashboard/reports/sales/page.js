@@ -27,8 +27,7 @@ const styles = {
   panel:
     "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900",
 
-  label:
-    "mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300",
+  label: "mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300",
 
   input:
     "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500",
@@ -76,7 +75,7 @@ async function readJson(response) {
     throw new Error(
       result.message ||
         result.error ||
-        `Request failed with status ${response.status}.`
+        `Request failed with status ${response.status}.`,
     );
   }
 
@@ -148,7 +147,7 @@ export default function SalesReportPage() {
 
       if (!Array.isArray(result.permissions)) {
         throw new Error(
-          "The permissions API did not return a permissions array."
+          "The permissions API did not return a permissions array.",
         );
       }
 
@@ -161,7 +160,7 @@ export default function SalesReportPage() {
         (permission) =>
           String(permission.permission_key || "")
             .trim()
-            .toLowerCase() === PERMISSION_KEY
+            .toLowerCase() === PERMISSION_KEY,
       );
 
       const normalized = normalizePermission(salesPermission);
@@ -184,9 +183,7 @@ export default function SalesReportPage() {
       setPermissions({ ...INITIAL_PERMISSIONS });
       setPermissionsError(true);
       setData(null);
-      setError(
-        err.message || "Unable to verify Sales Report permissions."
-      );
+      setError(err.message || "Unable to verify Sales Report permissions.");
       setLoading(false);
     } finally {
       if (requestId === permissionRequestId.current) {
@@ -209,11 +206,7 @@ export default function SalesReportPage() {
 
     const requestId = ++reportRequestId.current;
 
-    const {
-      fromDate = "",
-      toDate = "",
-      showLoader = false,
-    } = options;
+    const { fromDate = "", toDate = "", showLoader = false } = options;
 
     if (showLoader) {
       setReportLoading(true);
@@ -236,35 +229,26 @@ export default function SalesReportPage() {
 
       const query = params.toString();
 
-      const response = await fetch(
-        `${REPORT_URL}${query ? `?${query}` : ""}`,
-        {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-store",
-          headers: {
-            Accept: "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${REPORT_URL}${query ? `?${query}` : ""}`, {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
       const result = await readJson(response);
 
       // Ignore results from outdated requests or revoked access.
-      if (
-        requestId !== reportRequestId.current ||
-        !canViewRef.current
-      ) {
+      if (requestId !== reportRequestId.current || !canViewRef.current) {
         return;
       }
 
       setData(result);
       setError("");
     } catch (err) {
-      if (
-        requestId !== reportRequestId.current ||
-        !canViewRef.current
-      ) {
+      if (requestId !== reportRequestId.current || !canViewRef.current) {
         return;
       }
 
@@ -335,13 +319,13 @@ export default function SalesReportPage() {
 
     window.addEventListener(
       "erp-permissions-updated",
-      handlePermissionsUpdated
+      handlePermissionsUpdated,
     );
 
     return () => {
       window.removeEventListener(
         "erp-permissions-updated",
-        handlePermissionsUpdated
+        handlePermissionsUpdated,
       );
     };
   }, [loadPermissions]);
@@ -362,18 +346,12 @@ export default function SalesReportPage() {
 
     window.addEventListener("focus", handleFocus);
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.removeEventListener("focus", handleFocus);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange
-      );
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [loadPermissions]);
 
@@ -398,9 +376,7 @@ export default function SalesReportPage() {
     event.preventDefault();
 
     if (!canViewRef.current) {
-      setError(
-        "You do not have permission to view the Sales Report."
-      );
+      setError("You do not have permission to view the Sales Report.");
       return;
     }
 
@@ -453,9 +429,7 @@ export default function SalesReportPage() {
             <LoaderCircle className="h-7 w-7 animate-spin" />
           </div>
 
-          <h1 className="mt-5 text-xl font-extrabold">
-            Checking your access
-          </h1>
+          <h1 className="mt-5 text-xl font-extrabold">Checking your access</h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
             Verifying your Sales Report permissions.
@@ -481,8 +455,8 @@ export default function SalesReportPage() {
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
-            Your Sales Report remains locked because your permissions
-            could not be verified. Please retry.
+            Your Sales Report remains locked because your permissions could not
+            be verified. Please retry.
           </p>
 
           <button
@@ -580,8 +554,8 @@ export default function SalesReportPage() {
                 </h1>
 
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400 sm:text-base">
-                  Monitor invoice activity, revenue, collected payments,
-                  and customer receivables in one place.
+                  Monitor invoice activity, revenue, collected payments, and
+                  customer receivables in one place.
                 </p>
               </div>
             </div>
@@ -661,8 +635,8 @@ export default function SalesReportPage() {
                 </h2>
 
                 <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                  Choose a date range to update the sales summary and
-                  customer performance.
+                  Choose a date range to update the sales summary and customer
+                  performance.
                 </p>
               </div>
             </div>
@@ -712,8 +686,8 @@ export default function SalesReportPage() {
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
 
                 <p className="text-sm leading-6 text-blue-800 dark:text-blue-200">
-                  Leave both dates empty to use the API&apos;s default
-                  reporting date range.
+                  Leave both dates empty to use the API&apos;s default reporting
+                  date range.
                 </p>
               </div>
 
@@ -749,9 +723,7 @@ export default function SalesReportPage() {
                       <TrendingUp className="h-4 w-4" />
                     )}
 
-                    {reportLoading
-                      ? "Generating Report..."
-                      : "Generate Report"}
+                    {reportLoading ? "Generating Report..." : "Generate Report"}
                   </button>
                 </div>
               </div>
@@ -905,8 +877,8 @@ export default function SalesReportPage() {
                   </h3>
 
                   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
-                    There are no customers with sales in this report.
-                    Try a different date range.
+                    There are no customers with sales in this report. Try a
+                    different date range.
                   </p>
 
                   {permissions.canCreate && (
@@ -1000,9 +972,8 @@ export default function SalesReportPage() {
                         <td className="px-5 py-4 text-right font-bold text-slate-600 dark:text-slate-300">
                           {topCustomers.reduce(
                             (total, customer) =>
-                              total +
-                              Number(customer.invoice_count || 0),
-                            0
+                              total + Number(customer.invoice_count || 0),
+                            0,
                           )}
                         </td>
 
@@ -1011,8 +982,8 @@ export default function SalesReportPage() {
                             topCustomers.reduce(
                               (total, customer) =>
                                 total + Number(customer.total_sales || 0),
-                              0
-                            )
+                              0,
+                            ),
                           )}
                         </td>
 
@@ -1021,8 +992,8 @@ export default function SalesReportPage() {
                             topCustomers.reduce(
                               (total, customer) =>
                                 total + Number(customer.paid_amount || 0),
-                              0
-                            )
+                              0,
+                            ),
                           )}
                         </td>
 
@@ -1031,8 +1002,8 @@ export default function SalesReportPage() {
                             topCustomers.reduce(
                               (total, customer) =>
                                 total + Number(customer.balance_amount || 0),
-                              0
-                            )
+                              0,
+                            ),
                           )}
                         </td>
                       </tr>
@@ -1067,14 +1038,7 @@ export default function SalesReportPage() {
   );
 }
 
-function Stat({
-  title,
-  value,
-  description,
-  icon,
-  color,
-  loading,
-}) {
+function Stat({ title, value, description, icon, color, loading }) {
   const colors = {
     blue: {
       icon: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
@@ -1120,7 +1084,7 @@ function Stat({
               {loading ? (
                 <span className="inline-block h-7 w-28 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />
               ) : (
-                value ?? 0
+                (value ?? 0)
               )}
             </div>
           </div>

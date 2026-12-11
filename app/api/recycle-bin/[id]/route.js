@@ -221,24 +221,10 @@ async function authorizePermanentDelete() {
             };
         }
 
-        const globalAdminResult = await pool.query(
-    `
-    SELECT 1
-    FROM public.roles
-    WHERE role_id = $1
-      AND company_id IS NULL
-      AND is_system_role = TRUE
-      AND deleted_at IS NULL
-    LIMIT 1
-    `,
-    [Number(roleId)]
-);
-
-return {
-    tenant,
-    isGlobalSystemAdmin: globalAdminResult.rowCount === 1,
-    response: null,
-};
+        return {
+            tenant,
+            response: null,
+        };
     } catch (error) {
         console.error("RECYCLE BIN PERMISSION ERROR:", error);
 
@@ -303,24 +289,16 @@ function decodeCentralArchiveId(recycleBinId) {
 
 async function permanentlyDeleteCentralMembership(
     archiveId,
-    companyId,
-    isGlobalSystemAdmin = false
+    companyId
 ) {
     let client;
     let transactionStarted = false;
 
     try {
-        // Membership archives are stored in the central database.
         client = await pool.connect();
 
         await client.query("BEGIN");
         transactionStarted = true;
-
-        // Global system ADMIN can access archives across companies.
-        // Other administrators can only access their own company.
-        const companyScope = isGlobalSystemAdmin
-            ? null
-            : companyId;
 
         const archiveResult = await client.query(
             `
@@ -333,15 +311,12 @@ async function permanentlyDeleteCentralMembership(
                 record_label
             FROM public.user_company_recycle_bin_items
             WHERE recycle_bin_id = $1
-              AND (
-                    $2::BIGINT IS NULL
-                    OR company_id = $2
-              )
+              AND company_id = $2
               AND module_key = 'user_company_memberships'
               AND source_table = 'user_companies'
             FOR UPDATE
             `,
-            [archiveId, companyScope]
+            [archiveId, companyId]
         );
 
         if (archiveResult.rowCount !== 1) {
@@ -349,22 +324,12 @@ async function permanentlyDeleteCentralMembership(
             transactionStarted = false;
 
             return errorResponse(
-                "Archived company membership not found or you are not authorized to delete it.",
+                "Archived company membership not found.",
                 404
             );
         }
 
         const archived = archiveResult.rows[0];
-        const archivedCompanyId = Number(archived.company_id);
-
-        if (
-            !Number.isSafeInteger(archivedCompanyId) ||
-            archivedCompanyId <= 0
-        ) {
-            throw new Error(
-                "The archived membership has an invalid company reference."
-            );
-        }
 
         const membershipResult = await client.query(
             `
@@ -377,7 +342,7 @@ async function permanentlyDeleteCentralMembership(
               AND company_id = $2
             FOR UPDATE
             `,
-            [archived.user_id, archivedCompanyId]
+            [archived.user_id, archived.company_id]
         );
 
         if (membershipResult.rowCount !== 1) {
@@ -404,7 +369,7 @@ async function permanentlyDeleteCentralMembership(
             client,
             {
                 archiveId,
-                companyId: archivedCompanyId,
+                companyId,
             }
         );
 
@@ -417,7 +382,7 @@ async function permanentlyDeleteCentralMembership(
             recycleBinId: -archiveId,
             module: "user_company_memberships",
             recordId: Number(archived.user_id),
-            companyId: archivedCompanyId,
+            companyId: Number(archived.company_id),
             recordLabel: archived.record_label,
             ...result,
         });
@@ -462,6 +427,7 @@ async function permanentlyDeleteCentralMembership(
         client?.release();
     }
 }
+
 /* -------------------------------------------------------------------------- */
 /* Central role permanent deletion                                            */
 /* -------------------------------------------------------------------------- */
@@ -672,7 +638,6 @@ async function permanentlyDeleteCentralRole(archiveId, companyId) {
 /* -------------------------------------------------------------------------- */
 
 
-
 async function permanentlyDeleteTenantRecord(
     tenant,
     recycleBinId,
@@ -682,12 +647,12 @@ async function permanentlyDeleteTenantRecord(
     let transactionStarted = false;
 
     try {
-        // Tenant operational records and their archive are in the tenant database.
-client = await tenant.db.connect();
+        client = await tenant.db.connect();
 
         await client.query("BEGIN");
         transactionStarted = true;
 
+        // company_id belongs to the archive table, so KEEP this filter.
         const archiveResult = await client.query(
             `
             SELECT
@@ -737,6 +702,8 @@ client = await tenant.db.connect();
             );
         }
 
+        // Tenant database is already company-specific.
+        // Operational tables do NOT require company_id.
         const originalResult = await client.query(
             `
             SELECT *
@@ -757,78 +724,37 @@ client = await tenant.db.connect();
             );
         }
 
-        let deleteResult;
-        
-        // Products: never delete stock adjustment history to force deletion.
-if (archived.module_key === "products") {
-    if (originalResult.rows[0].is_active === true) {
-        await client.query("ROLLBACK");
-        transactionStarted = false;
+        if (originalResult.rows[0].deleted_at == null) {
+            await client.query("ROLLBACK");
+            transactionStarted = false;
 
-        return errorResponse(
-            "This product is active. Archive it before permanent deletion.",
-            409
-        );
-    }
-
-    const stockHistoryResult = await client.query(
-        `
-        SELECT 1
-        FROM public.stock_adjustment_items
-        WHERE product_id = $1
-        LIMIT 1
-        `,
-        [recordId]
-    );
-
-    if (stockHistoryResult.rowCount > 0) {
-        await client.query("ROLLBACK");
-        transactionStarted = false;
-
-        return errorResponse(
-            "This product has stock adjustment history and cannot be permanently deleted. The Recycle Bin entry and stock history have been preserved.",
-            409
-        );
-    }
-
-    deleteResult = await client.query(
-        `
-        DELETE FROM public.products
-        WHERE product_id = $1
-          AND is_active = FALSE
-        RETURNING product_id
-        `,
-        [recordId]
-    );
-} else {
-            if (originalResult.rows[0].deleted_at == null) {
-                await client.query("ROLLBACK");
-                transactionStarted = false;
-
-                return errorResponse(
-                    "This record is active. Archive it before permanent deletion.",
-                    409
-                );
-            }
-
-            deleteResult = await client.query(
-                `
-                DELETE FROM public.${config.table}
-                WHERE ${config.idColumn} = $1
-                  AND deleted_at IS NOT NULL
-                RETURNING ${config.idColumn}
-                `,
-                [recordId]
+            return errorResponse(
+                "This record is active. Archive it correctly before permanent deletion.",
+                409
             );
         }
 
+        const deleteResult = await client.query(
+            `
+            DELETE FROM public.${config.table}
+            WHERE ${config.idColumn} = $1
+              AND deleted_at IS NOT NULL
+            RETURNING ${config.idColumn}
+            `,
+            [recordId]
+        );
 
         if (deleteResult.rowCount !== 1) {
-            throw new Error(
-                "The original record could not be permanently deleted."
+            await client.query("ROLLBACK");
+            transactionStarted = false;
+
+            return errorResponse(
+                "The original record could not be permanently deleted.",
+                409
             );
         }
 
+        // Keep company_id here: this is the archive table.
         const archiveDelete = await client.query(
             `
             DELETE FROM public.recycle_bin_items
@@ -860,7 +786,7 @@ if (archived.module_key === "products") {
         if (client && transactionStarted) {
             await client.query("ROLLBACK").catch((rollbackError) => {
                 console.error(
-                    "CENTRAL PERMANENT DELETE ROLLBACK ERROR:",
+                    "PERMANENT DELETE ROLLBACK ERROR:",
                     rollbackError
                 );
             });
@@ -870,15 +796,6 @@ if (archived.module_key === "products") {
             "RECYCLE BIN PERMANENT DELETE ERROR:",
             error
         );
-
-
-if (error.code === "23001") {
-    return errorResponse(
-        "This record is referenced by existing business records, such as stock adjustment history. It cannot be permanently deleted while those references exist. The Recycle Bin entry has been preserved.",
-        409
-    );
-}
-
 
         if (error.code === "23503") {
             return errorResponse(
@@ -896,7 +813,7 @@ if (error.code === "23001") {
 
         if (error.code === "42P01") {
             return errorResponse(
-                "A required central database table is missing.",
+                "The tenant Recycle Bin table is missing. Apply the required tenant migrations first.",
                 503
             );
         }
@@ -915,11 +832,8 @@ if (error.code === "23001") {
 /* -------------------------------------------------------------------------- */
 
 export async function DELETE(request, context) {
-    const {
-    tenant,
-    response,
-    isGlobalSystemAdmin,
-} = await authorizePermanentDelete();
+    const { tenant, response } =
+        await authorizePermanentDelete();
 
     if (response) return response;
 
@@ -953,10 +867,9 @@ export async function DELETE(request, context) {
         }
 
         return permanentlyDeleteCentralMembership(
-    centralArchive.archiveId,
-    companyId,
-    isGlobalSystemAdmin
-);
+            centralArchive.archiveId,
+            companyId
+        );
     }
 
     return permanentlyDeleteTenantRecord(

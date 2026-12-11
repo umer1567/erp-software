@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Palette } from "lucide-react";
+import { ModeSelector } from "@/components/Sidebar";
 
 const themes = [
   { value: "light", label: "Light Theme" },
@@ -22,7 +24,12 @@ function getSavedTheme() {
     : "light";
 }
 
-export default function Header() {
+export default function Header({ mode, onModeChange }) {
+  const pathname = usePathname();
+
+  const modulesActive =
+    pathname === "/dashboard/modules" ||
+    pathname.startsWith("/dashboard/modules/");
   const [user, setUser] = useState(null);
   const [theme, setTheme] = useState(getSavedTheme);
 
@@ -52,7 +59,6 @@ export default function Header() {
     };
   }, []);
 
-  // Synchronize the selected theme with the document and localStorage.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("erp-theme", theme);
@@ -63,7 +69,7 @@ export default function Header() {
   }
 
   return (
-    <header className="erp-header sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-4 border-b px-6 py-3">
+    <header className="erp-header relative z-20 flex min-h-16 flex-wrap items-center justify-between gap-4 border-b px-6 py-3">
       {/* Dashboard title */}
       <div>
         <h2 className="text-xl font-semibold">ERP Dashboard</h2>
@@ -72,8 +78,14 @@ export default function Header() {
         </p>
       </div>
 
-      {/* Theme selector and user information */}
+      {/* Right-side controls */}
       <div className="ml-auto flex flex-wrap items-center justify-end gap-4">
+        {/* Show selector except in horizontal mode */}
+        {(mode !== "horizontal" || modulesActive) && (
+          <ModeSelector mode={mode} onModeChange={onModeChange} />
+        )}
+
+        {/* Theme selector */}
         <div className="flex items-center gap-2">
           <Palette size={20} className="erp-muted shrink-0" />
 
@@ -95,6 +107,7 @@ export default function Header() {
           </select>
         </div>
 
+        {/* User information */}
         {user && (
           <div className="border-l pl-4 text-right erp-border">
             <p className="font-medium">{user.username}</p>

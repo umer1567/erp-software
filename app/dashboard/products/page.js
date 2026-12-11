@@ -174,12 +174,7 @@ function getArray(data, keys = []) {
 }
 
 function getProductId(product) {
-  return (
-    product?.product_id ??
-    product?.productId ??
-    product?.id ??
-    null
-  );
+  return product?.product_id ?? product?.productId ?? product?.id ?? null;
 }
 
 function getVariantId(variant) {
@@ -202,19 +197,13 @@ function normalizeProduct(product) {
     barcode: product?.barcode ?? "",
 
     product_name:
-      product?.product_name ??
-      product?.productName ??
-      product?.name ??
-      "",
+      product?.product_name ?? product?.productName ?? product?.name ?? "",
 
     description: product?.description ?? "",
     category: product?.category ?? "",
     unit: product?.unit ?? "PCS",
 
-    item_type:
-      product?.item_type ??
-      product?.itemType ??
-      "Stock Item",
+    item_type: product?.item_type ?? product?.itemType ?? "Stock Item",
 
     brand: product?.brand ?? "",
     model: product?.model ?? "",
@@ -222,80 +211,40 @@ function normalizeProduct(product) {
     size: product?.size ?? "",
     design: product?.design ?? "",
 
-    sales_unit:
-      product?.sales_unit ??
-      product?.salesUnit ??
-      "PCS",
+    sales_unit: product?.sales_unit ?? product?.salesUnit ?? "PCS",
 
-    sale_price:
-      product?.sale_price ??
-      product?.salePrice ??
-      0,
+    sale_price: product?.sale_price ?? product?.salePrice ?? 0,
 
     sales_description:
-      product?.sales_description ??
-      product?.salesDescription ??
-      "",
+      product?.sales_description ?? product?.salesDescription ?? "",
 
-    sales_account:
-      product?.sales_account ??
-      product?.salesAccount ??
-      "",
+    sales_account: product?.sales_account ?? product?.salesAccount ?? "",
 
     receivable_account:
-      product?.receivable_account ??
-      product?.receivableAccount ??
-      "",
+      product?.receivable_account ?? product?.receivableAccount ?? "",
 
-    purchase_unit:
-      product?.purchase_unit ??
-      product?.purchaseUnit ??
-      "PCS",
+    purchase_unit: product?.purchase_unit ?? product?.purchaseUnit ?? "PCS",
 
-    cost_price:
-      product?.cost_price ??
-      product?.costPrice ??
-      0,
+    cost_price: product?.cost_price ?? product?.costPrice ?? 0,
 
     purchase_description:
-      product?.purchase_description ??
-      product?.purchaseDescription ??
-      "",
+      product?.purchase_description ?? product?.purchaseDescription ?? "",
 
     purchase_account:
-      product?.purchase_account ??
-      product?.purchaseAccount ??
-      "",
+      product?.purchase_account ?? product?.purchaseAccount ?? "",
 
     inventory_account:
-      product?.inventory_account ??
-      product?.inventoryAccount ??
-      "",
+      product?.inventory_account ?? product?.inventoryAccount ?? "",
 
-    cogs_account:
-      product?.cogs_account ??
-      product?.cogsAccount ??
-      "",
+    cogs_account: product?.cogs_account ?? product?.cogsAccount ?? "",
 
-    minimum_stock:
-      product?.minimum_stock ??
-      product?.minimumStock ??
-      0,
+    minimum_stock: product?.minimum_stock ?? product?.minimumStock ?? 0,
 
-    is_active:
-      product?.is_active ??
-      product?.isActive ??
-      true,
+    is_active: product?.is_active ?? product?.isActive ?? true,
 
-    image:
-      product?.image ??
-      product?.image_url ??
-      "",
+    image: product?.image ?? product?.image_url ?? "",
 
-    banner_sequence:
-      product?.banner_sequence ??
-      product?.bannerSequence ??
-      0,
+    banner_sequence: product?.banner_sequence ?? product?.bannerSequence ?? 0,
   };
 }
 
@@ -306,45 +255,27 @@ function normalizeVariant(variant) {
     sub_product_id: getVariantId(variant),
 
     sku:
-      variant?.sku ??
-      variant?.variant_sku ??
-      variant?.sub_product_code ??
-      "",
+      variant?.sku ?? variant?.variant_sku ?? variant?.sub_product_code ?? "",
 
     sub_product_name:
-      variant?.sub_product_name ??
-      variant?.variant_name ??
-      variant?.name ??
-      "",
+      variant?.sub_product_name ?? variant?.variant_name ?? variant?.name ?? "",
 
     barcode: variant?.barcode ?? "",
     unit: variant?.unit ?? "PCS",
 
-    units_per_parent:
-      variant?.units_per_parent ??
-      1,
+    units_per_parent: variant?.units_per_parent ?? 1,
 
-    parent_available_stock:
-      variant?.parent_available_stock ??
-      0,
+    parent_available_stock: variant?.parent_available_stock ?? 0,
 
-    stock_source:
-      variant?.stock_source ??
-      "conversion",
+    stock_source: variant?.stock_source ?? "conversion",
 
     color: variant?.color ?? "",
     size: variant?.size ?? "",
     design: variant?.design ?? "",
 
-    cost_price:
-      variant?.cost_price ??
-      variant?.costPrice ??
-      0,
+    cost_price: variant?.cost_price ?? variant?.costPrice ?? 0,
 
-    sale_price:
-      variant?.sale_price ??
-      variant?.salePrice ??
-      0,
+    sale_price: variant?.sale_price ?? variant?.salePrice ?? 0,
 
     available_stock:
       variant?.available_stock ??
@@ -423,14 +354,14 @@ function writeColumnPrefs(storageKey, value) {
 function useColumnVisibility(storageKey, columns) {
   const defaults = useMemo(
     () => Object.fromEntries(columns.map((c) => [c.key, true])),
-    [columns]
+    [columns],
   );
 
   // Server snapshot is "" so the first render matches the server.
   const raw = useSyncExternalStore(
     subscribeColumnPrefs,
     () => readColumnPrefs(storageKey),
-    () => ""
+    () => "",
   );
 
   const visible = useMemo(() => {
@@ -471,49 +402,31 @@ function useColumnVisibility(storageKey, columns) {
    REUSABLE UI COMPONENTS
 ========================================================= */
 
-function Field({
-  label,
-  children,
-  className = "",
-  required = false,
-  hint,
-}) {
+function Field({ label, children, className = "", required = false, hint }) {
   return (
     <div className={`min-w-0 ${className}`}>
       <label className={labelClass}>
         {label}
 
-        {required && (
-          <span className="ml-1 text-rose-500">*</span>
-        )}
+        {required && <span className="ml-1 text-rose-500">*</span>}
       </label>
 
       {children}
 
       {hint && (
-        <p className="mt-1.5 text-xs leading-5 text-slate-500">
-          {hint}
-        </p>
+        <p className="mt-1.5 text-xs leading-5 text-slate-500">{hint}</p>
       )}
     </div>
   );
 }
 
 function Input({ className = "", ...props }) {
-  return (
-    <input
-      {...props}
-      className={`${inputClass} ${className}`}
-    />
-  );
+  return <input {...props} className={`${inputClass} ${className}`} />;
 }
 
 function Select({ children, className = "", ...props }) {
   return (
-    <select
-      {...props}
-      className={`${inputClass} cursor-pointer ${className}`}
-    >
+    <select {...props} className={`${inputClass} cursor-pointer ${className}`}>
       {children}
     </select>
   );
@@ -528,12 +441,7 @@ function TextArea({ className = "", ...props }) {
   );
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  icon: Icon,
-}) {
+function SectionHeading({ eyebrow, title, description, icon: Icon }) {
   return (
     <div className="flex items-start gap-3">
       {Icon && (
@@ -554,22 +462,14 @@ function SectionHeading({
         </h3>
 
         {description && (
-          <p className="mt-1 text-sm leading-6 text-slate-500">
-            {description}
-          </p>
+          <p className="mt-1 text-sm leading-6 text-slate-500">{description}</p>
         )}
       </div>
     </div>
   );
 }
 
-function SummaryCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  color,
-}) {
+function SummaryCard({ title, value, description, icon: Icon, color }) {
   const themes = {
     blue: {
       icon: "bg-blue-100 text-blue-700",
@@ -600,17 +500,13 @@ function SummaryCard({
 
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">
-            {title}
-          </p>
+          <p className="text-sm font-medium text-slate-500">{title}</p>
 
           <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
             {value}
           </p>
 
-          <p className="mt-2 text-xs text-slate-500">
-            {description}
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3.5 ${theme.icon}`}>
@@ -739,20 +635,20 @@ function Notification({ type, message, onClose }) {
   return (
     <div
       role={success ? "status" : "alert"}
-      className={`mb-5 flex items-start gap-3 rounded-2xl border p-4 shadow-sm ${success
-        ? "border-emerald-200 bg-emerald-50/90 text-emerald-900"
-        : "border-rose-200 bg-rose-50/90 text-rose-900"
-        }`}
+      className={`mb-5 flex items-start gap-3 rounded-2xl border p-4 shadow-sm ${
+        success
+          ? "border-emerald-200 bg-emerald-50/90 text-emerald-900"
+          : "border-rose-200 bg-rose-50/90 text-rose-900"
+      }`}
     >
       <Icon
         size={20}
-        className={`mt-0.5 shrink-0 ${success ? "text-emerald-600" : "text-rose-600"
-          }`}
+        className={`mt-0.5 shrink-0 ${
+          success ? "text-emerald-600" : "text-rose-600"
+        }`}
       />
 
-      <p className="flex-1 text-sm font-medium leading-6">
-        {message}
-      </p>
+      <p className="flex-1 text-sm font-medium leading-6">{message}</p>
 
       <button
         type="button"
@@ -766,20 +662,14 @@ function Notification({ type, message, onClose }) {
   );
 }
 
-function EmptyState({
-  icon: Icon = Package,
-  title,
-  description,
-}) {
+function EmptyState({ icon: Icon = Package, title, description }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
       <div className="mb-4 rounded-2xl bg-slate-100 p-4 text-slate-400">
         <Icon size={30} strokeWidth={1.6} />
       </div>
 
-      <h4 className="font-semibold text-slate-800">
-        {title}
-      </h4>
+      <h4 className="font-semibold text-slate-800">{title}</h4>
 
       <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">
         {description}
@@ -792,22 +682,6 @@ function EmptyState({
    PRODUCTS PAGE
 ========================================================= */
 
-function displayPrice(product, subProducts, field) {
-  const own = Number(product?.[field] ?? 0);
-  if (own > 0) return money(own);
-
-  const prices = (subProducts || [])
-    .map((s) => Number(s?.[field] ?? 0))
-    .filter((n) => Number.isFinite(n) && n > 0);
-
-  if (prices.length === 0) return money(0);
-
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-
-  return min === max ? money(min) : `${money(min)} – ${money(max)}`;
-}
-
 export default function ProductsPage() {
   /* -------------------------------------------------------
      STATE
@@ -818,8 +692,7 @@ export default function ProductsPage() {
   const [stockRows, setStockRows] = useState([]);
 
   const [variants, setVariants] = useState([]);
-  const [subProductsByProduct, setSubProductsByProduct] =
-    useState({});
+  const [subProductsByProduct, setSubProductsByProduct] = useState({});
 
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [variantForm, setVariantForm] = useState({
@@ -843,21 +716,14 @@ export default function ProductsPage() {
   const [notice, setNotice] = useState("");
 
   const [manualCategory, setManualCategory] = useState("");
-  const [showManualCategory, setShowManualCategory] =
-    useState(false);
+  const [showManualCategory, setShowManualCategory] = useState(false);
 
   const [manualUnit, setManualUnit] = useState("");
   const [showManualUnit, setShowManualUnit] = useState(false);
 
   // Column visibility (hooks must live inside the component)
-  const productCols = useColumnVisibility(
-    "products.columns",
-    PRODUCT_COLUMNS
-  );
-  const variantCols = useColumnVisibility(
-    "variants.columns",
-    VARIANT_COLUMNS
-  );
+  const productCols = useColumnVisibility("products.columns", PRODUCT_COLUMNS);
+  const variantCols = useColumnVisibility("variants.columns", VARIANT_COLUMNS);
 
   const NO_PERMISSIONS = {
     canView: false,
@@ -899,9 +765,7 @@ export default function ProductsPage() {
     const response = await fetch(url, {
       ...options,
       headers: {
-        ...(options.body
-          ? { "Content-Type": "application/json" }
-          : {}),
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...options.headers,
       },
       cache: "no-store",
@@ -911,9 +775,7 @@ export default function ProductsPage() {
 
     if (!response.ok || data.success === false) {
       const error = new Error(
-        data.message ||
-        data.error ||
-        `Request failed (${response.status}).`
+        data.message || data.error || `Request failed (${response.status}).`,
       );
 
       error.status = response.status;
@@ -933,12 +795,7 @@ export default function ProductsPage() {
     try {
       const data = await request("/api/stock");
 
-      const rows = getArray(data, [
-        "stock",
-        "stocks",
-        "data",
-        "items",
-      ]);
+      const rows = getArray(data, ["stock", "stocks", "data", "items"]);
 
       setStockRows(rows);
 
@@ -960,11 +817,7 @@ export default function ProductsPage() {
     try {
       const data = await request("/api/accounts");
 
-      const rows = getArray(data, [
-        "accounts",
-        "data",
-        "items",
-      ]);
+      const rows = getArray(data, ["accounts", "data", "items"]);
 
       const activeAccounts = rows.filter((account) => {
         const isActive =
@@ -1006,9 +859,7 @@ export default function ProductsPage() {
       const requestedProductId = String(productId);
 
       try {
-        const data = await request(
-          `/api/products/${productId}/variants`
-        );
+        const data = await request(`/api/products/${productId}/variants`);
 
         const rows = getArray(data, [
           "variants",
@@ -1027,21 +878,16 @@ export default function ProductsPage() {
 
         return rows;
       } catch (err) {
-        console.error(
-          `Could not load variants for product ${productId}:`,
-          err
-        );
+        console.error(`Could not load variants for product ${productId}:`, err);
 
         setVariants([]);
 
-        setError(
-          `Could not load sub-products: ${err.message}`
-        );
+        setError(`Could not load sub-products: ${err.message}`);
 
         return [];
       }
     },
-    [request]
+    [request],
   );
 
   /* -------------------------------------------------------
@@ -1055,18 +901,10 @@ export default function ProductsPage() {
       const source = data?.permissions ?? {};
 
       const nextPermissions = {
-        canView:
-          source.canView === true ||
-          source.can_view === true,
-        canCreate:
-          source.canCreate === true ||
-          source.can_create === true,
-        canUpdate:
-          source.canUpdate === true ||
-          source.can_update === true,
-        canDelete:
-          source.canDelete === true ||
-          source.can_delete === true,
+        canView: source.canView === true || source.can_view === true,
+        canCreate: source.canCreate === true || source.can_create === true,
+        canUpdate: source.canUpdate === true || source.can_update === true,
+        canDelete: source.canDelete === true || source.can_delete === true,
       };
 
       setPermissions(nextPermissions);
@@ -1084,11 +922,9 @@ export default function ProductsPage() {
         return [];
       }
 
-      const rows = getArray(data, [
-        "products",
-        "data",
-        "items",
-      ]).map(normalizeProduct);
+      const rows = getArray(data, ["products", "data", "items"]).map(
+        normalizeProduct,
+      );
 
       const grouped = {};
 
@@ -1097,9 +933,7 @@ export default function ProductsPage() {
 
         if (productId == null) continue;
 
-        grouped[String(productId)] = Array.isArray(
-          product.sub_products
-        )
+        grouped[String(productId)] = Array.isArray(product.sub_products)
           ? product.sub_products.map(normalizeVariant)
           : [];
       }
@@ -1109,14 +943,9 @@ export default function ProductsPage() {
       setSubProductsByProduct((previous) => {
         const merged = { ...grouped };
 
-        for (const [productId, cachedVariants] of Object.entries(
-          previous
-        )) {
+        for (const [productId, cachedVariants] of Object.entries(previous)) {
           if (
-            Object.prototype.hasOwnProperty.call(
-              merged,
-              productId
-            ) &&
+            Object.prototype.hasOwnProperty.call(merged, productId) &&
             merged[productId].length === 0 &&
             cachedVariants.length > 0
           ) {
@@ -1135,7 +964,7 @@ export default function ProductsPage() {
         error.status === 401 ||
         error.status === 403 ||
         /permission denied|access denied|unauthorized|forbidden/i.test(
-          error.message || ""
+          error.message || "",
         )
       ) {
         setPermissions({ ...NO_PERMISSIONS });
@@ -1182,20 +1011,19 @@ export default function ProductsPage() {
 
       if (productResult.status === "rejected") {
         errors.push(
-          productResult.reason?.message ||
-          "Could not load products."
+          productResult.reason?.message || "Could not load products.",
         );
       }
 
       if (accountResult.status === "rejected") {
         console.error(
-          "Account loading failed. Product catalogue is still available."
+          "Account loading failed. Product catalogue is still available.",
         );
       }
 
       if (stockResult.status === "rejected") {
         console.error(
-          "Stock loading failed. Stock figures may be unavailable."
+          "Stock loading failed. Stock figures may be unavailable.",
         );
       }
 
@@ -1221,37 +1049,26 @@ export default function ProductsPage() {
     const totals = new Map();
 
     for (const row of stockRows) {
-      const id =
-        row?.product_id ??
-        row?.productId ??
-        row?.id;
+      const id = row?.product_id ?? row?.productId ?? row?.id;
 
       if (id == null) continue;
 
       const quantity = Number(
         row?.available_stock ??
-        row?.availableStock ??
-        row?.quantity ??
-        row?.stock_quantity ??
-        0
+          row?.availableStock ??
+          row?.quantity ??
+          row?.stock_quantity ??
+          0,
       );
 
-      const safeQuantity = Number.isFinite(quantity)
-        ? quantity
-        : 0;
+      const safeQuantity = Number.isFinite(quantity) ? quantity : 0;
 
-      if (
-        row?.available_stock != null ||
-        row?.availableStock != null
-      ) {
+      if (row?.available_stock != null || row?.availableStock != null) {
         if (!totals.has(String(id))) {
           totals.set(String(id), safeQuantity);
         }
       } else {
-        totals.set(
-          String(id),
-          (totals.get(String(id)) || 0) + safeQuantity
-        );
+        totals.set(String(id), (totals.get(String(id)) || 0) + safeQuantity);
       }
     }
 
@@ -1276,9 +1093,7 @@ export default function ProductsPage() {
           product.brand,
         ]
           .filter(Boolean)
-          .some((value) =>
-            String(value).toLowerCase().includes(query)
-          );
+          .some((value) => String(value).toLowerCase().includes(query));
 
       const active = isActiveProduct(product);
 
@@ -1299,13 +1114,13 @@ export default function ProductsPage() {
 
   const currentProductStock =
     currentProductId != null
-      ? productStock.get(String(currentProductId)) ?? 0
+      ? (productStock.get(String(currentProductId)) ?? 0)
       : 0;
 
   const totalSubProducts = useMemo(() => {
     return Object.values(subProductsByProduct).reduce(
       (total, items) => total + items.length,
-      0
+      0,
     );
   }, [subProductsByProduct]);
 
@@ -1370,63 +1185,31 @@ export default function ProductsPage() {
     setForm({
       sku: String(normalized.sku ?? ""),
       barcode: String(normalized.barcode ?? ""),
-      productName: String(
-        normalized.product_name ?? ""
-      ),
-      description: String(
-        normalized.description ?? ""
-      ),
+      productName: String(normalized.product_name ?? ""),
+      description: String(normalized.description ?? ""),
       category: String(normalized.category ?? ""),
       unit: String(normalized.unit ?? "PCS"),
-      itemType: String(
-        normalized.item_type ?? "Stock Item"
-      ),
+      itemType: String(normalized.item_type ?? "Stock Item"),
       brand: String(normalized.brand ?? ""),
       model: String(normalized.model ?? ""),
       color: String(normalized.color ?? ""),
       size: String(normalized.size ?? ""),
       design: String(normalized.design ?? ""),
-      salesUnit: String(
-        normalized.sales_unit ?? "PCS"
-      ),
-      salePrice: String(
-        normalized.sale_price ?? 0
-      ),
-      salesDescription: String(
-        normalized.sales_description ?? ""
-      ),
-      salesAccount: String(
-        normalized.sales_account ?? ""
-      ),
-      receivableAccount: String(
-        normalized.receivable_account ?? ""
-      ),
-      purchaseUnit: String(
-        normalized.purchase_unit ?? "PCS"
-      ),
-      costPrice: String(
-        normalized.cost_price ?? 0
-      ),
-      purchaseDescription: String(
-        normalized.purchase_description ?? ""
-      ),
-      purchaseAccount: String(
-        normalized.purchase_account ?? ""
-      ),
-      inventoryAccount: String(
-        normalized.inventory_account ?? ""
-      ),
-      cogsAccount: String(
-        normalized.cogs_account ?? ""
-      ),
-      minimumStock: String(
-        normalized.minimum_stock ?? 0
-      ),
+      salesUnit: String(normalized.sales_unit ?? "PCS"),
+      salePrice: String(normalized.sale_price ?? 0),
+      salesDescription: String(normalized.sales_description ?? ""),
+      salesAccount: String(normalized.sales_account ?? ""),
+      receivableAccount: String(normalized.receivable_account ?? ""),
+      purchaseUnit: String(normalized.purchase_unit ?? "PCS"),
+      costPrice: String(normalized.cost_price ?? 0),
+      purchaseDescription: String(normalized.purchase_description ?? ""),
+      purchaseAccount: String(normalized.purchase_account ?? ""),
+      inventoryAccount: String(normalized.inventory_account ?? ""),
+      cogsAccount: String(normalized.cogs_account ?? ""),
+      minimumStock: String(normalized.minimum_stock ?? 0),
       isActive: isActiveProduct(normalized),
       image: String(normalized.image ?? ""),
-      bannerSequence: String(
-        normalized.banner_sequence ?? 0
-      ),
+      bannerSequence: String(normalized.banner_sequence ?? 0),
     });
 
     setVariantForm({ ...EMPTY_VARIANT });
@@ -1487,9 +1270,7 @@ export default function ProductsPage() {
     }
 
     if (!form.unit) {
-      setError(
-        "Please select a unit of measurement."
-      );
+      setError("Please select a unit of measurement.");
       setActiveSection("primary");
       return;
     }
@@ -1502,18 +1283,12 @@ export default function ProductsPage() {
     ];
 
     for (const [label, value] of numericFields) {
-      if (
-        value !== "" &&
-        !Number.isFinite(Number(value))
-      ) {
+      if (value !== "" && !Number.isFinite(Number(value))) {
         setError(`${label} must be a valid number.`);
         return;
       }
 
-      if (
-        value !== "" &&
-        Number(value) < 0
-      ) {
+      if (value !== "" && Number(value) < 0) {
         setError(`${label} cannot be negative.`);
         return;
       }
@@ -1542,83 +1317,64 @@ export default function ProductsPage() {
         salesUnit: form.salesUnit,
         salePrice: Number(form.salePrice || 0),
 
-        salesDescription:
-          form.salesDescription.trim(),
+        salesDescription: form.salesDescription.trim(),
 
-        salesAccount:
-          form.salesAccount || null,
+        salesAccount: form.salesAccount || null,
 
-        receivableAccount:
-          form.receivableAccount || null,
+        receivableAccount: form.receivableAccount || null,
 
         purchaseUnit: form.purchaseUnit,
         costPrice: Number(form.costPrice || 0),
 
-        purchaseDescription:
-          form.purchaseDescription.trim(),
+        purchaseDescription: form.purchaseDescription.trim(),
 
-        purchaseAccount:
-          form.purchaseAccount || null,
+        purchaseAccount: form.purchaseAccount || null,
 
-        inventoryAccount:
-          form.inventoryAccount || null,
+        inventoryAccount: form.inventoryAccount || null,
 
-        cogsAccount:
-          form.cogsAccount || null,
+        cogsAccount: form.cogsAccount || null,
 
-        minimumStock:
-          Number(form.minimumStock || 0),
+        minimumStock: Number(form.minimumStock || 0),
 
         isActive: Boolean(form.isActive),
 
         image: form.image.trim(),
 
-        bannerSequence:
-          Number(form.bannerSequence || 0),
+        bannerSequence: Number(form.bannerSequence || 0),
       };
 
       const productId = getProductId(editingProduct);
       const isEditing = productId != null;
 
       const data = await request(
-        isEditing
-          ? `/api/products/${productId}`
-          : "/api/products",
+        isEditing ? `/api/products/${productId}` : "/api/products",
         {
           method: isEditing ? "PUT" : "POST",
           body: JSON.stringify(payload),
-        }
+        },
       );
 
       const returnedProduct =
-        data?.product ??
-        data?.data?.product ??
-        data?.data ??
-        data;
+        data?.product ?? data?.data?.product ?? data?.data ?? data;
 
-      const returnedId =
-        getProductId(returnedProduct) ?? productId;
+      const returnedId = getProductId(returnedProduct) ?? productId;
 
       const refreshResults = await Promise.allSettled([
         loadProducts(),
         loadStock(),
       ]);
 
-      if (
-        refreshResults[0].status === "rejected"
-      ) {
+      if (refreshResults[0].status === "rejected") {
         console.error(
           "Product saved, but catalogue refresh failed:",
-          refreshResults[0].reason
+          refreshResults[0].reason,
         );
       }
 
-      if (
-        refreshResults[1].status === "rejected"
-      ) {
+      if (refreshResults[1].status === "rejected") {
         console.error(
           "Product saved, but stock refresh failed:",
-          refreshResults[1].reason
+          refreshResults[1].reason,
         );
       }
 
@@ -1628,18 +1384,14 @@ export default function ProductsPage() {
 
           product_id: returnedId,
 
-          sku:
-            returnedProduct?.sku ??
-            payload.sku,
+          sku: returnedProduct?.sku ?? payload.sku,
 
           product_name:
             returnedProduct?.product_name ??
             returnedProduct?.productName ??
             payload.productName,
 
-          unit:
-            returnedProduct?.unit ??
-            payload.unit,
+          unit: returnedProduct?.unit ?? payload.unit,
         });
 
         setEditingProduct(normalized);
@@ -1649,24 +1401,21 @@ export default function ProductsPage() {
         setNotice(
           isEditing
             ? "Product updated successfully."
-            : "Product saved successfully. You can now add sub-products."
+            : "Product saved successfully. You can now add sub-products.",
         );
       } else {
         const refreshed = await request("/api/products");
 
-        const rows = getArray(refreshed, [
-          "products",
-          "data",
-          "items",
-        ]).map(normalizeProduct);
+        const rows = getArray(refreshed, ["products", "data", "items"]).map(
+          normalizeProduct,
+        );
 
         setProducts(rows);
 
         const found = rows.find(
           (product) =>
             payload.sku &&
-            String(product.sku).toLowerCase() ===
-            payload.sku.toLowerCase()
+            String(product.sku).toLowerCase() === payload.sku.toLowerCase(),
         );
 
         if (found) {
@@ -1678,13 +1427,11 @@ export default function ProductsPage() {
         setNotice(
           found
             ? "Product saved successfully."
-            : "Product saved. The API did not return the product ID, so confirm the product before adding sub-products."
+            : "Product saved. The API did not return the product ID, so confirm the product before adding sub-products.",
         );
       }
     } catch (err) {
-      setError(
-        err.message || "Could not save the product."
-      );
+      setError(err.message || "Could not save the product.");
     } finally {
       setSaving(false);
     }
@@ -1713,37 +1460,25 @@ export default function ProductsPage() {
 
     setVariantForm({
       code: String(
-        variant.sku ??
-        variant.variant_sku ??
-        variant.sub_product_code ??
-        ""
+        variant.sku ?? variant.variant_sku ?? variant.sub_product_code ?? "",
       ),
 
       name: String(
-        variant.sub_product_name ??
-        variant.variant_name ??
-        variant.name ??
-        ""
+        variant.sub_product_name ?? variant.variant_name ?? variant.name ?? "",
       ),
 
       barcode: String(variant.barcode ?? ""),
       unit: String(variant.unit ?? "PCS"),
 
-      units_per_parent: String(
-        variant.units_per_parent ?? 1
-      ),
+      units_per_parent: String(variant.units_per_parent ?? 1),
 
       color: String(variant.color ?? ""),
       size: String(variant.size ?? ""),
       design: String(variant.design ?? ""),
 
-      cost_price: String(
-        variant.cost_price ?? 0
-      ),
+      cost_price: String(variant.cost_price ?? 0),
 
-      sale_price: String(
-        variant.sale_price ?? 0
-      ),
+      sale_price: String(variant.sale_price ?? 0),
     });
 
     setError("");
@@ -1775,9 +1510,7 @@ export default function ProductsPage() {
     const productId = getProductId(editingProduct);
 
     if (productId == null) {
-      setError(
-        "Save the main product first, then add sub-products."
-      );
+      setError("Save the main product first, then add sub-products.");
 
       setActiveSection("primary");
       return;
@@ -1797,31 +1530,18 @@ export default function ProductsPage() {
     }
 
     if (!variantForm.unit) {
-      setError(
-        "Please select a UOM for the sub-product."
-      );
+      setError("Please select a UOM for the sub-product.");
       return;
     }
 
-    const unitsPerParent = Number(
-      variantForm.units_per_parent
-    );
+    const unitsPerParent = Number(variantForm.units_per_parent);
 
-    const costPrice = Number(
-      variantForm.cost_price
-    );
+    const costPrice = Number(variantForm.cost_price);
 
-    const salePrice = Number(
-      variantForm.sale_price
-    );
+    const salePrice = Number(variantForm.sale_price);
 
-    if (
-      !Number.isFinite(unitsPerParent) ||
-      unitsPerParent <= 0
-    ) {
-      setError(
-        "Units per Main Product must be greater than zero."
-      );
+    if (!Number.isFinite(unitsPerParent) || unitsPerParent <= 0) {
+      setError("Units per Main Product must be greater than zero.");
       return;
     }
 
@@ -1831,9 +1551,7 @@ export default function ProductsPage() {
       !Number.isFinite(salePrice) ||
       salePrice < 0
     ) {
-      setError(
-        "Cost price and sale price must be valid non-negative numbers."
-      );
+      setError("Cost price and sale price must be valid non-negative numbers.");
       return;
     }
 
@@ -1848,8 +1566,7 @@ export default function ProductsPage() {
         sub_product_code: code,
         sub_product_name: name,
 
-        barcode:
-          variantForm.barcode.trim() || null,
+        barcode: variantForm.barcode.trim() || null,
 
         unit: variantForm.unit,
 
@@ -1863,35 +1580,30 @@ export default function ProductsPage() {
         sale_price: salePrice,
       };
 
-      const baseUrl =
-        `/api/products/${productId}/variants`;
+      const baseUrl = `/api/products/${productId}/variants`;
 
       const variantId = editingVariantId;
 
       const data = await request(
-        variantId
-          ? `${baseUrl}/${variantId}`
-          : baseUrl,
+        variantId ? `${baseUrl}/${variantId}` : baseUrl,
         {
           method: variantId ? "PUT" : "POST",
           body: JSON.stringify(payload),
-        }
+        },
       );
 
-      await Promise.all([loadVariants(productId), loadProducts(), loadStock()]);
+      await Promise.all([loadVariants(productId), loadStock()]);
 
       clearVariantForm();
 
       setNotice(
         data?.message ||
-        (variantId
-          ? "Sub-product updated successfully."
-          : "Sub-product added successfully.")
+          (variantId
+            ? "Sub-product updated successfully."
+            : "Sub-product added successfully."),
       );
     } catch (err) {
-      setError(
-        err.message || "Could not save the sub-product."
-      );
+      setError(err.message || "Could not save the sub-product.");
     } finally {
       setSavingVariant(false);
     }
@@ -1910,21 +1622,12 @@ export default function ProductsPage() {
     const productId = getProductId(editingProduct);
     const variantId = getVariantId(variant);
 
-    if (
-      productId == null ||
-      variantId == null
-    ) {
-      setError(
-        "Could not identify this sub-product."
-      );
+    if (productId == null || variantId == null) {
+      setError("Could not identify this sub-product.");
       return;
     }
 
-    if (
-      !window.confirm(
-        `Delete sub-product "${variant.sub_product_name}"?`
-      )
-    ) {
+    if (!window.confirm(`Delete sub-product "${variant.sub_product_name}"?`)) {
       return;
     }
 
@@ -1932,20 +1635,15 @@ export default function ProductsPage() {
     setNotice("");
 
     try {
-      await request(
-        `/api/products/${productId}/variants/${variantId}`,
-        { method: "DELETE" }
-      );
+      await request(`/api/products/${productId}/variants/${variantId}`, {
+        method: "DELETE",
+      });
 
       await loadVariants(productId);
 
-      setNotice(
-        "Sub-product deleted successfully."
-      );
+      setNotice("Sub-product deleted successfully.");
     } catch (err) {
-      setError(
-        err.message || "Could not delete the sub-product."
-      );
+      setError(err.message || "Could not delete the sub-product.");
     }
   };
 
@@ -1966,11 +1664,7 @@ export default function ProductsPage() {
       return;
     }
 
-    if (
-      !window.confirm(
-        `Delete product "${product.product_name}"?`
-      )
-    ) {
+    if (!window.confirm(`Delete product "${product.product_name}"?`)) {
       return;
     }
 
@@ -1982,18 +1676,11 @@ export default function ProductsPage() {
         method: "DELETE",
       });
 
-      await Promise.all([
-        loadProducts(),
-        loadStock(),
-      ]);
+      await Promise.all([loadProducts(), loadStock()]);
 
-      setNotice(
-        "Product deleted successfully."
-      );
+      setNotice("Product deleted successfully.");
     } catch (err) {
-      setError(
-        err.message || "Could not delete product."
-      );
+      setError(err.message || "Could not delete product.");
     }
   };
 
@@ -2024,35 +1711,21 @@ export default function ProductsPage() {
       return true;
     });
 
-  const renderAccountSelect = (
-    label,
-    fieldName,
-    options = accounts
-  ) => (
+  const renderAccountSelect = (label, fieldName, options = accounts) => (
     <Field label={label}>
       <Select
         value={String(form[fieldName] ?? "")}
-        onChange={(event) =>
-          setField(fieldName, event.target.value)
-        }
+        onChange={(event) => setField(fieldName, event.target.value)}
       >
         <option value="">
-          {accounts.length === 0
-            ? "No accounts available"
-            : "Select account"}
+          {accounts.length === 0 ? "No accounts available" : "Select account"}
         </option>
 
         {options.map((account) => {
-          const id =
-            account.account_id ??
-            account.accountId ??
-            account.id;
+          const id = account.account_id ?? account.accountId ?? account.id;
 
           const code =
-            account.account_code ??
-            account.accountCode ??
-            account.code ??
-            "";
+            account.account_code ?? account.accountCode ?? account.code ?? "";
 
           const name =
             account.account_name ??
@@ -2063,10 +1736,7 @@ export default function ProductsPage() {
           if (id == null) return null;
 
           return (
-            <option
-              key={id}
-              value={String(id)}
-            >
+            <option key={id} value={String(id)}>
               {code ? `${code} - ` : ""}
               {name}
             </option>
@@ -2076,8 +1746,8 @@ export default function ProductsPage() {
 
       {accounts.length === 0 && (
         <p className="mt-2 text-xs text-amber-700">
-          No accounts were loaded. Check the chart of
-          accounts and browser console.
+          No accounts were loaded. Check the chart of accounts and browser
+          console.
         </p>
       )}
     </Field>
@@ -2103,8 +1773,7 @@ export default function ProductsPage() {
             </p>
 
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              Stock is displayed in the main product&apos;s
-              unit of measurement.
+              Stock is displayed in the main product&apos;s unit of measurement.
             </p>
           </div>
         </div>
@@ -2133,18 +1802,11 @@ export default function ProductsPage() {
     setError("");
     setNotice("");
 
-    const results = await Promise.allSettled([
-      loadProducts(),
-      loadStock(),
-    ]);
+    const results = await Promise.allSettled([loadProducts(), loadStock()]);
 
     const errors = results
       .filter((result) => result.status === "rejected")
-      .map(
-        (result) =>
-          result.reason?.message ||
-          "A refresh request failed."
-      );
+      .map((result) => result.reason?.message || "A refresh request failed.");
 
     if (errors.length > 0) {
       setError(errors.join(" "));
@@ -2172,8 +1834,8 @@ export default function ProductsPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            You do not have permission to view Products.
-            Contact your administrator if you need access.
+            You do not have permission to view Products. Contact your
+            administrator if you need access.
           </p>
 
           <button
@@ -2192,16 +1854,12 @@ export default function ProductsPage() {
   return (
     <div className="products-page w-full min-w-0 text-slate-900 dark:text-slate-100">
       <div className="mx-auto w-full min-w-0 max-w-[1600px]">
-
         {/* PAGE HEADING */}
 
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="flex items-center gap-4">
             <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-600/20">
-              <Package
-                size={27}
-                strokeWidth={1.8}
-              />
+              <Package size={27} strokeWidth={1.8} />
 
               <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-[3px] border-white bg-emerald-400" />
             </div>
@@ -2218,8 +1876,8 @@ export default function ProductsPage() {
               </div>
 
               <p className="max-w-xl text-sm leading-6 text-slate-500">
-                Manage your product catalogue, variants,
-                pricing, accounting and inventory in one place.
+                Manage your product catalogue, variants, pricing, accounting and
+                inventory in one place.
               </p>
             </div>
           </div>
@@ -2232,10 +1890,7 @@ export default function ProductsPage() {
             >
               <Plus size={19} />
               Add New Product
-              <ArrowUpRight
-                size={16}
-                className="ml-1 opacity-70"
-              />
+              <ArrowUpRight size={16} className="ml-1 opacity-70" />
             </ActionButton>
           )}
         </div>
@@ -2280,7 +1935,7 @@ export default function ProductsPage() {
                 value={activeProducts}
                 description={`${Math.max(
                   0,
-                  products.length - activeProducts
+                  products.length - activeProducts,
                 )} inactive product(s)`}
                 icon={CheckCircle2}
                 color="green"
@@ -2311,7 +1966,6 @@ export default function ProductsPage() {
                   </div>
 
                   <div className="flex flex-col gap-3 sm:flex-row">
-
                     {/* SEARCH */}
 
                     <div className="relative min-w-0 sm:w-72">
@@ -2322,9 +1976,7 @@ export default function ProductsPage() {
 
                       <Input
                         value={search}
-                        onChange={(event) =>
-                          setSearch(event.target.value)
-                        }
+                        onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search code, name, barcode..."
                         className="pl-10"
                       />
@@ -2346,33 +1998,21 @@ export default function ProductsPage() {
                         className="pl-9"
                         aria-label="Filter products by status"
                       >
-                        <option value="all">
-                          All statuses
-                        </option>
+                        <option value="all">All statuses</option>
 
-                        <option value="active">
-                          Active only
-                        </option>
+                        <option value="active">Active only</option>
 
-                        <option value="inactive">
-                          Inactive only
-                        </option>
+                        <option value="inactive">Inactive only</option>
                       </Select>
                     </div>
 
                     {/* REFRESH */}
 
-                    <ActionButton
-                      onClick={refreshProducts}
-                      disabled={loading}
-                    >
+                    <ActionButton onClick={refreshProducts} disabled={loading}>
                       <RefreshCw
                         size={16}
-                        className={
-                          loading ? "animate-spin" : ""
-                        }
+                        className={loading ? "animate-spin" : ""}
                       />
-
                       Refresh
                     </ActionButton>
 
@@ -2469,19 +2109,14 @@ export default function ProductsPage() {
                     ) : (
                       filteredProducts.map((product) => {
                         const id = getProductId(product);
-const subs =
-  subProductsByProduct[String(id)] ?? product.sub_products ?? [];
 
-                        const stock =
-                          productStock.get(String(id)) ?? 0;
+                        const stock = productStock.get(String(id)) ?? 0;
 
-                        const active =
-                          isActiveProduct(product);
+                        const active = isActiveProduct(product);
 
                         const lowStock =
                           Number(product.minimum_stock || 0) > 0 &&
-                          stock <=
-                          Number(product.minimum_stock || 0);
+                          stock <= Number(product.minimum_stock || 0);
 
                         return (
                           <tr
@@ -2494,10 +2129,7 @@ const subs =
                               <td className="px-5 py-4">
                                 <div className="flex items-center gap-3">
                                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50 text-indigo-600 transition group-hover:border-indigo-100 group-hover:from-indigo-50 group-hover:to-blue-50">
-                                    <Package
-                                      size={20}
-                                      strokeWidth={1.8}
-                                    />
+                                    <Package size={20} strokeWidth={1.8} />
                                   </div>
 
                                   <div className="min-w-0">
@@ -2531,8 +2163,7 @@ const subs =
                             {productCols.visible.category && (
                               <td className="px-4 py-4">
                                 <span className="inline-flex rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600">
-                                  {product.category ||
-                                    "Uncategorized"}
+                                  {product.category || "Uncategorized"}
                                 </span>
                               </td>
                             )}
@@ -2542,10 +2173,7 @@ const subs =
                             {productCols.visible.uom && (
                               <td className="px-4 py-4">
                                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                                  <Ruler
-                                    size={13}
-                                    className="text-slate-400"
-                                  />
+                                  <Ruler size={13} className="text-slate-400" />
 
                                   {product.unit || "PCS"}
                                 </span>
@@ -2557,10 +2185,11 @@ const subs =
                             {productCols.visible.stock && (
                               <td className="px-4 py-4 text-right">
                                 <div
-                                  className={`inline-flex flex-col items-end rounded-lg px-2.5 py-1.5 ${lowStock
-                                    ? "bg-amber-50 text-amber-800"
-                                    : "text-slate-800"
-                                    }`}
+                                  className={`inline-flex flex-col items-end rounded-lg px-2.5 py-1.5 ${
+                                    lowStock
+                                      ? "bg-amber-50 text-amber-800"
+                                      : "text-slate-800"
+                                  }`}
                                 >
                                   <span className="font-bold tabular-nums">
                                     {formatQuantity(stock)}
@@ -2577,7 +2206,7 @@ const subs =
 
                             {productCols.visible.cost && (
                               <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums text-slate-600">
-                                {displayPrice(product, subs, "cost_price")}
+                                {money(product.cost_price)}
                               </td>
                             )}
 
@@ -2586,7 +2215,7 @@ const subs =
                             {productCols.visible.sale && (
                               <td className="whitespace-nowrap px-4 py-4 text-right">
                                 <span className="font-bold tabular-nums text-slate-900">
-                                  {displayPrice(product, subs, "sale_price")}
+                                  {money(product.sale_price)}
                                 </span>
                               </td>
                             )}
@@ -2596,16 +2225,16 @@ const subs =
                             {productCols.visible.status && (
                               <td className="px-4 py-4">
                                 <span
-                                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold ${active
-                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                    : "border-slate-200 bg-slate-100 text-slate-500"
-                                    }`}
+                                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold ${
+                                    active
+                                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                      : "border-slate-200 bg-slate-100 text-slate-500"
+                                  }`}
                                 >
                                   <span
-                                    className={`h-1.5 w-1.5 rounded-full ${active
-                                      ? "bg-emerald-500"
-                                      : "bg-slate-400"
-                                      }`}
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      active ? "bg-emerald-500" : "bg-slate-400"
+                                    }`}
                                   />
 
                                   {active ? "Active" : "Inactive"}
@@ -2621,9 +2250,7 @@ const subs =
                                   {permissions.canUpdate && (
                                     <button
                                       type="button"
-                                      onClick={() =>
-                                        openEditProduct(product)
-                                      }
+                                      onClick={() => openEditProduct(product)}
                                       title="Edit product"
                                       aria-label={`Edit ${product.product_name}`}
                                       className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-500/10"
@@ -2635,9 +2262,7 @@ const subs =
                                   {permissions.canDelete && (
                                     <button
                                       type="button"
-                                      onClick={() =>
-                                        deleteProduct(product)
-                                      }
+                                      onClick={() => deleteProduct(product)}
                                       title="Delete product"
                                       aria-label={`Delete ${product.product_name}`}
                                       className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 shadow-sm transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-500/10"
@@ -2668,17 +2293,11 @@ const subs =
               <div className="flex flex-col justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center">
                 <span>
                   Showing{" "}
-
                   <strong className="text-slate-800">
                     {filteredProducts.length}
                   </strong>{" "}
-
                   of{" "}
-
-                  <strong className="text-slate-800">
-                    {products.length}
-                  </strong>{" "}
-
+                  <strong className="text-slate-800">{products.length}</strong>{" "}
                   products
                 </span>
 
@@ -2695,11 +2314,9 @@ const subs =
           ================================================= */
 
           <section className="overflow-hidden">
-
             {/* FORM HEADER */}
 
             <div className="relative overflow-hidden px-5 py-6 sm:px-7">
-
               <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-indigo-100/40 blur-3xl" />
 
               <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -2716,15 +2333,11 @@ const subs =
                   <div>
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                        {editingProduct
-                          ? "Edit Product"
-                          : "Create New Product"}
+                        {editingProduct ? "Edit Product" : "Create New Product"}
                       </h2>
 
                       <span className="rounded-full border border-indigo-100 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                        {editingProduct
-                          ? "Editing"
-                          : "New Entry"}
+                        {editingProduct ? "Editing" : "New Entry"}
                       </span>
                     </div>
 
@@ -2736,10 +2349,52 @@ const subs =
                   </div>
                 </div>
 
-                <ActionButton onClick={closeForm}>
-                  <X size={16} />
-                  Close Form
-                </ActionButton>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  {activeSection !== "accounts" && (
+                    <ActionButton
+                      onClick={() => {
+                        const index = SECTIONS.findIndex(
+                          (section) => section.id === activeSection,
+                        );
+
+                        setActiveSection(
+                          SECTIONS[Math.min(SECTIONS.length - 1, index + 1)].id,
+                        );
+                      }}
+                    >
+                      Next Section
+                      <ChevronRight size={16} />
+                    </ActionButton>
+                  )}
+
+                  <ActionButton onClick={closeForm}>
+                    <X size={16} />
+                    Close Form
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="primary"
+                    onClick={() =>
+                      submitProduct({
+                        preventDefault() {},
+                      })
+                    }
+                    disabled={saving}
+                    className="min-w-[190px]"
+                  >
+                    {saving ? (
+                      <RefreshCw size={17} className="animate-spin" />
+                    ) : (
+                      <Save size={17} />
+                    )}
+
+                    {saving
+                      ? "Saving Product..."
+                      : editingProduct
+                        ? "Save Changes"
+                        : "Save Main Product"}
+                  </ActionButton>
+                </div>
               </div>
             </div>
 
@@ -2753,25 +2408,21 @@ const subs =
                   {SECTIONS.map((section, index) => {
                     const Icon = section.icon;
 
-                    const selected =
-                      activeSection === section.id;
+                    const selected = activeSection === section.id;
 
                     const sectionVariants =
-                      subProductsByProduct[
-                      String(currentProductId)
-                      ] || [];
+                      subProductsByProduct[String(currentProductId)] || [];
 
                     return (
                       <button
                         key={section.id}
                         type="button"
-                        onClick={() =>
-                          setActiveSection(section.id)
-                        }
-                        className={`relative inline-flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 ${selected
-                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                          : "border border-transparent bg-white/60 text-slate-600 hover:border-slate-200 hover:bg-white hover:text-slate-900"
-                          }`}
+                        onClick={() => setActiveSection(section.id)}
+                        className={`relative inline-flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 ${
+                          selected
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+                            : "border border-transparent bg-white/60 text-slate-600 hover:border-slate-200 hover:bg-white hover:text-slate-900"
+                        }`}
                       >
                         <Icon size={17} />
 
@@ -2779,13 +2430,13 @@ const subs =
 
                         {section.id === "subproducts" && (
                           <span
-                            className={`min-w-5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${selected
-                              ? "bg-white/20 text-white"
-                              : "bg-slate-100 text-slate-600"
-                              }`}
+                            className={`min-w-5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                              selected
+                                ? "bg-white/20 text-white"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
                           >
-                            {variants.length ||
-                              sectionVariants.length}
+                            {variants.length || sectionVariants.length}
                           </span>
                         )}
 
@@ -2793,9 +2444,7 @@ const subs =
                           <span className="absolute inset-x-4 -bottom-2 h-0.5 rounded-full bg-indigo-300" />
                         )}
 
-                        <span className="sr-only">
-                          Section {index + 1}
-                        </span>
+                        <span className="sr-only">Section {index + 1}</span>
                       </button>
                     );
                   })}
@@ -2827,7 +2476,6 @@ const subs =
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-
                       <Field label="Product Code / SKU">
                         <Input
                           value={form.sku}
@@ -2838,17 +2486,11 @@ const subs =
                         />
                       </Field>
 
-                      <Field
-                        label="Product Name"
-                        required
-                      >
+                      <Field label="Product Name" required>
                         <Input
                           value={form.productName}
                           onChange={(event) =>
-                            setField(
-                              "productName",
-                              event.target.value
-                            )
+                            setField("productName", event.target.value)
                           }
                           placeholder="Enter product name"
                           required
@@ -2865,10 +2507,7 @@ const subs =
                           <Input
                             value={form.barcode}
                             onChange={(event) =>
-                              setField(
-                                "barcode",
-                                event.target.value
-                              )
+                              setField("barcode", event.target.value)
                             }
                             placeholder="Scan or enter barcode"
                             className="pl-10"
@@ -2884,9 +2523,7 @@ const subs =
                             <Input
                               value={manualCategory}
                               onChange={(event) =>
-                                setManualCategory(
-                                  event.target.value
-                                )
+                                setManualCategory(event.target.value)
                               }
                               placeholder="New category"
                               autoFocus
@@ -2894,14 +2531,10 @@ const subs =
                                 if (event.key === "Enter") {
                                   event.preventDefault();
 
-                                  const value =
-                                    manualCategory.trim();
+                                  const value = manualCategory.trim();
 
                                   if (value) {
-                                    setField(
-                                      "category",
-                                      value
-                                    );
+                                    setField("category", value);
 
                                     setManualCategory("");
                                     setShowManualCategory(false);
@@ -2917,14 +2550,10 @@ const subs =
                             <ActionButton
                               variant="primary"
                               onClick={() => {
-                                const value =
-                                  manualCategory.trim();
+                                const value = manualCategory.trim();
 
                                 if (value) {
-                                  setField(
-                                    "category",
-                                    value
-                                  );
+                                  setField("category", value);
 
                                   setManualCategory("");
                                   setShowManualCategory(false);
@@ -2939,37 +2568,24 @@ const subs =
                           <Select
                             value={form.category}
                             onChange={(event) => {
-                              if (
-                                event.target.value ===
-                                "__add_category__"
-                              ) {
+                              if (event.target.value === "__add_category__") {
                                 setShowManualCategory(true);
                                 return;
                               }
 
-                              setField(
-                                "category",
-                                event.target.value
-                              );
+                              setField("category", event.target.value);
                             }}
                           >
-                            <option value="">
-                              Select category
-                            </option>
+                            <option value="">Select category</option>
 
                             {CATEGORIES.map((category) => (
-                              <option
-                                key={category}
-                                value={category}
-                              >
+                              <option key={category} value={category}>
                                 {category}
                               </option>
                             ))}
 
                             {form.category &&
-                              !CATEGORIES.includes(
-                                form.category
-                              ) && (
+                              !CATEGORIES.includes(form.category) && (
                                 <option value={form.category}>
                                   {form.category}
                                 </option>
@@ -2984,18 +2600,13 @@ const subs =
 
                       {/* UNIT */}
 
-                      <Field
-                        label="Unit of Measurement"
-                        required
-                      >
+                      <Field label="Unit of Measurement" required>
                         {showManualUnit ? (
                           <div className="flex gap-2">
                             <Input
                               value={manualUnit}
                               onChange={(event) =>
-                                setManualUnit(
-                                  event.target.value
-                                )
+                                setManualUnit(event.target.value)
                               }
                               placeholder="New unit"
                               autoFocus
@@ -3003,8 +2614,7 @@ const subs =
                                 if (event.key === "Enter") {
                                   event.preventDefault();
 
-                                  const value =
-                                    manualUnit.trim();
+                                  const value = manualUnit.trim();
 
                                   if (value) {
                                     setField("unit", value);
@@ -3023,8 +2633,7 @@ const subs =
                             <ActionButton
                               variant="primary"
                               onClick={() => {
-                                const value =
-                                  manualUnit.trim();
+                                const value = manualUnit.trim();
 
                                 if (value) {
                                   setField("unit", value);
@@ -3042,40 +2651,26 @@ const subs =
                           <Select
                             value={form.unit}
                             onChange={(event) => {
-                              if (
-                                event.target.value ===
-                                "__add_unit__"
-                              ) {
+                              if (event.target.value === "__add_unit__") {
                                 setShowManualUnit(true);
                                 return;
                               }
 
-                              setField(
-                                "unit",
-                                event.target.value
-                              );
+                              setField("unit", event.target.value);
                             }}
                             required
                           >
                             {UNITS.map((unit) => (
-                              <option
-                                key={unit}
-                                value={unit}
-                              >
+                              <option key={unit} value={unit}>
                                 {unit}
                               </option>
                             ))}
 
-                            {form.unit &&
-                              !UNITS.includes(form.unit) && (
-                                <option value={form.unit}>
-                                  {form.unit}
-                                </option>
-                              )}
+                            {form.unit && !UNITS.includes(form.unit) && (
+                              <option value={form.unit}>{form.unit}</option>
+                            )}
 
-                            <option value="__add_unit__">
-                              + Add unit
-                            </option>
+                            <option value="__add_unit__">+ Add unit</option>
                           </Select>
                         )}
                       </Field>
@@ -3084,23 +2679,14 @@ const subs =
                         <Select
                           value={form.itemType}
                           onChange={(event) =>
-                            setField(
-                              "itemType",
-                              event.target.value
-                            )
+                            setField("itemType", event.target.value)
                           }
                         >
-                          <option value="Stock Item">
-                            Stock Item
-                          </option>
+                          <option value="Stock Item">Stock Item</option>
 
-                          <option value="Service">
-                            Service
-                          </option>
+                          <option value="Service">Service</option>
 
-                          <option value="Non Stock Item">
-                            Non Stock Item
-                          </option>
+                          <option value="Non Stock Item">Non Stock Item</option>
                         </Select>
                       </Field>
                     </div>
@@ -3178,10 +2764,7 @@ const subs =
                           step="1"
                           value={form.minimumStock}
                           onChange={(event) =>
-                            setField(
-                              "minimumStock",
-                              event.target.value
-                            )
+                            setField("minimumStock", event.target.value)
                           }
                         />
                       </Field>
@@ -3200,7 +2783,6 @@ const subs =
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-
                       <Field label="Image URL">
                         <div className="relative">
                           <ImageIcon
@@ -3211,10 +2793,7 @@ const subs =
                           <Input
                             value={form.image}
                             onChange={(event) =>
-                              setField(
-                                "image",
-                                event.target.value
-                              )
+                              setField("image", event.target.value)
                             }
                             placeholder="Optional image URL"
                             className="pl-10"
@@ -3228,35 +2807,24 @@ const subs =
                           min="0"
                           value={form.bannerSequence}
                           onChange={(event) =>
-                            setField(
-                              "bannerSequence",
-                              event.target.value
-                            )
+                            setField("bannerSequence", event.target.value)
                           }
                         />
                       </Field>
 
                       <Field label="Status">
                         <Select
-                          value={
-                            form.isActive
-                              ? "active"
-                              : "inactive"
-                          }
+                          value={form.isActive ? "active" : "inactive"}
                           onChange={(event) =>
                             setField(
                               "isActive",
-                              event.target.value === "active"
+                              event.target.value === "active",
                             )
                           }
                         >
-                          <option value="active">
-                            Active
-                          </option>
+                          <option value="active">Active</option>
 
-                          <option value="inactive">
-                            Inactive
-                          </option>
+                          <option value="inactive">Inactive</option>
                         </Select>
                       </Field>
 
@@ -3268,10 +2836,7 @@ const subs =
                           rows={3}
                           value={form.description}
                           onChange={(event) =>
-                            setField(
-                              "description",
-                              event.target.value
-                            )
+                            setField("description", event.target.value)
                           }
                           placeholder="Enter product details, specifications or notes..."
                         />
@@ -3296,20 +2861,14 @@ const subs =
 
                   {currentProductId == null && (
                     <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                      <AlertCircle
-                        size={19}
-                        className="mt-0.5 shrink-0"
-                      />
+                      <AlertCircle size={19} className="mt-0.5 shrink-0" />
 
                       <div>
-                        <p className="font-bold">
-                          Save the main product first
-                        </p>
+                        <p className="font-bold">Save the main product first</p>
 
                         <p className="mt-1 leading-5 text-amber-800">
-                          Sub-products can be added after
-                          the main product has been saved
-                          and has an ID.
+                          Sub-products can be added after the main product has
+                          been saved and has an ID.
                         </p>
                       </div>
                     </div>
@@ -3317,36 +2876,57 @@ const subs =
 
                   {/* VARIANT FORM */}
 
-                  {(
-                    (editingVariantId == null && permissions.canCreate) ||
-                    (editingVariantId != null && permissions.canUpdate)
-                  ) && (
-                      <form
-                        onSubmit={submitVariant}
-                        className="overflow-hidden"
-                      >
-                        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:items-center">
-                          <div className="flex items-center gap-3">
-                            <div className="rounded-xl bg-indigo-100 p-2.5 text-indigo-700">
-                              {editingVariantId != null ? (
-                                <Edit size={19} />
-                              ) : (
-                                <Plus size={19} />
-                              )}
-                            </div>
-
-                            <div>
-                              <h4 className="font-bold text-slate-900">
-                                {editingVariantId != null
-                                  ? "Edit Sub-Product"
-                                  : "Add a Sub-Product"}
-                              </h4>
-
-                              <p className="mt-1 text-xs text-slate-500">
-                                Fields marked with * are required.
-                              </p>
-                            </div>
+                  {((editingVariantId == null && permissions.canCreate) ||
+                    (editingVariantId != null && permissions.canUpdate)) && (
+                    <form onSubmit={submitVariant} className="overflow-hidden">
+                      <div className="flex flex-col justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:items-center">
+                        <div className="flex items-center gap-3">
+                          <div className="rounded-xl bg-indigo-100 p-2.5 text-indigo-700">
+                            {editingVariantId != null ? (
+                              <Edit size={19} />
+                            ) : (
+                              <Plus size={19} />
+                            )}
                           </div>
+
+                          <div>
+                            <h4 className="font-bold text-slate-900">
+                              {editingVariantId != null
+                                ? "Edit Sub-Product"
+                                : "Add a Sub-Product"}
+                            </h4>
+
+                            <p className="mt-1 text-xs text-slate-500">
+                              Fields marked with * are required.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <ActionButton
+                            type="submit"
+                            variant="primary"
+                            disabled={savingVariant || currentProductId == null}
+                          >
+                            {savingVariant ? (
+                              <RefreshCw size={16} className="animate-spin" />
+                            ) : (
+                              <Save size={16} />
+                            )}
+                            {savingVariant
+                              ? "Saving..."
+                              : editingVariantId != null
+                                ? "Update Sub-Product"
+                                : "Save Sub-Product"}
+                          </ActionButton>
+
+                          <ActionButton
+                            type="button"
+                            onClick={clearVariantForm}
+                          >
+                            <X size={16} />
+                            Clear Fields
+                          </ActionButton>
 
                           {editingVariantId != null && (
                             <button
@@ -3359,210 +2939,135 @@ const subs =
                             </button>
                           )}
                         </div>
+                      </div>
 
-                        <div className="grid grid-cols-1 gap-x-5 gap-y-5 p-5 md:grid-cols-2 xl:grid-cols-3">
-
-                          <Field
-                            label="Sub-Product Code"
-                            required
-                          >
-                            <Input
-                              value={variantForm.code}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "code",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="e.g. ITEM-001-PCS"
-                              required
-                            />
-                          </Field>
-
-                          <Field
-                            label="Sub-Product Name"
-                            required
-                          >
-                            <Input
-                              value={variantForm.name}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "name",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="e.g. Single Piece"
-                              required
-                            />
-                          </Field>
-
-                          <Field label="Barcode">
-                            <Input
-                              value={variantForm.barcode}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "barcode",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="Scan or enter barcode"
-                            />
-                          </Field>
-
-                          <Field
-                            label="Sub-Product Unit"
-                            required
-                          >
-                            <Select
-                              value={variantForm.unit}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "unit",
-                                  event.target.value
-                                )
-                              }
-                              required
-                            >
-                              {UNITS.map((unit) => (
-                                <option
-                                  key={unit}
-                                  value={unit}
-                                >
-                                  {unit}
-                                </option>
-                              ))}
-                            </Select>
-                          </Field>
-
-                          <Field
-                            label="Units per Main Product"
-                            required
-                            hint={`Example: one ${form.unit || "BOX"
-                              } contains 10 PCS, so enter 10.`}
-                          >
-                            <Input
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={
-                                variantForm.units_per_parent
-                              }
-                              onChange={(event) =>
-                                setVariantField(
-                                  "units_per_parent",
-                                  event.target.value
-                                )
-                              }
-                              required
-                            />
-                          </Field>
-
-                          <Field label="Color">
-                            <Input
-                              value={variantForm.color}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "color",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="Color"
-                            />
-                          </Field>
-
-                          <Field label="Size">
-                            <Input
-                              value={variantForm.size}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "size",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="Size"
-                            />
-                          </Field>
-
-                          <Field label="Design">
-                            <Input
-                              value={variantForm.design}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "design",
-                                  event.target.value
-                                )
-                              }
-                              placeholder="Design"
-                            />
-                          </Field>
-
-                          <Field label="Cost Price">
-                            <Input
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={variantForm.cost_price}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "cost_price",
-                                  event.target.value
-                                )
-                              }
-                            />
-                          </Field>
-
-                          <Field label="Sale Price">
-                            <Input
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={variantForm.sale_price}
-                              onChange={(event) =>
-                                setVariantField(
-                                  "sale_price",
-                                  event.target.value
-                                )
-                              }
-                            />
-                          </Field>
-                        </div>
-
-                        {/* VARIANT ACTIONS */}
-
-                        <div className="flex flex-wrap gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4">
-                          <ActionButton
-                            type="submit"
-                            variant="primary"
-                            disabled={
-                              savingVariant ||
-                              currentProductId == null
+                      <div className="grid grid-cols-1 gap-x-5 gap-y-5 p-5 md:grid-cols-2 xl:grid-cols-3">
+                        <Field label="Sub-Product Code" required>
+                          <Input
+                            value={variantForm.code}
+                            onChange={(event) =>
+                              setVariantField("code", event.target.value)
                             }
-                          >
-                            {savingVariant ? (
-                              <RefreshCw
-                                size={16}
-                                className="animate-spin"
-                              />
-                            ) : (
-                              <Save size={16} />
-                            )}
+                            placeholder="e.g. ITEM-001-PCS"
+                            required
+                          />
+                        </Field>
 
-                            {savingVariant
-                              ? "Saving..."
-                              : editingVariantId != null
-                                ? "Update Sub-Product"
-                                : "Save Sub-Product"}
-                          </ActionButton>
+                        <Field label="Sub-Product Name" required>
+                          <Input
+                            value={variantForm.name}
+                            onChange={(event) =>
+                              setVariantField("name", event.target.value)
+                            }
+                            placeholder="e.g. Single Piece"
+                            required
+                          />
+                        </Field>
 
-                          <ActionButton
-                            onClick={clearVariantForm}
+                        <Field label="Barcode">
+                          <Input
+                            value={variantForm.barcode}
+                            onChange={(event) =>
+                              setVariantField("barcode", event.target.value)
+                            }
+                            placeholder="Scan or enter barcode"
+                          />
+                        </Field>
+
+                        <Field label="Sub-Product Unit" required>
+                          <Select
+                            value={variantForm.unit}
+                            onChange={(event) =>
+                              setVariantField("unit", event.target.value)
+                            }
+                            required
                           >
-                            <X size={16} />
-                            Clear Fields
-                          </ActionButton>
-                        </div>
-                      </form>
-                    )}
+                            {UNITS.map((unit) => (
+                              <option key={unit} value={unit}>
+                                {unit}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+
+                        <Field
+                          label="Units per Main Product"
+                          required
+                          hint={`Example: one ${
+                            form.unit || "BOX"
+                          } contains 10 PCS, so enter 10.`}
+                        >
+                          <Input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={variantForm.units_per_parent}
+                            onChange={(event) =>
+                              setVariantField(
+                                "units_per_parent",
+                                event.target.value,
+                              )
+                            }
+                            required
+                          />
+                        </Field>
+
+                        <Field label="Color">
+                          <Input
+                            value={variantForm.color}
+                            onChange={(event) =>
+                              setVariantField("color", event.target.value)
+                            }
+                            placeholder="Color"
+                          />
+                        </Field>
+
+                        <Field label="Size">
+                          <Input
+                            value={variantForm.size}
+                            onChange={(event) =>
+                              setVariantField("size", event.target.value)
+                            }
+                            placeholder="Size"
+                          />
+                        </Field>
+
+                        <Field label="Design">
+                          <Input
+                            value={variantForm.design}
+                            onChange={(event) =>
+                              setVariantField("design", event.target.value)
+                            }
+                            placeholder="Design"
+                          />
+                        </Field>
+
+                        <Field label="Cost Price">
+                          <Input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={variantForm.cost_price}
+                            onChange={(event) =>
+                              setVariantField("cost_price", event.target.value)
+                            }
+                          />
+                        </Field>
+
+                        <Field label="Sale Price">
+                          <Input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={variantForm.sale_price}
+                            onChange={(event) =>
+                              setVariantField("sale_price", event.target.value)
+                            }
+                          />
+                        </Field>
+                      </div>
+                    </form>
+                  )}
 
                   {/* SAVED VARIANTS
                       (no overflow-hidden here, so the column dropdown is not clipped) */}
@@ -3613,9 +3118,7 @@ const subs =
                               <th className="px-3 py-3.5 font-bold">Size</th>
                             )}
                             {variantCols.visible.barcode && (
-                              <th className="px-3 py-3.5 font-bold">
-                                Barcode
-                              </th>
+                              <th className="px-3 py-3.5 font-bold">Barcode</th>
                             )}
                             {variantCols.visible.stock && (
                               <th className="px-4 py-3.5 text-right font-bold">
@@ -3715,28 +3218,25 @@ const subs =
                                 {variantCols.visible.stock && (
                                   <td className="px-4 py-3.5 text-right">
                                     <span className="font-bold tabular-nums text-slate-800">
-                                      {formatQuantity(
-                                        variant.available_stock
-                                      )}
+                                      {formatQuantity(variant.available_stock)}
                                     </span>
 
                                     <span className="ml-1 text-xs text-slate-500">
                                       {variant.unit || "PCS"}
                                     </span>
 
-                                    {variant.stock_source ===
-                                      "conversion" && (
-                                        <div className="mt-1 text-[10px] text-slate-400">
-                                          From main stock
-                                        </div>
-                                      )}
+                                    {variant.stock_source === "conversion" && (
+                                      <div className="mt-1 text-[10px] text-slate-400">
+                                        From main stock
+                                      </div>
+                                    )}
                                   </td>
                                 )}
 
                                 {variantCols.visible.conversion && (
                                   <td className="px-4 py-3.5 text-right tabular-nums text-slate-600">
                                     {formatQuantity(
-                                      variant.units_per_parent ?? 1
+                                      variant.units_per_parent ?? 1,
                                     )}
 
                                     <span className="block text-[10px] text-slate-400">
@@ -3817,22 +3317,15 @@ const subs =
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-
                       <Field label="Sales Unit">
                         <Select
                           value={form.salesUnit}
                           onChange={(event) =>
-                            setField(
-                              "salesUnit",
-                              event.target.value
-                            )
+                            setField("salesUnit", event.target.value)
                           }
                         >
                           {UNITS.map((unit) => (
-                            <option
-                              key={unit}
-                              value={unit}
-                            >
+                            <option key={unit} value={unit}>
                               {unit}
                             </option>
                           ))}
@@ -3852,24 +3345,18 @@ const subs =
                             step="1"
                             value={form.salePrice}
                             onChange={(event) =>
-                              setField(
-                                "salePrice",
-                                event.target.value
-                              )
+                              setField("salePrice", event.target.value)
                             }
                             className="pl-10"
                           />
                         </div>
                       </Field>
 
-                      {renderAccountSelect(
-                        "Sales Account",
-                        "salesAccount"
-                      )}
+                      {renderAccountSelect("Sales Account", "salesAccount")}
 
                       {renderAccountSelect(
                         "Receivable Account",
-                        "receivableAccount"
+                        "receivableAccount",
                       )}
 
                       <Field
@@ -3880,10 +3367,7 @@ const subs =
                           rows={3}
                           value={form.salesDescription}
                           onChange={(event) =>
-                            setField(
-                              "salesDescription",
-                              event.target.value
-                            )
+                            setField("salesDescription", event.target.value)
                           }
                           placeholder="Description shown on sales documents"
                         />
@@ -3903,9 +3387,8 @@ const subs =
                         </h4>
 
                         <p className="mt-1 text-sm leading-6 text-blue-800/80">
-                          Check your sales unit, selling price
-                          and linked accounts before saving
-                          product changes.
+                          Check your sales unit, selling price and linked
+                          accounts before saving product changes.
                         </p>
                       </div>
                     </div>
@@ -3936,22 +3419,15 @@ const subs =
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-
                       <Field label="Purchase Unit">
                         <Select
                           value={form.purchaseUnit}
                           onChange={(event) =>
-                            setField(
-                              "purchaseUnit",
-                              event.target.value
-                            )
+                            setField("purchaseUnit", event.target.value)
                           }
                         >
                           {UNITS.map((unit) => (
-                            <option
-                              key={unit}
-                              value={unit}
-                            >
+                            <option key={unit} value={unit}>
                               {unit}
                             </option>
                           ))}
@@ -3971,10 +3447,7 @@ const subs =
                             step="1"
                             value={form.costPrice}
                             onChange={(event) =>
-                              setField(
-                                "costPrice",
-                                event.target.value
-                              )
+                              setField("costPrice", event.target.value)
                             }
                             className="pl-10"
                           />
@@ -3983,7 +3456,7 @@ const subs =
 
                       {renderAccountSelect(
                         "Purchase Account",
-                        "purchaseAccount"
+                        "purchaseAccount",
                       )}
 
                       <Field
@@ -3994,10 +3467,7 @@ const subs =
                           rows={3}
                           value={form.purchaseDescription}
                           onChange={(event) =>
-                            setField(
-                              "purchaseDescription",
-                              event.target.value
-                            )
+                            setField("purchaseDescription", event.target.value)
                           }
                           placeholder="Description shown on purchase documents"
                         />
@@ -4017,10 +3487,9 @@ const subs =
                         </h4>
 
                         <p className="mt-1 text-sm leading-6 text-amber-900/75">
-                          Confirm your purchase unit, cost
-                          and purchase account so purchase
-                          transactions use the correct
-                          product information.
+                          Confirm your purchase unit, cost and purchase account
+                          so purchase transactions use the correct product
+                          information.
                         </p>
                       </div>
                     </div>
@@ -4051,29 +3520,26 @@ const subs =
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-                      {renderAccountSelect(
-                        "Sales Account",
-                        "salesAccount"
-                      )}
+                      {renderAccountSelect("Sales Account", "salesAccount")}
 
                       {renderAccountSelect(
                         "Receivable Account",
-                        "receivableAccount"
+                        "receivableAccount",
                       )}
 
                       {renderAccountSelect(
                         "Purchase Account",
-                        "purchaseAccount"
+                        "purchaseAccount",
                       )}
 
                       {renderAccountSelect(
                         "Inventory Account",
-                        "inventoryAccount"
+                        "inventoryAccount",
                       )}
 
                       {renderAccountSelect(
                         "Cost of Goods Sold (COGS) Account",
-                        "cogsAccount"
+                        "cogsAccount",
                       )}
                     </div>
                   </div>
@@ -4090,10 +3556,9 @@ const subs =
                         </h4>
 
                         <p className="mt-1 text-sm leading-6 text-violet-900/75">
-                          Select the correct accounts according
-                          to your company&apos;s chart of accounts.
-                          Your account selections are saved
-                          with the product.
+                          Select the correct accounts according to your
+                          company&apos;s chart of accounts. Your account
+                          selections are saved with the product.
                         </p>
                       </div>
                     </div>
@@ -4108,17 +3573,15 @@ const subs =
 
             <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-7">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
-                <div className="flex items-center gap-2 text-xs text-slate-500">
+                <div className="flex w-full items-center justify-center gap-2 text-center text-xs text-slate-500">
+                  {" "}
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
                     <Package size={14} />
                   </span>
-
                   <span>
                     {currentProductId != null ? (
                       <>
                         Product ID:{" "}
-
                         <strong className="text-slate-800">
                           {currentProductId}
                         </strong>
@@ -4130,77 +3593,20 @@ const subs =
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-
                   {activeSection !== "primary" && (
                     <ActionButton
                       onClick={() => {
-                        const index =
-                          SECTIONS.findIndex(
-                            (section) =>
-                              section.id === activeSection
-                          );
-
-                        setActiveSection(
-                          SECTIONS[
-                            Math.max(0, index - 1)
-                          ].id
+                        const index = SECTIONS.findIndex(
+                          (section) => section.id === activeSection,
                         );
+
+                        setActiveSection(SECTIONS[Math.max(0, index - 1)].id);
                       }}
                     >
                       <ChevronLeft size={16} />
                       Previous
                     </ActionButton>
                   )}
-
-                  {activeSection !== "accounts" && (
-                    <ActionButton
-                      onClick={() => {
-                        const index =
-                          SECTIONS.findIndex(
-                            (section) =>
-                              section.id === activeSection
-                          );
-
-                        setActiveSection(
-                          SECTIONS[
-                            Math.min(
-                              SECTIONS.length - 1,
-                              index + 1
-                            )
-                          ].id
-                        );
-                      }}
-                    >
-                      Next Section
-                      <ChevronRight size={16} />
-                    </ActionButton>
-                  )}
-
-                  <ActionButton
-                    variant="primary"
-                    onClick={() =>
-                      submitProduct({
-                        preventDefault() { },
-                      })
-                    }
-                    disabled={saving}
-                    className="min-w-[190px]"
-                  >
-                    {saving ? (
-                      <RefreshCw
-                        size={17}
-                        className="animate-spin"
-                      />
-                    ) : (
-                      <Save size={17} />
-                    )}
-
-                    {saving
-                      ? "Saving Product..."
-                      : editingProduct
-                        ? "Save Changes"
-                        : "Save Main Product"}
-                  </ActionButton>
                 </div>
               </div>
             </div>

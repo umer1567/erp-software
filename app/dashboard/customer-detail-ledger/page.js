@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
@@ -193,7 +192,7 @@ function CustomerInformation({ customer }) {
     }
 
     return (
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <section className="border-b border-slate-200 bg-transparent p-4">
             <SectionTitle icon={User}>
                 Customer Information
             </SectionTitle>
@@ -259,7 +258,7 @@ function ItemDetailsTable({
         <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-sm">
                 <thead>
-                    <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
+                    <tr className="bg-slate-100/70 text-left text-xs uppercase tracking-wide text-slate-600">
                         <th className="border-y border-slate-200 px-4 py-3">
                             #
                         </th>
@@ -331,37 +330,37 @@ function ItemDetailsTable({
                                     item.sales_return_item_id ||
                                     index
                                 }
-                                className="hover:bg-slate-50"
+                                className="transition hover:bg-slate-100/70"
                             >
-                                <td className="border-b border-slate-100 px-4 py-3">
+                                <td className="border-b border-slate-200 px-4 py-3">
                                     {index + 1}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 font-medium text-slate-800">
+                                <td className="border-b border-slate-200 px-4 py-3 font-medium text-slate-800">
                                     {productName}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-slate-600">
+                                <td className="border-b border-slate-200 px-4 py-3 text-slate-600">
                                     {description}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right tabular-nums">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(item.quantity)}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right tabular-nums">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(unitPrice)}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right tabular-nums">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(item.discount)}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right tabular-nums">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(item.tax)}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right font-semibold tabular-nums">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right font-semibold tabular-nums">
                                     {formatCurrency(lineTotal)}
                                 </td>
                             </tr>
@@ -371,7 +370,7 @@ function ItemDetailsTable({
 
                 {total !== undefined && total !== null && (
                     <tfoot>
-                        <tr className="bg-slate-50 font-bold">
+                        <tr className="bg-slate-100/70 font-bold">
                             <td
                                 colSpan={7}
                                 className="px-4 py-3 text-right"
@@ -407,7 +406,7 @@ function JournalLines({ lines = [] }) {
         <div className="overflow-x-auto">
             <table className="w-full min-w-[750px] text-sm">
                 <thead>
-                    <tr className="bg-slate-50 text-left text-xs uppercase text-slate-600">
+                    <tr className="bg-slate-100/70 text-left text-xs uppercase text-slate-600">
                         <th className="border-y border-slate-200 px-4 py-3">
                             Account Code
                         </th>
@@ -438,29 +437,29 @@ function JournalLines({ lines = [] }) {
                         return (
                             <tr
                                 key={line.journal_line_id || index}
-                                className="hover:bg-slate-50"
+                                className="transition hover:bg-slate-100/70"
                             >
-                                <td className="border-b border-slate-100 px-4 py-3">
+                                <td className="border-b border-slate-200 px-4 py-3">
                                     {account.account_code ||
                                         line.account_id ||
                                         "-"}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 font-medium">
+                                <td className="border-b border-slate-200 px-4 py-3 font-medium">
                                     {account.account_name || "-"}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3">
+                                <td className="border-b border-slate-200 px-4 py-3">
                                     {line.description || "-"}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right font-medium text-emerald-700">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right font-medium text-emerald-700">
                                     {Number(line.debit || 0) > 0
                                         ? formatCurrency(line.debit)
                                         : "-"}
                                 </td>
 
-                                <td className="border-b border-slate-100 px-4 py-3 text-right font-medium text-rose-700">
+                                <td className="border-b border-slate-200 px-4 py-3 text-right font-medium text-rose-700">
                                     {Number(line.credit || 0) > 0
                                         ? formatCurrency(line.credit)
                                         : "-"}
@@ -473,7 +472,6 @@ function JournalLines({ lines = [] }) {
         </div>
     );
 }
-
 // --------------------------------------------------
 // Expanded transaction details
 // --------------------------------------------------
@@ -501,10 +499,9 @@ function CustomerTransactionDetails({ row }) {
                 : [];
 
     return (
-        <div className="space-y-5 bg-slate-50 p-4 md:p-5">
+        <div className="space-y-5 bg-slate-100/50 p-4 md:p-5">
 
-            {/* Transaction header */}
-            <section className="rounded-lg border border-slate-200 bg-white p-4">
+            <section className="border-b border-slate-200 bg-transparent p-4">
                 <SectionTitle
                     icon={
                         isPayment
@@ -517,287 +514,81 @@ function CustomerTransactionDetails({ row }) {
                     {transactionLabel(row.sourceType)} Information
                 </SectionTitle>
 
-                {/* Invoice */}
                 {isInvoice && (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Detail
-                            label="Invoice Number"
-                            value={invoice.invoice_number}
-                        />
-
-                        <Detail
-                            label="Invoice ID"
-                            value={invoice.invoice_id}
-                        />
-
-                        <Detail
-                            label="Invoice Date"
-                            value={formatDate(invoice.invoice_date)}
-                        />
-
-                        <Detail
-                            label="Status"
-                            value={<StatusBadge value={invoice.status} />}
-                        />
-
-                        <Detail
-                            label="Subtotal"
-                            value={invoice.subtotal}
-                            currency
-                        />
-
-                        <Detail
-                            label="Discount"
-                            value={invoice.discount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Tax"
-                            value={invoice.tax}
-                            currency
-                        />
-
-                        <Detail
-                            label="Total Amount"
-                            value={invoice.total_amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Paid Amount"
-                            value={invoice.paid_amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Balance Amount"
-                            value={invoice.balance_amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Warehouse ID"
-                            value={invoice.warehouse_id}
-                        />
-
-                        <Detail
-                            label="Delivery Challan ID"
-                            value={invoice.delivery_challan_id}
-                        />
-
-                        <Detail
-                            label="Created At"
-                            value={formatDateTime(invoice.created_at)}
-                        />
-
-                        <Detail
-                            label="Notes"
-                            value={invoice.notes}
-                        />
+                        <Detail label="Invoice Number" value={invoice.invoice_number} />
+                        <Detail label="Invoice ID" value={invoice.invoice_id} />
+                        <Detail label="Invoice Date" value={formatDate(invoice.invoice_date)} />
+                        <Detail label="Status" value={<StatusBadge value={invoice.status} />} />
+                        <Detail label="Subtotal" value={invoice.subtotal} currency />
+                        <Detail label="Discount" value={invoice.discount} currency />
+                        <Detail label="Tax" value={invoice.tax} currency />
+                        <Detail label="Total Amount" value={invoice.total_amount} currency />
+                        <Detail label="Paid Amount" value={invoice.paid_amount} currency />
+                        <Detail label="Balance Amount" value={invoice.balance_amount} currency />
+                        <Detail label="Warehouse ID" value={invoice.warehouse_id} />
+                        <Detail label="Delivery Challan ID" value={invoice.delivery_challan_id} />
+                        <Detail label="Created At" value={formatDateTime(invoice.created_at)} />
+                        <Detail label="Notes" value={invoice.notes} />
                     </div>
                 )}
 
-                {/* Payment */}
                 {isPayment && (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Detail
-                            label="Payment Number"
-                            value={payment.payment_number}
-                        />
-
-                        <Detail
-                            label="Payment ID"
-                            value={payment.payment_id}
-                        />
-
-                        <Detail
-                            label="Payment Date"
-                            value={formatDate(payment.payment_date)}
-                        />
-
-                        <Detail
-                            label="Payment Amount"
-                            value={payment.amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Payment Method"
-                            value={payment.payment_method}
-                        />
-
-                        <Detail
-                            label="Reference Number"
-                            value={payment.reference_number}
-                        />
-
-                        <Detail
-                            label="Linked Invoice Number"
-                            value={invoice.invoice_number}
-                        />
-
-                        <Detail
-                            label="Linked Invoice ID"
-                            value={payment.invoice_id}
-                        />
-
-                        <Detail
-                            label="Account ID"
-                            value={payment.account_id}
-                        />
-
-                        <Detail
-                            label="Created At"
-                            value={formatDateTime(payment.created_at)}
-                        />
-
-                        <Detail
-                            label="Notes"
-                            value={payment.notes}
-                        />
+                        <Detail label="Payment Number" value={payment.payment_number} />
+                        <Detail label="Payment ID" value={payment.payment_id} />
+                        <Detail label="Payment Date" value={formatDate(payment.payment_date)} />
+                        <Detail label="Payment Amount" value={payment.amount} currency />
+                        <Detail label="Payment Method" value={payment.payment_method} />
+                        <Detail label="Reference Number" value={payment.reference_number} />
+                        <Detail label="Linked Invoice Number" value={invoice.invoice_number} />
+                        <Detail label="Linked Invoice ID" value={payment.invoice_id} />
+                        <Detail label="Account ID" value={payment.account_id} />
+                        <Detail label="Created At" value={formatDateTime(payment.created_at)} />
+                        <Detail label="Notes" value={payment.notes} />
                     </div>
                 )}
 
-                {/* Sales Return */}
                 {isReturn && (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Detail
-                            label="Return Number"
-                            value={salesReturn.return_number}
-                        />
-
-                        <Detail
-                            label="Return ID"
-                            value={salesReturn.return_id}
-                        />
-
-                        <Detail
-                            label="Return Date"
-                            value={formatDate(salesReturn.return_date)}
-                        />
-
-                        <Detail
-                            label="Status"
-                            value={<StatusBadge value={salesReturn.status} />}
-                        />
-
-                        <Detail
-                            label="Subtotal"
-                            value={salesReturn.subtotal}
-                            currency
-                        />
-
-                        <Detail
-                            label="Discount"
-                            value={salesReturn.discount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Tax"
-                            value={salesReturn.tax}
-                            currency
-                        />
-
-                        <Detail
-                            label="Return Total"
-                            value={salesReturn.total_amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Refund Method"
-                            value={salesReturn.refund_method}
-                        />
-
-                        <Detail
-                            label="Refund Amount"
-                            value={salesReturn.refund_amount}
-                            currency
-                        />
-
-                        <Detail
-                            label="Linked Invoice Number"
-                            value={invoice.invoice_number}
-                        />
-
-                        <Detail
-                            label="Linked Invoice ID"
-                            value={salesReturn.invoice_id}
-                        />
-
-                        <Detail
-                            label="Warehouse ID"
-                            value={salesReturn.warehouse_id}
-                        />
-
-                        <Detail
-                            label="Approved At"
-                            value={formatDateTime(salesReturn.approved_at)}
-                        />
-
-                        <Detail
-                            label="Notes"
-                            value={salesReturn.notes}
-                        />
+                        <Detail label="Return Number" value={salesReturn.return_number} />
+                        <Detail label="Return ID" value={salesReturn.return_id} />
+                        <Detail label="Return Date" value={formatDate(salesReturn.return_date)} />
+                        <Detail label="Status" value={<StatusBadge value={salesReturn.status} />} />
+                        <Detail label="Subtotal" value={salesReturn.subtotal} currency />
+                        <Detail label="Discount" value={salesReturn.discount} currency />
+                        <Detail label="Tax" value={salesReturn.tax} currency />
+                        <Detail label="Return Total" value={salesReturn.total_amount} currency />
+                        <Detail label="Refund Method" value={salesReturn.refund_method} />
+                        <Detail label="Refund Amount" value={salesReturn.refund_amount} currency />
+                        <Detail label="Linked Invoice Number" value={invoice.invoice_number} />
+                        <Detail label="Linked Invoice ID" value={salesReturn.invoice_id} />
+                        <Detail label="Warehouse ID" value={salesReturn.warehouse_id} />
+                        <Detail label="Approved At" value={formatDateTime(salesReturn.approved_at)} />
+                        <Detail label="Notes" value={salesReturn.notes} />
                     </div>
                 )}
 
-                {/* Journal */}
                 {isJournal && (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Detail
-                            label="Journal Number"
-                            value={journal.journal_number}
-                        />
-
-                        <Detail
-                            label="Journal ID"
-                            value={journal.journal_id}
-                        />
-
-                        <Detail
-                            label="Journal Date"
-                            value={formatDate(journal.journal_date)}
-                        />
-
-                        <Detail
-                            label="Reference Type"
-                            value={journal.reference_type}
-                        />
-
-                        <Detail
-                            label="Reference ID"
-                            value={journal.reference_id}
-                        />
-
-                        <Detail
-                            label="Status"
-                            value={<StatusBadge value={journal.status} />}
-                        />
-
-                        <Detail
-                            label="Description"
-                            value={journal.description}
-                        />
-
-                        <Detail
-                            label="Created At"
-                            value={formatDateTime(journal.created_at)}
-                        />
+                        <Detail label="Journal Number" value={journal.journal_number} />
+                        <Detail label="Journal ID" value={journal.journal_id} />
+                        <Detail label="Journal Date" value={formatDate(journal.journal_date)} />
+                        <Detail label="Reference Type" value={journal.reference_type} />
+                        <Detail label="Reference ID" value={journal.reference_id} />
+                        <Detail label="Status" value={<StatusBadge value={journal.status} />} />
+                        <Detail label="Description" value={journal.description} />
+                        <Detail label="Created At" value={formatDateTime(journal.created_at)} />
                     </div>
                 )}
             </section>
 
-            {/* Customer */}
             {!isJournal && (
                 <CustomerInformation customer={customer} />
             )}
 
-            {/* Invoice items */}
             {isInvoice && (
-                <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <section className="overflow-hidden border-b border-slate-200 bg-transparent">
                     <div className="p-4 pb-0">
                         <SectionTitle icon={Package}>
                             Sales Invoice Items
@@ -812,48 +603,21 @@ function CustomerTransactionDetails({ row }) {
                 </section>
             )}
 
-            {/* Payment linked invoice */}
             {isPayment && (
                 <>
-                    <section className="rounded-lg border border-slate-200 bg-white p-4">
+                    <section className="border-b border-slate-200 bg-transparent p-4">
                         <SectionTitle icon={Receipt}>
                             Linked Sales Invoice
                         </SectionTitle>
 
                         {invoice.invoice_id ? (
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                <Detail
-                                    label="Invoice Number"
-                                    value={invoice.invoice_number}
-                                />
-
-                                <Detail
-                                    label="Invoice Date"
-                                    value={formatDate(invoice.invoice_date)}
-                                />
-
-                                <Detail
-                                    label="Invoice Total"
-                                    value={invoice.total_amount}
-                                    currency
-                                />
-
-                                <Detail
-                                    label="Invoice Status"
-                                    value={<StatusBadge value={invoice.status} />}
-                                />
-
-                                <Detail
-                                    label="Paid Amount"
-                                    value={invoice.paid_amount}
-                                    currency
-                                />
-
-                                <Detail
-                                    label="Balance Amount"
-                                    value={invoice.balance_amount}
-                                    currency
-                                />
+                                <Detail label="Invoice Number" value={invoice.invoice_number} />
+                                <Detail label="Invoice Date" value={formatDate(invoice.invoice_date)} />
+                                <Detail label="Invoice Total" value={invoice.total_amount} currency />
+                                <Detail label="Invoice Status" value={<StatusBadge value={invoice.status} />} />
+                                <Detail label="Paid Amount" value={invoice.paid_amount} currency />
+                                <Detail label="Balance Amount" value={invoice.balance_amount} currency />
                             </div>
                         ) : (
                             <p className="text-sm text-slate-500">
@@ -862,7 +626,7 @@ function CustomerTransactionDetails({ row }) {
                         )}
                     </section>
 
-                    <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <section className="overflow-hidden border-b border-slate-200 bg-transparent">
                         <div className="p-4 pb-0">
                             <SectionTitle icon={Package}>
                                 Items of Linked Sales Invoice
@@ -878,36 +642,19 @@ function CustomerTransactionDetails({ row }) {
                 </>
             )}
 
-            {/* Return items */}
             {isReturn && (
                 <>
-                    <section className="rounded-lg border border-slate-200 bg-white p-4">
+                    <section className="border-b border-slate-200 bg-transparent p-4">
                         <SectionTitle icon={Receipt}>
                             Original Sales Invoice
                         </SectionTitle>
 
                         {invoice.invoice_id ? (
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                <Detail
-                                    label="Invoice Number"
-                                    value={invoice.invoice_number}
-                                />
-
-                                <Detail
-                                    label="Invoice Date"
-                                    value={formatDate(invoice.invoice_date)}
-                                />
-
-                                <Detail
-                                    label="Invoice Total"
-                                    value={invoice.total_amount}
-                                    currency
-                                />
-
-                                <Detail
-                                    label="Invoice Status"
-                                    value={<StatusBadge value={invoice.status} />}
-                                />
+                                <Detail label="Invoice Number" value={invoice.invoice_number} />
+                                <Detail label="Invoice Date" value={formatDate(invoice.invoice_date)} />
+                                <Detail label="Invoice Total" value={invoice.total_amount} currency />
+                                <Detail label="Invoice Status" value={<StatusBadge value={invoice.status} />} />
                             </div>
                         ) : (
                             <p className="text-sm text-slate-500">
@@ -916,7 +663,7 @@ function CustomerTransactionDetails({ row }) {
                         )}
                     </section>
 
-                    <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <section className="overflow-hidden border-b border-slate-200 bg-transparent">
                         <div className="p-4 pb-0">
                             <SectionTitle icon={Package}>
                                 Returned Items
@@ -932,9 +679,8 @@ function CustomerTransactionDetails({ row }) {
                 </>
             )}
 
-            {/* Journal lines */}
             {isJournal && (
-                <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <section className="overflow-hidden border-b border-slate-200 bg-transparent">
                     <div className="p-4 pb-0">
                         <SectionTitle icon={Receipt}>
                             Journal Entry Lines
@@ -945,25 +691,11 @@ function CustomerTransactionDetails({ row }) {
                 </section>
             )}
 
-            {/* Transaction ledger summary */}
-            <section className="rounded-lg border border-blue-100 bg-blue-50 p-4">
+            <section className="border-t border-slate-200 bg-blue-50/50 p-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <Detail
-                        label="Ledger Transaction"
-                        value={row.transactionNumber}
-                    />
-
-                    <Detail
-                        label="Ledger Debit"
-                        value={row.debit}
-                        currency
-                    />
-
-                    <Detail
-                        label="Ledger Credit"
-                        value={row.credit}
-                        currency
-                    />
+                    <Detail label="Ledger Transaction" value={row.transactionNumber} />
+                    <Detail label="Ledger Debit" value={row.debit} currency />
+                    <Detail label="Ledger Credit" value={row.credit} currency />
                 </div>
             </section>
         </div>
@@ -995,7 +727,6 @@ export default function CustomerDetailLedgerPage() {
     const [error, setError] = useState("");
     const [hasLoaded, setHasLoaded] = useState(false);
 
-    // Expanded transaction
     const [expandedTransaction, setExpandedTransaction] = useState(null);
 
     // --------------------------------------------------
@@ -1041,34 +772,24 @@ export default function CustomerDetailLedgerPage() {
 
                 if (!response.ok || !result.success) {
                     throw new Error(
-                        result.message ||
-                        "Unable to load customer ledger."
+                        result.message || "Unable to load customer ledger."
                     );
                 }
 
                 setCustomers(result.customers || []);
                 setTransactions(result.transactions || []);
-
                 setCustomerInfo(result.customer || null);
 
-                setOpeningBalance(
-                    Number(result.openingBalance || 0)
-                );
-
-                setClosingBalance(
-                    Number(result.closingBalance || 0)
-                );
+                setOpeningBalance(Number(result.openingBalance || 0));
+                setClosingBalance(Number(result.closingBalance || 0));
 
                 setExpandedTransaction(null);
                 setHasLoaded(true);
             } catch (err) {
-                setError(
-                    err.message || "Something went wrong."
-                );
+                setError(err.message || "Something went wrong.");
 
                 setTransactions([]);
                 setCustomerInfo(null);
-
                 setOpeningBalance(0);
                 setClosingBalance(0);
 
@@ -1105,28 +826,26 @@ export default function CustomerDetailLedgerPage() {
 
             setCustomers(result.customers || []);
         } catch (err) {
-            setError(
-                err.message || "Unable to load customers."
-            );
+            setError(err.message || "Unable to load customers.");
         } finally {
             setInitialLoading(false);
         }
     }, []);
 
     useEffect(() => {
-    let cancelled = false;
+        let cancelled = false;
 
-    const initialize = async () => {
-        if (cancelled) return;
-        await loadCustomers();
-    };
+        const initialize = async () => {
+            if (cancelled) return;
+            await loadCustomers();
+        };
 
-    initialize();
+        initialize();
 
-    return () => {
-        cancelled = true;
-    };
-}, [loadCustomers]);
+        return () => {
+            cancelled = true;
+        };
+    }, [loadCustomers]);
 
     // --------------------------------------------------
     // Selected customer
@@ -1135,8 +854,7 @@ export default function CustomerDetailLedgerPage() {
     const selectedCustomerName = useMemo(() => {
         const customer = customers.find(
             item =>
-                String(item.customer_id) ===
-                String(selectedCustomer)
+                String(item.customer_id) === String(selectedCustomer)
         );
 
         return (
@@ -1178,8 +896,7 @@ export default function CustomerDetailLedgerPage() {
     const totalDebit = useMemo(
         () =>
             transactions.reduce(
-                (total, item) =>
-                    total + Number(item.debit || 0),
+                (total, item) => total + Number(item.debit || 0),
                 0
             ),
         [transactions]
@@ -1188,8 +905,7 @@ export default function CustomerDetailLedgerPage() {
     const totalCredit = useMemo(
         () =>
             transactions.reduce(
-                (total, item) =>
-                    total + Number(item.credit || 0),
+                (total, item) => total + Number(item.credit || 0),
                 0
             ),
         [transactions]
@@ -1335,57 +1051,61 @@ export default function CustomerDetailLedgerPage() {
     // --------------------------------------------------
 
     return (
-        <div className="min-h-screen bg-slate-50 p-4 md:p-6">
+        <div className="erp-listing-bg min-h-screen p-4 md:p-6">
             <div className="mx-auto max-w-[1600px] space-y-6">
 
-                {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                        <Link
-                            href="/dashboard"
-                            className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100"
-                        >
-                            <ArrowLeft size={19} />
-                        </Link>
+                
+{/* Header */}
+<div className="erp-gradient-header overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-emerald-600 p-6 text-white shadow-lg">
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+            <Link
+                href="/dashboard"
+                className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-white transition hover:bg-white/20"
+            >
+                <ArrowLeft size={20} />
+            </Link>
 
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-                                Customer Detail Ledger
-                            </h1>
+            <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-blue-100">
+                    Customer Accounts · Ledger
+                </p>
 
-                            <p className="mt-1 text-sm text-slate-500">
-                                Detailed customer transactions and running balances
-                            </p>
-                        </div>
-                    </div>
+                <h1 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                    Customer Detail Ledger
+                </h1>
 
-                    <button
-                        onClick={() => {
-                            if (selectedCustomer) {
-                                handleSearch();
-                            } else {
-                                loadCustomers();
-                            }
-                        }}
-                        disabled={loading || initialLoading}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <RefreshCw
-                            size={16}
-                            className={loading ? "animate-spin" : ""}
-                        />
+                <p className="mt-2 text-sm text-blue-50">
+                    Detailed customer transactions and running balances
+                </p>
+            </div>
+        </div>
 
-                        Refresh
-                    </button>
-                </div>
+        <button
+            onClick={() => {
+                if (selectedCustomer) {
+                    handleSearch();
+                } else {
+                    loadCustomers();
+                }
+            }}
+            disabled={loading || initialLoading}
+            className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-white px-5 text-sm font-bold text-blue-700 shadow-sm transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 sm:self-center"
+        >
+            <RefreshCw
+                size={16}
+                className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+        </button>
+    </div>
+</div>
+
 
                 {/* Error */}
                 {error && (
-                    <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                        <AlertCircle
-                            size={19}
-                            className="mt-0.5 shrink-0"
-                        />
+                    <div className="flex items-start gap-3 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        <AlertCircle size={19} className="mt-0.5 shrink-0" />
 
                         <div className="flex-1">
                             {error}
@@ -1401,12 +1121,9 @@ export default function CustomerDetailLedgerPage() {
                 )}
 
                 {/* Filters */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="border-b border-slate-200 bg-transparent p-5">
                     <div className="mb-5 flex items-center gap-2">
-                        <Filter
-                            size={18}
-                            className="text-blue-600"
-                        />
+                        <Filter size={18} className="text-blue-600" />
 
                         <h2 className="font-bold text-slate-800">
                             Ledger Filters
@@ -1415,7 +1132,6 @@ export default function CustomerDetailLedgerPage() {
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
 
-                        {/* Customer */}
                         <div>
                             <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                                 <Users size={15} />
@@ -1424,11 +1140,9 @@ export default function CustomerDetailLedgerPage() {
 
                             <select
                                 value={selectedCustomer}
-                                onChange={e =>
-                                    handleCustomerChange(e.target.value)
-                                }
+                                onChange={e => handleCustomerChange(e.target.value)}
                                 disabled={initialLoading}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="h-11 w-full border border-slate-300 bg-transparent px-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             >
                                 <option value="">
                                     {initialLoading
@@ -1450,7 +1164,6 @@ export default function CustomerDetailLedgerPage() {
                             </select>
                         </div>
 
-                        {/* From Date */}
                         <div>
                             <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                                 <CalendarDays size={15} />
@@ -1461,14 +1174,11 @@ export default function CustomerDetailLedgerPage() {
                                 type="date"
                                 value={fromDate}
                                 max={toDate}
-                                onChange={e =>
-                                    setFromDate(e.target.value)
-                                }
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                onChange={e => setFromDate(e.target.value)}
+                                className="h-11 w-full border border-slate-300 bg-transparent px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
 
-                        {/* To Date */}
                         <div>
                             <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                                 <CalendarDays size={15} />
@@ -1480,19 +1190,16 @@ export default function CustomerDetailLedgerPage() {
                                 value={toDate}
                                 min={fromDate}
                                 max={todayDate()}
-                                onChange={e =>
-                                    setToDate(e.target.value)
-                                }
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                onChange={e => setToDate(e.target.value)}
+                                className="h-11 w-full border border-slate-300 bg-transparent px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
 
-                        {/* Actions */}
                         <div className="flex items-end gap-2">
                             <button
                                 onClick={handleSearch}
                                 disabled={loading || !selectedCustomer}
-                                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Search size={17} />
                                 View Ledger
@@ -1502,7 +1209,7 @@ export default function CustomerDetailLedgerPage() {
                                 onClick={handleReset}
                                 disabled={loading}
                                 title="Reset filters"
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                                className="flex h-11 w-11 shrink-0 items-center justify-center border border-slate-300 bg-transparent text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
                             >
                                 <RefreshCw size={17} />
                             </button>
@@ -1512,7 +1219,7 @@ export default function CustomerDetailLedgerPage() {
 
                 {/* Customer information */}
                 {hasLoaded && customerInfo && (
-                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-4 sm:flex-row sm:items-center">
+                    <div className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-transparent p-4 sm:flex-row sm:items-center">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
                                 Selected Customer
@@ -1523,15 +1230,12 @@ export default function CustomerDetailLedgerPage() {
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-600">
-                                {customerInfo.customer_code ||
-                                    "No customer code"}
+                                {customerInfo.customer_code || "No customer code"}
                             </p>
                         </div>
 
                         <div className="text-sm text-slate-600">
-                            <span className="font-semibold">
-                                Period:
-                            </span>{" "}
+                            <span className="font-semibold">Period:</span>{" "}
                             {formatDate(fromDate)} - {formatDate(toDate)}
                         </div>
                     </div>
@@ -1539,18 +1243,14 @@ export default function CustomerDetailLedgerPage() {
 
                 {/* Summary cards */}
                 {hasLoaded && (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 border-b border-slate-200 pb-5 sm:grid-cols-2 xl:grid-cols-4">
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="border-r border-slate-200 bg-transparent p-5">
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
                                     Opening Balance
                                 </p>
-
-                                <Wallet
-                                    size={20}
-                                    className="text-blue-600"
-                                />
+                                <Wallet size={20} className="text-blue-600" />
                             </div>
 
                             <p className="mt-3 text-xl font-bold text-slate-900">
@@ -1558,16 +1258,12 @@ export default function CustomerDetailLedgerPage() {
                             </p>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="border-r border-slate-200 bg-transparent p-5">
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
                                     Total Debit
                                 </p>
-
-                                <TrendingUp
-                                    size={20}
-                                    className="text-emerald-600"
-                                />
+                                <TrendingUp size={20} className="text-emerald-600" />
                             </div>
 
                             <p className="mt-3 text-xl font-bold text-emerald-700">
@@ -1575,16 +1271,12 @@ export default function CustomerDetailLedgerPage() {
                             </p>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="border-r border-slate-200 bg-transparent p-5">
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
                                     Total Credit
                                 </p>
-
-                                <TrendingDown
-                                    size={20}
-                                    className="text-rose-600"
-                                />
+                                <TrendingDown size={20} className="text-rose-600" />
                             </div>
 
                             <p className="mt-3 text-xl font-bold text-rose-700">
@@ -1592,16 +1284,12 @@ export default function CustomerDetailLedgerPage() {
                             </p>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="bg-transparent p-5">
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
                                     Closing Balance
                                 </p>
-
-                                <FileText
-                                    size={20}
-                                    className="text-violet-600"
-                                />
+                                <FileText size={20} className="text-violet-600" />
                             </div>
 
                             <p
@@ -1618,7 +1306,7 @@ export default function CustomerDetailLedgerPage() {
                 )}
 
                 {/* Transactions */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div className="overflow-hidden border-t border-slate-200 bg-transparent">
 
                     {/* Transaction header */}
                     <div className="flex flex-col gap-3 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -1636,7 +1324,6 @@ export default function CustomerDetailLedgerPage() {
 
                         <div className="flex flex-col gap-2 sm:flex-row">
 
-                            {/* Search */}
                             <div className="relative">
                                 <Search
                                     size={16}
@@ -1647,22 +1334,16 @@ export default function CustomerDetailLedgerPage() {
                                     type="text"
                                     placeholder="Search transactions..."
                                     value={search}
-                                    onChange={e =>
-                                        setSearch(e.target.value)
-                                    }
+                                    onChange={e => setSearch(e.target.value)}
                                     disabled={!hasLoaded}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-64"
+                                    className="h-10 w-full border border-slate-300 bg-transparent pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-64"
                                 />
                             </div>
 
-                            {/* Export */}
                             <button
                                 onClick={exportCSV}
-                                disabled={
-                                    !hasLoaded ||
-                                    !transactions.length
-                                }
-                                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={!hasLoaded || !transactions.length}
+                                className="inline-flex h-10 items-center justify-center gap-2 border border-slate-300 bg-transparent px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Download size={16} />
                                 Export CSV
@@ -1673,11 +1354,7 @@ export default function CustomerDetailLedgerPage() {
                     {/* Loading */}
                     {loading && (
                         <div className="flex items-center justify-center gap-3 p-12 text-sm text-slate-500">
-                            <RefreshCw
-                                size={19}
-                                className="animate-spin"
-                            />
-
+                            <RefreshCw size={19} className="animate-spin" />
                             Loading customer ledger...
                         </div>
                     )}
@@ -1685,7 +1362,7 @@ export default function CustomerDetailLedgerPage() {
                     {/* Empty selection */}
                     {!loading && !hasLoaded && (
                         <div className="flex flex-col items-center justify-center p-14 text-center">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                            <div className="flex h-14 w-14 items-center justify-center border border-slate-200 bg-slate-100 text-slate-600">
                                 <FileText size={27} />
                             </div>
 
@@ -1707,7 +1384,7 @@ export default function CustomerDetailLedgerPage() {
                                 <table className="w-full min-w-[1050px] border-collapse text-left">
 
                                     <thead>
-                                        <tr className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                                        <tr className="bg-slate-100/70 text-xs uppercase tracking-wide text-slate-600">
                                             <th className="border-b border-slate-200 px-5 py-4 font-bold">
                                                 Trandate
                                             </th>
@@ -1736,62 +1413,54 @@ export default function CustomerDetailLedgerPage() {
 
                                     <tbody>
                                         {/* Opening balance */}
-                                        <tr className="bg-blue-50/60">
-                                            <td className="whitespace-nowrap border-b border-slate-100 px-5 py-4 text-sm font-semibold text-slate-700">
+                                        <tr className="bg-blue-50/50">
+                                            <td className="whitespace-nowrap border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-700">
                                                 {formatDate(fromDate)}
                                             </td>
 
-                                            <td className="border-b border-slate-100 px-5 py-4 text-sm">
+                                            <td className="border-b border-slate-200 px-5 py-4 text-sm">
                                                 -
                                             </td>
 
-                                            <td className="border-b border-slate-100 px-5 py-4 text-sm font-bold text-blue-800">
+                                            <td className="border-b border-slate-200 px-5 py-4 text-sm font-bold text-blue-800">
                                                 Opening Balance
                                             </td>
 
-                                            <td className="border-b border-slate-100 px-5 py-4 text-right text-sm">
+                                            <td className="border-b border-slate-200 px-5 py-4 text-right text-sm">
                                                 -
                                             </td>
 
-                                            <td className="border-b border-slate-100 px-5 py-4 text-right text-sm">
+                                            <td className="border-b border-slate-200 px-5 py-4 text-right text-sm">
                                                 -
                                             </td>
 
-                                            <td className="whitespace-nowrap border-b border-slate-100 px-5 py-4 text-right text-sm font-bold text-blue-800">
+                                            <td className="whitespace-nowrap border-b border-slate-200 px-5 py-4 text-right text-sm font-bold text-blue-800">
                                                 {formatCurrency(openingBalance)}
                                             </td>
                                         </tr>
 
                                         {/* Transactions */}
                                         {filteredTransactions.map(item => {
-                                            const key =
-                                                `${item.sourceType}-${item.sourceId}`;
-
-                                            const isExpanded =
-                                                expandedTransaction === key;
+                                            const key = `${item.sourceType}-${item.sourceId}`;
+                                            const isExpanded = expandedTransaction === key;
 
                                             return (
                                                 <Fragment key={key}>
                                                     <tr
-                                                        className={`border-b border-slate-100 transition ${
+                                                        className={`border-b border-slate-200 transition ${
                                                             isExpanded
-                                                                ? "bg-blue-50"
-                                                                : "hover:bg-slate-50"
+                                                                ? "bg-blue-50/50"
+                                                                : "hover:bg-slate-100/60"
                                                         }`}
                                                     >
                                                         <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                                                            {formatDate(
-                                                                item.transactionDate
-                                                            )}
+                                                            {formatDate(item.transactionDate)}
                                                         </td>
 
-                                                        {/* Expandable transaction number */}
                                                         <td className="whitespace-nowrap px-5 py-4 text-sm">
                                                             <button
                                                                 type="button"
-                                                                onClick={() =>
-                                                                    toggleTransaction(item)
-                                                                }
+                                                                onClick={() => toggleTransaction(item)}
                                                                 aria-expanded={isExpanded}
                                                                 className="inline-flex items-center gap-2 font-semibold text-blue-700 transition hover:text-blue-900 hover:underline"
                                                             >
@@ -1800,22 +1469,14 @@ export default function CustomerDetailLedgerPage() {
                                                                 {item.transactionNumber || "-"}
 
                                                                 {isExpanded ? (
-                                                                    <ChevronUp
-                                                                        size={16}
-                                                                        className="shrink-0"
-                                                                    />
+                                                                    <ChevronUp size={16} className="shrink-0" />
                                                                 ) : (
-                                                                    <ChevronDown
-                                                                        size={16}
-                                                                        className="shrink-0"
-                                                                    />
+                                                                    <ChevronDown size={16} className="shrink-0" />
                                                                 )}
                                                             </button>
 
                                                             <p className="mt-1 text-xs font-normal text-slate-400">
-                                                                {transactionLabel(
-                                                                    item.sourceType
-                                                                )}
+                                                                {transactionLabel(item.sourceType)}
                                                             </p>
                                                         </td>
 
@@ -1844,22 +1505,17 @@ export default function CustomerDetailLedgerPage() {
                                                                     : "text-slate-900"
                                                             }`}
                                                         >
-                                                            {formatCurrency(
-                                                                item.runningBalance
-                                                            )}
+                                                            {formatCurrency(item.runningBalance)}
                                                         </td>
                                                     </tr>
 
-                                                    {/* Expanded detail panel */}
                                                     {isExpanded && (
                                                         <tr>
                                                             <td
                                                                 colSpan={6}
                                                                 className="border-b border-slate-200 p-0"
                                                             >
-                                                                <CustomerTransactionDetails
-                                                                    row={item}
-                                                                />
+                                                                <CustomerTransactionDetails row={item} />
                                                             </td>
                                                         </tr>
                                                     )}
@@ -1882,7 +1538,7 @@ export default function CustomerDetailLedgerPage() {
 
                                     {/* Footer */}
                                     <tfoot>
-                                        <tr className="border-t-2 border-slate-200 bg-slate-50">
+                                        <tr className="border-t-2 border-slate-300 bg-slate-100/70">
                                             <td
                                                 colSpan={3}
                                                 className="px-5 py-4 text-sm font-bold text-slate-800"
@@ -1907,7 +1563,7 @@ export default function CustomerDetailLedgerPage() {
                             </div>
 
                             {/* Bottom summary */}
-                            <div className="flex flex-col justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 text-sm sm:flex-row sm:items-center">
+                            <div className="flex flex-col justify-between gap-2 border-t border-slate-200 bg-transparent px-5 py-4 text-sm sm:flex-row sm:items-center">
                                 <span className="text-slate-500">
                                     Customer:{" "}
                                     <strong className="text-slate-800">

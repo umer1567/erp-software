@@ -1,6 +1,5 @@
-
 import { NextResponse } from "next/server";
-import pool, { getTenantDb } from "@/lib/db";
+import { getTenantDb } from "@/lib/db";
 import { attachUserNames } from "@/lib/tenant";
 import { getCurrentUser } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
@@ -8,116 +7,57 @@ import { requirePermission } from "@/lib/permissions";
 export const dynamic = "force-dynamic";
 
 function permissionError(error) {
-    if (error.message === "UNAUTHORIZED") {
-        return NextResponse.json(
-            { success: false, message: "Please log in." },
-            { status: 401 }
-        );
-    }
-
-    if (error.message === "FORBIDDEN") {
-        return NextResponse.json(
-            { success: false, message: "You do not have permission." },
-            { status: 403 }
-        );
-    }
-
-    return null;
-}
-
-async function getNextPurchaseRequisitionNumber(
-    companyId,
-    tenantClient
-) {
-    const numericCompanyId = Number(companyId);
-
-    if (
-        !Number.isSafeInteger(numericCompanyId) ||
-        numericCompanyId <= 0
-    ) {
-        throw new Error(
-            "Invalid company ID for Purchase Requisition numbering."
-        );
-    }
-
-    const sequenceName =
-        `purchase_requisition_company_${numericCompanyId}_seq`;
-
-    // Create the company-specific sequence in central erp_system.
-    await pool.query(`
-        CREATE SEQUENCE IF NOT EXISTS public."${sequenceName}"
-        START WITH 1
-        INCREMENT BY 1
-    `);
-
-    for (let attempt = 0; attempt < 1000; attempt++) {
-        const result = await pool.query(
-            `
-            SELECT nextval($1::regclass)::TEXT AS sequence_value
-            `,
-            [`public.${sequenceName}`]
-        );
-
-        const sequenceValue = result.rows[0].sequence_value;
-
-        const transactionNumber =
-            `RQ${String(sequenceValue).padStart(6, "0")}`;
-
-        // Check all existing requisitions, including archived records.
-        const existing = await tenantClient.query(
-            `
-            SELECT 1
-            FROM purchase_requisitions
-            WHERE transaction_number = $1
-            LIMIT 1
-            `,
-            [transactionNumber]
-        );
-
-        if (existing.rowCount === 0) {
-            return transactionNumber;
-        }
-    }
-
-    throw new Error(
-        "Could not generate a unique Purchase Requisition number."
+  if (error.message === "UNAUTHORIZED") {
+    return NextResponse.json(
+      { success: false, message: "Please log in." },
+      { status: 401 },
     );
+  }
+
+  if (error.message === "FORBIDDEN") {
+    return NextResponse.json(
+      { success: false, message: "You do not have permission." },
+      { status: 403 },
+    );
+  }
+
+  return null;
 }
 
 export async function GET(request) {
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        await requirePermission(user, "purchase_requisitions", "view");
+    await requirePermission(user, "purchase_requisitions", "view");
 
-        if (!user.companyId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Company information is missing.",
-                },
-                { status: 400 }
-            );
-        }
+    if (!user.companyId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Company information is missing.",
+        },
+        { status: 400 },
+      );
+    }
 
-        const db = await getTenantDb(user);
-        const { searchParams } = new URL(request.url);
-        const id = searchParams.get("id");
+    const db = await getTenantDb(user);
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
 
-        /*
-         * Get a specific active requisition.
-         * Archived requisitions must only be accessed through Recycle Bin.
-         */
-        if (id) {
-            if (!/^\d+$/.test(id) || Number(id) <= 0) {
-                return NextResponse.json(
-                    { success: false, message: "Invalid requisition ID." },
-                    { status: 400 }
-                );
-            }
+    /*
+     * Get a specific active requisition.
+     * Archived requisitions must only be accessed through Recycle Bin.
+     */
+    if (id) {
+      if (!/^\d+$/.test(id) || Number(id) <= 0) {
+        return NextResponse.json(
+          { success: false, message: "Invalid requisition ID." },
+          { status: 400 },
+        );
+      }
 
-            const result = await db.query(
-                `
+      const result = await db.query(
+        `
                 SELECT
                     pr.*,
                     w.warehouse_name,
@@ -129,33 +69,33 @@ export async function GET(request) {
                   AND pr.company_id = $2
                   AND pr.deleted_at IS NULL
                 `,
-                [Number(id), user.companyId]
-            );
+        [Number(id), user.companyId],
+      );
 
-            if (!result.rows.length) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        message: "Requisition not found.",
-                    },
-                    { status: 404 }
-                );
-            }
+      if (!result.rows.length) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Requisition not found.",
+          },
+          { status: 404 },
+        );
+      }
 
-            const requisition = result.rows[0];
+      const requisition = result.rows[0];
 
-            await attachUserNames(requisition, {
-                created_by: "created_by_name",
-                updated_by: "updated_by_name",
-            });
+      await attachUserNames(requisition, {
+        created_by: "created_by_name",
+        updated_by: "updated_by_name",
+      });
 
-            /*
-             * Keep historical product information visible in the
-             * requisition detail, even if a product is later archived.
-             */
-            const [items, related, attachments] = await Promise.all([
-                db.query(
-                    `
+      /*
+       * Keep historical product information visible in the
+       * requisition detail, even if a product is later archived.
+       */
+      const [items, related, attachments] = await Promise.all([
+        db.query(
+          `
                     SELECT
                         ri.*,
                         p.sku,
@@ -166,53 +106,53 @@ export async function GET(request) {
                     WHERE ri.requisition_id = $1
                     ORDER BY ri.requisition_item_id
                     `,
-                    [Number(id)]
-                ),
+          [Number(id)],
+        ),
 
-                db.query(
-                    `
+        db.query(
+          `
                     SELECT *
                     FROM purchase_requisition_related_transactions
                     WHERE requisition_id = $1
                     ORDER BY related_transaction_id
                     `,
-                    [Number(id)]
-                ),
+          [Number(id)],
+        ),
 
-                db.query(
-                    `
+        db.query(
+          `
                     SELECT *
                     FROM purchase_requisition_attachments
                     WHERE requisition_id = $1
                     ORDER BY attachment_id
                     `,
-                    [Number(id)]
-                ),
-            ]);
+          [Number(id)],
+        ),
+      ]);
 
-            return NextResponse.json({
-                success: true,
-                requisition: {
-                    ...requisition,
-                    items: items.rows,
-                    relatedTransactions: related.rows,
-                    attachments: attachments.rows,
-                },
-            });
-        }
+      return NextResponse.json({
+        success: true,
+        requisition: {
+          ...requisition,
+          items: items.rows,
+          relatedTransactions: related.rows,
+          attachments: attachments.rows,
+        },
+      });
+    }
 
-        /*
-         * Main history list.
-         *
-         * An item is converted into an RFQ when an rfq_items record
-         * references its original requisition item.
-         *
-         * Keep partially converted requisitions visible.
-         * Hide a requisition only when ALL its items have RFQs.
-         * Requisitions without items remain visible.
-         */
-        const result = await db.query(
-            `
+    /*
+     * Main history list.
+     *
+     * An item is converted into an RFQ when an rfq_items record
+     * references its original requisition item.
+     *
+     * Keep partially converted requisitions visible.
+     * Hide a requisition only when ALL its items have RFQs.
+     * Requisitions without items remain visible.
+     */
+    const result = await db.query(
+      `
             WITH item_summary AS (
                 SELECT
                     ri.requisition_id,
@@ -227,22 +167,28 @@ export async function GET(request) {
 
                     COUNT(ri.requisition_item_id)
                     FILTER (
-                        WHERE EXISTS (
-                            SELECT 1
-                            FROM rfq_items rfi
-                            WHERE rfi.source_requisition_item_id =
-                                ri.requisition_item_id
-                        )
+                       WHERE EXISTS (
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE rfi.source_requisition_item_id =
+        ri.requisition_item_id
+      AND rf.deleted_at IS NULL
+)
                     )::INTEGER AS rfq_item_count,
 
                     COUNT(ri.requisition_item_id)
                     FILTER (
-                        WHERE NOT EXISTS (
-                            SELECT 1
-                            FROM rfq_items rfi
-                            WHERE rfi.source_requisition_item_id =
-                                ri.requisition_item_id
-                        )
+                       WHERE NOT EXISTS (
+    SELECT 1
+    FROM rfq_items rfi
+    INNER JOIN rfqs rf
+        ON rf.rfq_id = rfi.rfq_id
+    WHERE rfi.source_requisition_item_id =
+        ri.requisition_item_id
+      AND rf.deleted_at IS NULL
+)
                     )::INTEGER AS remaining_item_count
 
                 FROM purchase_requisition_items ri
@@ -321,154 +267,155 @@ export async function GET(request) {
                 pr.transaction_date DESC,
                 pr.requisition_id DESC
             `,
-            [user.companyId]
-        );
+      [user.companyId],
+    );
 
-        await attachUserNames(result.rows, {
-            created_by: "created_by_name",
-        });
+    await attachUserNames(result.rows, {
+      created_by: "created_by_name",
+    });
 
-        return NextResponse.json({
-            success: true,
-            requisitions: result.rows,
-        });
+    return NextResponse.json({
+      success: true,
+      requisitions: result.rows,
+    });
+  } catch (error) {
+    const response = permissionError(error);
 
-    } catch (error) {
-        const response = permissionError(error);
+    if (response) return response;
 
-        if (response) return response;
+    console.error("GET purchase requisitions:", error);
 
-        console.error("GET purchase requisitions:", error);
-
-        return NextResponse.json(
-            {
-                success: false,
-                message: "Failed to load requisitions.",
-            },
-            { status: 500 }
-        );
-    }
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to load requisitions.",
+      },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request) {
-    let client;
-    let transactionStarted = false;
+  let client;
+  let transactionStarted = false;
 
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        await requirePermission(user, "purchase_requisitions", "create");
+    await requirePermission(user, "purchase_requisitions", "create");
 
-        const body = await request.json();
+    const body = await request.json();
 
-        const {
-            transactionDate,
-            status = "DRAFT",
-            warehouseId,
-            department,
-            className,
-            project,
-            memo,
-            referenceNumber,
-            items = [],
-        } = body;
+    const {
+      transactionDate,
+      status = "DRAFT",
+      warehouseId,
+      department,
+      className,
+      project,
+      memo,
+      referenceNumber,
+      items = [],
+    } = body;
 
-        if (!user.companyId || !user.userId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Invalid user company or account.",
-                },
-                { status: 400 }
-            );
-        }
+    if (!user.companyId || !user.userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid user company or account.",
+        },
+        { status: 400 },
+      );
+    }
 
-        if (!transactionDate || !warehouseId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Date and location are required.",
-                },
-                { status: 400 }
-            );
-        }
+    if (!transactionDate || !warehouseId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Date and location are required.",
+        },
+        { status: 400 },
+      );
+    }
 
-        const allowedStatuses = [
-            "DRAFT",
-            "SUBMITTED",
-            "APPROVED",
-            "REJECTED",
-        ];
+    const allowedStatuses = ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED"];
 
-        if (!allowedStatuses.includes(status)) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Invalid requisition status.",
-                },
-                { status: 400 }
-            );
-        }
+    if (!allowedStatuses.includes(status)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid requisition status.",
+        },
+        { status: 400 },
+      );
+    }
 
-        if (!Array.isArray(items) || items.length === 0) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Add at least one item.",
-                },
-                { status: 400 }
-            );
-        }
+    if (!Array.isArray(items) || items.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Add at least one item.",
+        },
+        { status: 400 },
+      );
+    }
 
-        for (const item of items) {
-            if (
-                !item.productId ||
-                !Number.isFinite(Number(item.quantity)) ||
-                Number(item.quantity) <= 0
-            ) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        message:
-                            "Every line needs a product and a quantity greater than zero.",
-                    },
-                    { status: 400 }
-                );
-            }
-        }
+    for (const item of items) {
+      if (
+        !item.productId ||
+        !Number.isFinite(Number(item.quantity)) ||
+        Number(item.quantity) <= 0
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Every line needs a product and a quantity greater than zero.",
+          },
+          { status: 400 },
+        );
+      }
+    }
 
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
-        transactionStarted = true;
+    await client.query("BEGIN");
+    transactionStarted = true;
 
-        /*
-         * Archived warehouses cannot be selected for new requisitions.
-         */
-        const warehouse = await client.query(
-            `
+    /*
+     * Archived warehouses cannot be selected for new requisitions.
+     */
+    const warehouse = await client.query(
+      `
             SELECT warehouse_id
             FROM warehouses
             WHERE warehouse_id = $1
               AND is_active = TRUE
               AND deleted_at IS NULL
             `,
-            [warehouseId]
-        );
+      [warehouseId],
+    );
 
-        if (!warehouse.rows.length) {
-            throw new Error("Selected location is unavailable.");
-        }
+    if (!warehouse.rows.length) {
+      throw new Error("Selected location is unavailable.");
+    }
 
-                const transactionNumber =
-            await getNextPurchaseRequisitionNumber(
-                user.companyId,
-                client
-            );
+    const numberResult = await client.query(
+      `
+            SELECT
+                'RQ' || LPAD(
+                    nextval('purchase_requisition_number_seq')::TEXT,
+                    6,
+                    '0'
+                ) AS transaction_number
+            `,
+    );
 
-        const header = await client.query(
-            `
+    const transactionNumber = numberResult.rows[0].transaction_number;
+
+    const header = await client.query(
+      `
             INSERT INTO purchase_requisitions (
                 company_id,
                 transaction_number,
@@ -488,48 +435,48 @@ export async function POST(request) {
             )
             RETURNING *
             `,
-            [
-                user.companyId,
-                transactionNumber,
-                transactionDate,
-                status,
-                warehouseId,
-                department || null,
-                className || null,
-                project || null,
-                memo || null,
-                referenceNumber || null,
-                user.userId,
-            ]
-        );
+      [
+        user.companyId,
+        transactionNumber,
+        transactionDate,
+        status,
+        warehouseId,
+        department || null,
+        className || null,
+        project || null,
+        memo || null,
+        referenceNumber || null,
+        user.userId,
+      ],
+    );
 
-        const requisition = header.rows[0];
+    const requisition = header.rows[0];
 
-        for (const item of items) {
-            /*
-             * Archived products cannot be added to new requisitions.
-             */
-            const product = await client.query(
-                `
+    for (const item of items) {
+      /*
+       * Archived products cannot be added to new requisitions.
+       */
+      const product = await client.query(
+        `
                 SELECT product_id, product_name, unit
                 FROM products
                 WHERE product_id = $1
                   AND is_active = TRUE
                   AND deleted_at IS NULL
                 `,
-                [item.productId]
-            );
+        [item.productId],
+      );
 
-            if (!product.rows.length) {
-                throw new Error(
-                    `Invalid, inactive, or archived product: ${item.productId}`
-                );
-            }
+      if (!product.rows.length) {
+        throw new Error(
+          `Invalid, inactive, or archived product: ${item.productId}`,
+        );
+      }
 
-            const productData = product.rows[0];
+      const productData = product.rows[0];
 
-            await client.query(
-                `
+      await client.query(
+        `
                 INSERT INTO purchase_requisition_items (
                     requisition_id,
                     product_id,
@@ -541,63 +488,56 @@ export async function POST(request) {
                 )
                 VALUES ($1, $2, $3, $4, $5, $6, $7)
                 `,
-                [
-                    requisition.requisition_id,
-                    item.productId,
-                    item.description || productData.product_name,
-                    Number(item.itemBalance) || 0,
-                    item.uom || productData.unit || "PCS",
-                    Number(item.quantity),
-                    item.memo || null,
-                ]
-            );
-        }
-
-        await client.query("COMMIT");
-        transactionStarted = false;
-
-        return NextResponse.json(
-            {
-                success: true,
-                message: "Purchase requisition created successfully.",
-                requisition,
-            },
-            { status: 201 }
-        );
-
-    } catch (error) {
-        if (client && transactionStarted) {
-            try {
-                await client.query("ROLLBACK");
-            } catch (rollbackError) {
-                console.error(
-                    "Purchase requisition rollback failed:",
-                    rollbackError
-                );
-            }
-        }
-
-        const response = permissionError(error);
-
-        if (response) return response;
-
-        console.error("POST purchase requisition:", error);
-
-        const isClientError =
-            error.message === "Selected location is unavailable." ||
-            error.message.startsWith(
-                "Invalid, inactive, or archived product:"
-            );
-
-        return NextResponse.json(
-            {
-                success: false,
-                message: error.message || "Failed to create requisition.",
-            },
-            { status: isClientError ? 400 : 500 }
-        );
-
-    } finally {
-        if (client) client.release();
+        [
+          requisition.requisition_id,
+          item.productId,
+          item.description || productData.product_name,
+          Number(item.itemBalance) || 0,
+          item.uom || productData.unit || "PCS",
+          Number(item.quantity),
+          item.memo || null,
+        ],
+      );
     }
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Purchase requisition created successfully.",
+        requisition,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (client && transactionStarted) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        console.error("Purchase requisition rollback failed:", rollbackError);
+      }
+    }
+
+    const response = permissionError(error);
+
+    if (response) return response;
+
+    console.error("POST purchase requisition:", error);
+
+    const isClientError =
+      error.message === "Selected location is unavailable." ||
+      error.message.startsWith("Invalid, inactive, or archived product:");
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message || "Failed to create requisition.",
+      },
+      { status: isClientError ? 400 : 500 },
+    );
+  } finally {
+    if (client) client.release();
+  }
 }
