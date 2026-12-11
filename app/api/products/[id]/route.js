@@ -8,6 +8,158 @@ function normalizeBarcode(value) {
   return value == null ? "" : String(value).trim();
 }
 
+/* =========================================================
+   PRODUCT USAGE CHECK (used before a product is deleted)
+
+   A product counts as "in use" when it appears on any existing
+   transaction line. Lines that belong to a header that is already
+   in the Recycle Bin (deleted_at IS NOT NULL) are ignored, so a
+   product is not locked by a record that has been deleted.
+
+   Sub-products of the product are checked as well.
+========================================================= */
+
+const IN_USE_MESSAGE =
+  "This item cannot be deleted because it is being used in existing transactions. Please resolve the related records first.";
+
+// Sub-products that belong to the product being deleted ($1 = product id)
+const SUB_PRODUCTS =
+  "SELECT sub_product_id FROM sub_products WHERE product_id = $1";
+
+// Line tables whose header can be soft-deleted:
+// [line table, line key column, header table, header key column, product columns]
+const LINES_WITH_SOFT_DELETE_HEADER = [
+  [
+    "sales_quotation_items",
+    "quotation_id",
+    "sales_quotations",
+    "quotation_id",
+    ["product_id"],
+  ],
+  ["sales_order_items", "order_id", "sales_orders", "order_id", ["product_id"]],
+  [
+    "delivery_challan_items",
+    "delivery_challan_id",
+    "delivery_challans",
+    "delivery_challan_id",
+    ["product_id"],
+  ],
+  [
+    "sales_return_items",
+    "return_id",
+    "sales_returns",
+    "return_id",
+    ["product_id", "sub_product_id"],
+  ],
+  [
+    "purchase_requisition_items",
+    "requisition_id",
+    "purchase_requisitions",
+    "requisition_id",
+    ["product_id"],
+  ],
+  [
+    "purchase_quotation_items",
+    "purchase_quotation_id",
+    "purchase_quotations",
+    "purchase_quotation_id",
+    ["product_id"],
+  ],
+  [
+    "purchase_order_items",
+    "purchase_order_id",
+    "purchase_orders",
+    "purchase_order_id",
+    ["product_id"],
+  ],
+  [
+    "pending_item_receipt_items",
+    "pending_item_receipt_id",
+    "pending_item_receipts",
+    "pending_item_receipt_id",
+    ["product_id"],
+  ],
+  [
+    "item_receipt_items",
+    "item_receipt_id",
+    "item_receipts",
+    "item_receipt_id",
+    ["product_id"],
+  ],
+];
+
+// Tables that cannot be soft-deleted, so any row counts:
+// [table, product columns]
+const ALWAYS_COUNTED_TABLES = [
+  ["sales_invoice_items", ["product_id", "sub_product_id"]],
+  ["purchase_items", ["product_id"]],
+  ["purchase_return_items", ["product_id"]],
+  ["procurement_requisition_items", ["product_id"]],
+  ["rfq_items", ["product_id"]],
+  ["stock_adjustment_items", ["product_id"]],
+  ["stock_adjustments", ["product_id"]],
+  ["inventory_transactions", ["product_id", "sub_product_id"]],
+  ["assembly_build_components", ["product_id", "sub_product_id"]],
+  ["assembly_build_byproducts", ["product_id", "sub_product_id"]],
+  ["assembly_unbuild_components", ["product_id", "sub_product_id"]],
+  ["bom_revision_components", ["product_id", "sub_product_id"]],
+  ["assembly_builds", ["assembly_product_id", "assembly_sub_product_id"]],
+  ["assembly_unbuilds", ["assembly_product_id", "assembly_sub_product_id"]],
+  ["bill_of_materials", ["assembly_product_id", "assembly_sub_product_id"]],
+];
+
+function productCondition(columns, alias = "i") {
+  return columns
+    .map((column) =>
+      column.includes("sub_product")
+        ? `${alias}.${column} IN (${SUB_PRODUCTS})`
+        : `${alias}.${column} = $1`,
+    )
+    .join(" OR ");
+}
+
+// Table and column names above are fixed constants, never user input.
+const PRODUCT_IN_USE_SQL = `
+  SELECT (
+    ${[
+      ...LINES_WITH_SOFT_DELETE_HEADER.map(
+        ([line, lineKey, header, headerKey, columns]) => `
+    EXISTS (
+      SELECT 1 FROM ${line} i
+      JOIN ${header} h
+        ON h.${headerKey} = i.${lineKey}
+       AND h.deleted_at IS NULL
+      WHERE ${productCondition(columns)}
+    )`,
+      ),
+      ...ALWAYS_COUNTED_TABLES.map(
+        ([table, columns]) => `
+    EXISTS (
+      SELECT 1 FROM ${table} i
+      WHERE ${productCondition(columns)}
+    )`,
+      ),
+      `
+    EXISTS (
+      SELECT 1 FROM stock s
+      WHERE s.product_id = $1
+        AND s.quantity <> 0
+    )`,
+      `
+    EXISTS (
+      SELECT 1 FROM sub_product_stock ss
+      WHERE (${productCondition(["product_id", "sub_product_id"], "ss")})
+        AND ss.quantity <> 0
+    )`,
+    ].join("\n    OR ")}
+  ) AS in_use
+`;
+
+async function isProductInUse(db, productId) {
+  const result = await db.query(PRODUCT_IN_USE_SQL, [productId]);
+  return result.rows[0]?.in_use === true;
+}
+
 export async function PUT(request, { params }) {
   try {
     const tenant = await getTenantContext();
@@ -20,7 +172,7 @@ export async function PUT(request, { params }) {
     if (!Number.isInteger(productId) || productId <= 0) {
       return NextResponse.json(
         { success: false, message: "Invalid product ID." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -67,7 +219,7 @@ export async function PUT(request, { params }) {
           success: false,
           message: "SKU and product name are required.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -135,13 +287,13 @@ export async function PUT(request, { params }) {
         Number(minimumStock) || 0,
         isActive !== false,
         productId,
-      ]
+      ],
     );
 
     if (result.rows.length === 0) {
       return NextResponse.json(
         { success: false, message: "Product not found." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -162,7 +314,7 @@ export async function PUT(request, { params }) {
           success: false,
           message: "This SKU or barcode already exists.",
         },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -172,7 +324,7 @@ export async function PUT(request, { params }) {
           success: false,
           message: "Select valid accounting accounts.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -181,11 +333,10 @@ export async function PUT(request, { params }) {
         success: false,
         message: "Failed to update product.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
-
 
 export async function DELETE(request, { params }) {
   try {
@@ -193,6 +344,40 @@ export async function DELETE(request, { params }) {
     if (!tenant) return unauthorizedResponse();
 
     const { id } = await params;
+    const productId = Number(id);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return NextResponse.json(
+        { success: false, message: "Invalid product ID." },
+        { status: 400 },
+      );
+    }
+
+    // Block deletion when the product is used in an existing transaction.
+    // If the check itself fails, nothing is deleted.
+    let inUse;
+
+    try {
+      inUse = await isProductInUse(tenant.db, productId);
+    } catch (checkError) {
+      console.error("PRODUCT USAGE CHECK ERROR:", checkError);
+
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Could not verify whether this item is in use, so it was not deleted. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+
+    if (inUse) {
+      return NextResponse.json(
+        { success: false, message: IN_USE_MESSAGE },
+        { status: 409 },
+      );
+    }
 
     const result = await archiveAndSoftDelete(tenant, {
       moduleKey: "products",
@@ -202,7 +387,7 @@ export async function DELETE(request, { params }) {
     if (!result.success) {
       return NextResponse.json(
         { success: false, message: result.message },
-        { status: result.status }
+        { status: result.status },
       );
     }
 
@@ -217,8 +402,7 @@ export async function DELETE(request, { params }) {
 
     return NextResponse.json(
       { success: false, message: "Failed to archive product." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
-

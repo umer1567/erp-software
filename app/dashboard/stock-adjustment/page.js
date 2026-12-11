@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -62,7 +61,10 @@ function normalizePermissions(permission) {
     can_view: toBoolean(source.can_view ?? source.canView),
     can_create: toBoolean(source.can_create ?? source.canCreate),
     can_update: toBoolean(
-      source.can_update ?? source.can_edit ?? source.canUpdate ?? source.canEdit
+      source.can_update ??
+        source.can_edit ??
+        source.canUpdate ??
+        source.canEdit,
     ),
     can_delete: toBoolean(source.can_delete ?? source.canDelete),
   };
@@ -231,78 +233,56 @@ export default function StockAdjustmentPage() {
   }, []);
 
   // Load the signed-in user's permissions.
-  
-// Load the signed-in user's permissions.
-useEffect(() => {
-  let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-  async function loadPermission() {
-    setPermissionLoading(true);
-    setPermissionError("");
-    setPermission(deniedPermission);
+    async function loadPermission() {
+      setPermissionLoading(true);
+      setPermissionError("");
+      setPermission(deniedPermission);
 
-    try {
-      const response = await fetch(
-        `/api/permissions/current?permissionKey=${encodeURIComponent(
-          PERMISSION_KEY
-        )}`,
-        { cache: "no-store" }
-      );
-
-      const data = await readResponse(
-        response,
-        "Unable to verify your Stock Adjustment permissions."
-      );
-
-      if (cancelled) return;
-
-      // Support both array and object API response formats.
-      const permissionList = Array.isArray(data.permissions)
-        ? data.permissions
-        : Array.isArray(data)
-          ? data
-          : [];
-
-      const receivedPermission =
-        data.permission ||
-        permissionList.find(
-          (item) => item.permission_key === PERMISSION_KEY
-        ) ||
-        (data.permissions && !Array.isArray(data.permissions)
-          ? data.permissions
-          : null) ||
-        (data.permission_key === PERMISSION_KEY ? data : null);
-
-      if (!receivedPermission) {
-        throw new Error(
-          `The "${PERMISSION_KEY}" permission was not returned by the API.`
+      try {
+        const response = await fetch(
+          `/api/permissions/current?permissionKey=${encodeURIComponent(
+            PERMISSION_KEY,
+          )}`,
+          { cache: "no-store" },
         );
-      }
 
-      setPermission(normalizePermissions(receivedPermission));
-    } catch (error) {
-      console.error("Stock Adjustment permission error:", error);
-
-      if (!cancelled) {
-        setPermission(deniedPermission);
-        setPermissionError(
-          error.message || "Unable to verify your permissions."
+        const data = await readResponse(
+          response,
+          "Unable to verify your Stock Adjustment permissions.",
         );
-      }
-    } finally {
-      if (!cancelled) {
-        setPermissionLoading(false);
+
+        if (cancelled) return;
+
+        // Accept common API response shapes.
+        const rawPermission = data.permission ?? data.permissions ?? data;
+        const receivedPermission = Array.isArray(rawPermission)
+          ? rawPermission.find((p) => p.permission_key === PERMISSION_KEY) || {}
+          : rawPermission;
+
+        setPermission(normalizePermissions(receivedPermission));
+      } catch (error) {
+        if (!cancelled) {
+          setPermission(deniedPermission);
+          setPermissionError(
+            error.message || "Unable to verify your permissions.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setPermissionLoading(false);
+        }
       }
     }
-  }
 
-  loadPermission();
+    loadPermission();
 
-  return () => {
-    cancelled = true;
-  };
-}, []);
-
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Load product and warehouse data only when View is allowed.
   const fetchData = useCallback(
@@ -329,25 +309,23 @@ useEffect(() => {
         ]);
 
         if (!productsResponse.ok) {
-          throw new Error(
-            readError(productsData, "Unable to load products.")
-          );
+          throw new Error(readError(productsData, "Unable to load products."));
         }
 
         if (!warehousesResponse.ok) {
           throw new Error(
-            readError(warehousesData, "Unable to load warehouses.")
+            readError(warehousesData, "Unable to load warehouses."),
           );
         }
 
         setProducts(
-          Array.isArray(productsData.products) ? productsData.products : []
+          Array.isArray(productsData.products) ? productsData.products : [],
         );
 
         setWarehouses(
           Array.isArray(warehousesData.warehouses)
             ? warehousesData.warehouses
-            : []
+            : [],
         );
       } catch (error) {
         console.error("Stock adjustment data error:", error);
@@ -357,44 +335,43 @@ useEffect(() => {
         setRefreshing(false);
       }
     },
-    [canView, showMessage]
+    [canView, showMessage],
   );
 
   useEffect(() => {
-  if (permissionLoading || !canView) {
-    return;
-  }
-
-  let cancelled = false;
-
-  async function loadData() {
-    if (!cancelled) {
-      await fetchData();
+    if (permissionLoading || !canView) {
+      return;
     }
-  }
 
-  loadData();
+    let cancelled = false;
 
-  return () => {
-    cancelled = true;
-  };
-}, [permissionLoading, canView, fetchData]);
+    async function loadData() {
+      if (!cancelled) {
+        await fetchData();
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [permissionLoading, canView, fetchData]);
 
   const selectedWarehouse = useMemo(
     () =>
       warehouses.find(
-        (warehouse) =>
-          String(warehouse.warehouse_id) === String(warehouseId)
+        (warehouse) => String(warehouse.warehouse_id) === String(warehouseId),
       ),
-    [warehouses, warehouseId]
+    [warehouses, warehouseId],
   );
 
   const selectedProduct = useMemo(
     () =>
       products.find(
-        (product) => String(product.product_id) === String(productId)
+        (product) => String(product.product_id) === String(productId),
       ),
-    [products, productId]
+    [products, productId],
   );
 
   const filteredProducts = useMemo(() => {
@@ -416,9 +393,8 @@ useEffect(() => {
   }, [products, productSearch]);
 
   const totalQuantity = useMemo(
-    () =>
-      items.reduce((total, item) => total + Number(item.quantity || 0), 0),
-    [items]
+    () => items.reduce((total, item) => total + Number(item.quantity || 0), 0),
+    [items],
   );
 
   function addItem() {
@@ -442,7 +418,7 @@ useEffect(() => {
     }
 
     const product = products.find(
-      (item) => String(item.product_id) === String(productId)
+      (item) => String(item.product_id) === String(productId),
     );
 
     if (!product) {
@@ -452,7 +428,7 @@ useEffect(() => {
 
     setItems((currentItems) => {
       const existingIndex = currentItems.findIndex(
-        (item) => String(item.productId) === String(product.product_id)
+        (item) => String(item.productId) === String(product.product_id),
       );
 
       if (existingIndex !== -1) {
@@ -462,7 +438,7 @@ useEffect(() => {
                 ...item,
                 quantity: Number(item.quantity) + parsedQuantity,
               }
-            : item
+            : item,
         );
       }
 
@@ -492,8 +468,8 @@ useEffect(() => {
 
     setItems((currentItems) =>
       currentItems.filter(
-        (item) => String(item.productId) !== String(productToRemove)
-      )
+        (item) => String(item.productId) !== String(productToRemove),
+      ),
     );
 
     showMessage("Product removed from the adjustment list.", "success");
@@ -534,12 +510,11 @@ useEffect(() => {
     if (
       items.some(
         (item) =>
-          !Number.isFinite(Number(item.quantity)) ||
-          Number(item.quantity) <= 0
+          !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0,
       )
     ) {
       showMessage(
-        "Every product must have a valid quantity greater than zero."
+        "Every product must have a valid quantity greater than zero.",
       );
       return;
     }
@@ -566,14 +541,14 @@ useEffect(() => {
 
       if (!response.ok || data.success === false) {
         showMessage(
-          readError(data, "Stock adjustment failed. Please try again.")
+          readError(data, "Stock adjustment failed. Please try again."),
         );
         return;
       }
 
       showMessage(
         data.message || "Stock adjustment completed successfully.",
-        "success"
+        "success",
       );
 
       setWarehouseId("");
@@ -941,10 +916,7 @@ useEffect(() => {
                   </option>
 
                   {filteredProducts.map((product) => (
-                    <option
-                      key={product.product_id}
-                      value={product.product_id}
-                    >
+                    <option key={product.product_id} value={product.product_id}>
                       {product.sku ? `${product.sku} — ` : ""}
                       {product.product_name || "Unnamed product"}
                       {product.barcode ? ` (${product.barcode})` : ""}
@@ -1213,7 +1185,9 @@ useEffect(() => {
 
               <div>
                 <h2 className="font-bold text-slate-900 dark:text-white">
-                  {canCreate ? "Ready to save adjustment?" : "Adjustment review"}
+                  {canCreate
+                    ? "Ready to save adjustment?"
+                    : "Adjustment review"}
                 </h2>
                 <p className="mt-1 max-w-lg text-sm leading-6 text-slate-500 dark:text-slate-400">
                   {adjustmentType === "INCREASE"
@@ -1224,7 +1198,8 @@ useEffect(() => {
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                    {selectedWarehouse?.warehouse_name || "No warehouse selected"}
+                    {selectedWarehouse?.warehouse_name ||
+                      "No warehouse selected"}
                   </span>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -1283,7 +1258,10 @@ useEffect(() => {
           </div>
 
           <div className="flex items-start gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 text-xs leading-5 text-slate-500 dark:border-slate-800 dark:bg-slate-800/30 dark:text-slate-400 sm:px-7">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-indigo-500" />
+            <ShieldCheck
+              size={15}
+              className="mt-0.5 shrink-0 text-indigo-500"
+            />
             <p>
               Review all details before submitting. Stock movements should be
               supported by a valid business reason and reference when

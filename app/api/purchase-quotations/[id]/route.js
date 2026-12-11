@@ -1,10 +1,10 @@
-
 import { NextResponse } from "next/server";
 import { getTenantDb } from "@/lib/db";
 import { getCompanyProfile } from "@/lib/tenant";
 import { getCurrentUser } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
 import { archiveAndSoftDelete } from "@/lib/recycle-bin";
+import { getPurchaseDeleteBlock } from "@/lib/purchase-dependencies";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +56,7 @@ function apiError(error) {
     message = "One or more quotation values are invalid.";
   }
 
-  return NextResponse.json(
-    { success: false, message },
-    { status }
-  );
+  return NextResponse.json({ success: false, message }, { status });
 }
 
 async function getId(context) {
@@ -86,11 +83,7 @@ function positiveId(value, label) {
 function numberValue(value, label, allowZero = true) {
   const number = Number(value ?? 0);
 
-  if (
-    !Number.isFinite(number) ||
-    number < 0 ||
-    (!allowZero && number === 0)
-  ) {
+  if (!Number.isFinite(number) || number < 0 || (!allowZero && number === 0)) {
     throw validationError(`Invalid ${label}.`);
   }
 
@@ -105,13 +98,14 @@ function validDate(value) {
   const date = new Date(`${value}T00:00:00.000Z`);
 
   return (
-    !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
 
 function normalizeCurrency(value) {
-  const currency = String(value || "PKR").trim().toUpperCase();
+  const currency = String(value || "PKR")
+    .trim()
+    .toUpperCase();
 
   if (!/^[A-Z]{3}$/.test(currency)) {
     throw validationError("Invalid currency code.");
@@ -149,32 +143,28 @@ function calculateLine(item) {
 function calculateTotals(lines) {
   const subtotal = lines.reduce(
     (sum, line) =>
-      sum + Number(line.quantity) *
-        Number(line.unitPrice ?? line.unit_price),
-    0
+      sum + Number(line.quantity) * Number(line.unitPrice ?? line.unit_price),
+    0,
   );
 
   const discountTotal = lines.reduce(
-    (sum, line) =>
-      sum + Number(line.discountAmount ?? line.discount_amount),
-    0
+    (sum, line) => sum + Number(line.discountAmount ?? line.discount_amount),
+    0,
   );
 
   const taxTotal = lines.reduce(
-    (sum, line) =>
-      sum + Number(line.taxAmount ?? line.tax_amount),
-    0
+    (sum, line) => sum + Number(line.taxAmount ?? line.tax_amount),
+    0,
   );
 
   const grandTotal = lines.reduce(
-    (sum, line) =>
-      sum + Number(line.lineTotal ?? line.line_total),
-    0
+    (sum, line) => sum + Number(line.lineTotal ?? line.line_total),
+    0,
   );
 
   if (![subtotal, discountTotal, taxTotal, grandTotal].every(Number.isFinite)) {
     throw validationError(
-      "The quotation totals exceed the supported numeric range."
+      "The quotation totals exceed the supported numeric range.",
     );
   }
 
@@ -235,7 +225,7 @@ export async function GET(request, context) {
 
       LIMIT 1
       `,
-      [id, companyId]
+      [id, companyId],
     );
 
     if (!headerResult.rowCount) {
@@ -244,7 +234,7 @@ export async function GET(request, context) {
           success: false,
           message: "Purchase quotation not found.",
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -265,7 +255,7 @@ export async function GET(request, context) {
 
       ORDER BY i.purchase_quotation_item_id
       `,
-      [id]
+      [id],
     );
 
     const company = await getCompanyProfile(companyId);
@@ -332,7 +322,7 @@ export async function PATCH(request, context) {
         AND deleted_at IS NULL
       FOR UPDATE
       `,
-      [id, companyId]
+      [id, companyId],
     );
 
     if (!currentResult.rowCount) {
@@ -376,7 +366,7 @@ export async function PATCH(request, context) {
 
     if (validUntil && validUntil < quotationDate) {
       throw validationError(
-        "The validity date cannot be earlier than the quotation date."
+        "The validity date cannot be earlier than the quotation date.",
       );
     }
 
@@ -387,14 +377,12 @@ export async function PATCH(request, context) {
     const exchangeRate = numberValue(
       body.exchangeRate ?? current.exchange_rate ?? 1,
       "exchange rate",
-      false
+      false,
     );
 
     const currencyCode = isRfqQuotation
       ? normalizeCurrency(current.currency_code)
-      : normalizeCurrency(
-          body.currencyCode ?? current.currency_code ?? "PKR"
-        );
+      : normalizeCurrency(body.currencyCode ?? current.currency_code ?? "PKR");
 
     const termsConditions =
       body.termsConditions !== undefined
@@ -409,17 +397,14 @@ export async function PATCH(request, context) {
     let supplierId = Number(current.supplier_id);
 
     if (body.supplierId !== undefined) {
-      const requestedSupplierId = positiveId(
-        body.supplierId,
-        "supplier"
-      );
+      const requestedSupplierId = positiveId(body.supplierId, "supplier");
 
       if (
         isRfqQuotation &&
         requestedSupplierId !== Number(current.supplier_id)
       ) {
         throw validationError(
-          "The supplier of an RFQ-origin quotation cannot be changed."
+          "The supplier of an RFQ-origin quotation cannot be changed.",
         );
       }
 
@@ -436,12 +421,12 @@ export async function PATCH(request, context) {
         AND deleted_at IS NULL
       FOR SHARE
       `,
-      [supplierId]
+      [supplierId],
     );
 
     if (!supplierResult.rowCount) {
       throw validationError(
-        "Selected supplier is inactive, archived, or unavailable."
+        "Selected supplier is inactive, archived, or unavailable.",
       );
     }
 
@@ -453,12 +438,12 @@ export async function PATCH(request, context) {
       ORDER BY purchase_quotation_item_id
       FOR UPDATE
       `,
-      [id]
+      [id],
     );
 
     if (!existingItemsResult.rowCount) {
       throw validationError(
-        "This quotation has no items. Add at least one item."
+        "This quotation has no items. Add at least one item.",
       );
     }
 
@@ -466,9 +451,7 @@ export async function PATCH(request, context) {
 
     if (body.items !== undefined) {
       if (!Array.isArray(body.items) || !body.items.length) {
-        throw validationError(
-          "A quotation must contain at least one item."
-        );
+        throw validationError("A quotation must contain at least one item.");
       }
 
       if (isRfqQuotation) {
@@ -476,34 +459,31 @@ export async function PATCH(request, context) {
           existingItemsResult.rows.map((item) => [
             Number(item.purchase_quotation_item_id),
             item,
-          ])
+          ]),
         );
 
         const submittedIds = body.items.map((item) =>
           Number(
-            item.purchaseQuotationItemId ??
-              item.purchase_quotation_item_id
-          )
+            item.purchaseQuotationItemId ?? item.purchase_quotation_item_id,
+          ),
         );
 
         if (
           submittedIds.some(
             (itemId) =>
-              !Number.isSafeInteger(itemId) ||
-              !existingById.has(itemId)
+              !Number.isSafeInteger(itemId) || !existingById.has(itemId),
           ) ||
           new Set(submittedIds).size !== submittedIds.length ||
           submittedIds.length !== existingById.size
         ) {
           throw validationError(
-            "RFQ-origin quotation items cannot be added or removed. You can update the imported quantities and prices."
+            "RFQ-origin quotation items cannot be added or removed. You can update the imported quantities and prices.",
           );
         }
 
         lines = body.items.map((item) => {
           const itemId = Number(
-            item.purchaseQuotationItemId ??
-              item.purchase_quotation_item_id
+            item.purchaseQuotationItemId ?? item.purchase_quotation_item_id,
           );
 
           const existingItem = existingById.get(itemId);
@@ -511,17 +491,17 @@ export async function PATCH(request, context) {
 
           const unitPrice = numberValue(
             getItemValue(item, "unitPrice", "unit_price"),
-            "unit price"
+            "unit price",
           );
 
           const discountAmount = numberValue(
             getItemValue(item, "discountAmount", "discount_amount"),
-            "discount amount"
+            "discount amount",
           );
 
           const taxRate = numberValue(
             getItemValue(item, "taxRate", "tax_rate"),
-            "tax rate"
+            "tax rate",
           );
 
           if (taxRate > 100) {
@@ -569,7 +549,7 @@ export async function PATCH(request, context) {
               line.remarks,
               line.itemId,
               id,
-            ]
+            ],
           );
         }
       } else {
@@ -578,13 +558,11 @@ export async function PATCH(request, context) {
         const selections = body.items.map((item) => {
           const productId = positiveId(
             getItemValue(item, "productId", "product_id"),
-            "product"
+            "product",
           );
 
           if (seen.has(productId)) {
-            throw validationError(
-              "A product cannot appear more than once."
-            );
+            throw validationError("A product cannot appear more than once.");
           }
 
           seen.add(productId);
@@ -593,17 +571,17 @@ export async function PATCH(request, context) {
 
           const unitPrice = numberValue(
             getItemValue(item, "unitPrice", "unit_price"),
-            "unit price"
+            "unit price",
           );
 
           const discountAmount = numberValue(
             getItemValue(item, "discountAmount", "discount_amount"),
-            "discount amount"
+            "discount amount",
           );
 
           const taxRate = numberValue(
             getItemValue(item, "taxRate", "tax_rate"),
-            "tax rate"
+            "tax rate",
           );
 
           if (taxRate > 100) {
@@ -644,12 +622,12 @@ export async function PATCH(request, context) {
             AND deleted_at IS NULL
           FOR UPDATE
           `,
-          [productIds]
+          [productIds],
         );
 
         if (productResult.rows.length !== productIds.length) {
           throw validationError(
-            "One or more products are inactive, archived, or unavailable."
+            "One or more products are inactive, archived, or unavailable.",
           );
         }
 
@@ -657,7 +635,7 @@ export async function PATCH(request, context) {
           productResult.rows.map((product) => [
             Number(product.product_id),
             product,
-          ])
+          ]),
         );
 
         lines = selections.map((selection) => {
@@ -666,8 +644,7 @@ export async function PATCH(request, context) {
           return calculateLine({
             ...selection,
             rfqItemId: null,
-            itemDescription:
-              product.description || product.product_name,
+            itemDescription: product.description || product.product_name,
             uom: product.uom,
           });
         });
@@ -677,7 +654,7 @@ export async function PATCH(request, context) {
           DELETE FROM purchase_quotation_items
           WHERE purchase_quotation_id = $1
           `,
-          [id]
+          [id],
         );
 
         for (const line of lines) {
@@ -714,7 +691,7 @@ export async function PATCH(request, context) {
               line.taxAmount,
               line.lineTotal,
               line.remarks,
-            ]
+            ],
           );
         }
       }
@@ -723,17 +700,11 @@ export async function PATCH(request, context) {
     }
 
     if (!lines.length) {
-      throw validationError(
-        "A quotation must contain at least one item."
-      );
+      throw validationError("A quotation must contain at least one item.");
     }
 
-    const {
-      subtotal,
-      discountTotal,
-      taxTotal,
-      grandTotal,
-    } = calculateTotals(lines);
+    const { subtotal, discountTotal, taxTotal, grandTotal } =
+      calculateTotals(lines);
 
     await client.query(
       `
@@ -774,7 +745,7 @@ export async function PATCH(request, context) {
         userId,
         id,
         companyId,
-      ]
+      ],
     );
 
     await client.query("COMMIT");
@@ -830,35 +801,27 @@ export async function DELETE(request, context) {
             return {
               allowed: false,
               status: 409,
-              message:
-                "Only DRAFT purchase quotations can be archived.",
+              message: "Only DRAFT purchase quotations can be archived.",
             };
           }
 
-          const purchaseOrderResult = await client.query(
-            `
-            SELECT purchase_order_id
-            FROM purchase_orders
-            WHERE
-              company_id = $1
-              AND purchase_quotation_id = $2
-            LIMIT 1
-            `,
-            [companyId, id]
+          const dependentMessage = await getPurchaseDeleteBlock(
+            client,
+            "purchase_quotation",
+            record.purchase_quotation_id ?? id,
           );
 
-          if (purchaseOrderResult.rowCount) {
+          if (dependentMessage) {
             return {
               allowed: false,
               status: 409,
-              message:
-                "This purchase quotation cannot be archived because a Purchase Order has already been created from it.",
+              message: dependentMessage,
             };
           }
 
           return { allowed: true };
         },
-      }
+      },
     );
 
     if (!result.success) {
@@ -867,7 +830,7 @@ export async function DELETE(request, context) {
           success: false,
           message: result.message || "Unable to archive purchase quotation.",
         },
-        { status: result.status || 400 }
+        { status: result.status || 400 },
       );
     }
 

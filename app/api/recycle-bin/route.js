@@ -166,30 +166,6 @@ async function authorizeRecycleBin() {
     }
 }
 
-
-/**
- * Only a genuine central system ADMIN gets cross-company visibility.
- * A company-level ADMIN must remain restricted to their own company.
- */
-async function isGlobalSystemAdmin(roleId) {
-    const result = await pool.query(
-        `
-        SELECT role_id
-        FROM public.roles
-        WHERE role_id = $1
-          AND company_id IS NULL
-          AND is_system_role = TRUE
-          AND UPPER(role_name) = 'ADMIN'
-        LIMIT 1
-        `,
-        [roleId]
-    );
-
-    return result.rows.length > 0;
-}
-
-
-
 /* -------------------------------------------------------------------------- */
 /* Query helpers                                                              */
 /* -------------------------------------------------------------------------- */
@@ -214,7 +190,6 @@ function matchesSearch(record, search) {
         record.module_key,
         record.source_table,
         record.source_record_id,
-        record.deleted_by_name,
         record.deletion_reason,
     ].some((value) =>
         String(value ?? "").toLowerCase().includes(search)
@@ -244,7 +219,6 @@ function sortArchiveRecords(records) {
 /* Tenant archive records                                                     */
 /* -------------------------------------------------------------------------- */
 
-
 async function getTenantArchiveRecords(
     tenant,
     companyId,
@@ -252,10 +226,6 @@ async function getTenantArchiveRecords(
 ) {
     if (moduleKey && CENTRAL_MODULES.has(moduleKey)) {
         return [];
-    }
-
-    if (!tenant?.db || typeof tenant.db.query !== "function") {
-        throw new Error("Company database connection is unavailable.");
     }
 
     const values = [companyId];
@@ -266,7 +236,6 @@ async function getTenantArchiveRecords(
         moduleCondition = `AND module_key = $${values.length}`;
     }
 
-    // Module archive records are stored in the current company database.
     const result = await tenant.db.query(
         `
         SELECT
@@ -287,56 +256,22 @@ async function getTenantArchiveRecords(
         values
     );
 
-    // User accounts remain central, so resolve their names separately.
-    const deletedByIds = [
-        ...new Set(
-            result.rows
-                .map((record) => Number(record.deleted_by))
-                .filter((id) => Number.isSafeInteger(id) && id > 0)
-        ),
-    ];
-
-    const userNames = new Map();
-
-    if (deletedByIds.length > 0) {
-        const usersResult = await pool.query(
-            `
-            SELECT user_id, full_name
-            FROM public.users
-            WHERE user_id = ANY($1::int[])
-            `,
-            [deletedByIds]
-        );
-
-        for (const user of usersResult.rows) {
-            userNames.set(Number(user.user_id), user.full_name);
-        }
-    }
-
     return result.rows.map((record) => ({
         ...record,
         recycle_bin_id: Number(record.recycle_bin_id),
         company_id: Number(record.company_id),
         source_record_id: String(record.source_record_id),
-        deleted_by: record.deleted_by
-            ? Number(record.deleted_by)
-            : null,
-        deleted_by_name: record.deleted_by
-            ? userNames.get(Number(record.deleted_by)) || null
-            : null,
         archive_source: "tenant",
     }));
 }
+
 /* -------------------------------------------------------------------------- */
 /* Central company membership archive records                                 */
 /* -------------------------------------------------------------------------- */
 
-
-
 async function getCentralMembershipRecords(
     companyId,
-    moduleKey,
-    globalAdmin = false
+    moduleKey
 ) {
     if (
         moduleKey &&
@@ -345,44 +280,23 @@ async function getCentralMembershipRecords(
         return [];
     }
 
-    const values = [];
-    const conditions = [];
-
-    if (!globalAdmin) {
-        values.push(companyId);
-        conditions.push(`r.company_id = $${values.length}`);
-    }
-
-    if (moduleKey) {
-        values.push(moduleKey);
-        conditions.push(`r.module_key = $${values.length}`);
-    }
-
-    const whereClause = conditions.length
-        ? `WHERE ${conditions.join(" AND ")}`
-        : "";
-
     const result = await pool.query(
         `
         SELECT
-            r.recycle_bin_id,
-            r.company_id,
-            r.user_id,
-            r.module_key,
-            r.source_table,
-            r.record_label,
-            r.deleted_by,
-            COALESCE(u.full_name, u.username, 'Unknown')
-                AS deleted_by_name,
-            r.deleted_at,
-            r.deletion_reason
-        FROM public.user_company_recycle_bin_items r
-        LEFT JOIN public.users u
-            ON u.user_id = r.deleted_by
-        ${whereClause}
-        ORDER BY r.deleted_at DESC, r.recycle_bin_id DESC
+            recycle_bin_id,
+            company_id,
+            user_id,
+            module_key,
+            source_table,
+            record_label,
+            deleted_by,
+            deleted_at,
+            deletion_reason
+        FROM public.user_company_recycle_bin_items
+        WHERE company_id = $1
+        ORDER BY deleted_at DESC, recycle_bin_id DESC
         `,
-        values
+        [companyId]
     );
 
     return result.rows.map((record) => {
@@ -402,18 +316,15 @@ async function getCentralMembershipRecords(
             company_id: Number(record.company_id),
             module_key: record.module_key,
             source_table: record.source_table,
-            source_record_id:
-                `${record.user_id}:${record.company_id}`,
+            source_record_id: `${record.user_id}:${record.company_id}`,
             record_label: record.record_label,
             deleted_by: record.deleted_by,
-            deleted_by_name: record.deleted_by_name,
             deleted_at: record.deleted_at,
             deletion_reason: record.deletion_reason,
             archive_source: "central",
         };
     });
 }
-
 
 /* -------------------------------------------------------------------------- */
 /* Central role archive records                                               */
@@ -428,19 +339,16 @@ async function getCentralRoleRecords(companyId, moduleKey) {
     const result = await pool.query(
         `
         SELECT
-            r.recycle_bin_id,
-            r.company_id,
-            r.role_id,
-            r.record_label,
-            r.deleted_by,
-            u.full_name AS deleted_by_name,
-            r.deleted_at,
-            r.deletion_reason
-        FROM public.role_recycle_bin_items r
-        LEFT JOIN public.users u
-            ON u.user_id = r.deleted_by
-        WHERE r.company_id = $1
-        ORDER BY r.deleted_at DESC, r.recycle_bin_id DESC
+            recycle_bin_id,
+            company_id,
+            role_id,
+            record_label,
+            deleted_by,
+            deleted_at,
+            deletion_reason
+        FROM public.role_recycle_bin_items
+        WHERE company_id = $1
+        ORDER BY deleted_at DESC, recycle_bin_id DESC
         `,
         [companyId]
     );
@@ -464,13 +372,13 @@ async function getCentralRoleRecords(companyId, moduleKey) {
             source_record_id: String(record.role_id),
             record_label: record.record_label,
             deleted_by: record.deleted_by,
-            deleted_by_name: record.deleted_by_name || null,
             deleted_at: record.deleted_at,
             deletion_reason: record.deletion_reason,
             archive_source: "central",
         };
     });
 }
+
 /* -------------------------------------------------------------------------- */
 /* GET /api/recycle-bin                                                       */
 /* -------------------------------------------------------------------------- */
@@ -482,12 +390,6 @@ export async function GET(request) {
         if (response) return response;
 
         const companyId = Number(tenant.companyId);
-
-        const roleId = Number(
-    tenant.user?.roleId ?? tenant.user?.role_id
-);
-
-const globalAdmin = await isGlobalSystemAdmin(roleId);
 
         if (!Number.isSafeInteger(companyId) || companyId <= 0) {
             return errorResponse(
@@ -546,10 +448,9 @@ const globalAdmin = await isGlobalSystemAdmin(roleId);
                 moduleKey
             ),
             getCentralMembershipRecords(
-    companyId,
-    moduleKey,
-    globalAdmin
-),
+                companyId,
+                moduleKey
+            ),
             getCentralRoleRecords(
                 companyId,
                 moduleKey

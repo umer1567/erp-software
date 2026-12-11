@@ -117,21 +117,6 @@ function getProductLabel(product) {
   return sku ? `${sku} - ${name}` : name;
 }
 
-function statusClass(status) {
-  switch (status) {
-    case "Approved":
-      return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300";
-    case "Rejected":
-      return "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300";
-    case "Expired":
-      return "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300";
-    case "Converted":
-      return "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300";
-    default:
-      return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
-  }
-}
-
 function toBoolean(value) {
   return (
     value === true ||
@@ -228,7 +213,7 @@ function parseColumns(raw, columns) {
   }
 
   const visible = Object.fromEntries(
-    columns.map(({ key }) => [key, parsed[key] !== false])
+    columns.map(({ key }) => [key, parsed[key] !== false]),
   );
 
   if (!columns.some(({ key }) => visible[key])) {
@@ -242,7 +227,7 @@ function useColumnVisibility(storageKey, columns) {
   const raw = useSyncExternalStore(
     subscribeColumns,
     () => readColumns(storageKey),
-    () => ""
+    () => "",
   );
 
   const visible = useMemo(() => parseColumns(raw, columns), [raw, columns]);
@@ -251,7 +236,7 @@ function useColumnVisibility(storageKey, columns) {
 
   const minWidth = columns.reduce(
     (total, column) => total + (visible[column.key] ? column.width : 0),
-    0
+    0,
   );
 
   const toggle = useCallback(
@@ -264,13 +249,13 @@ function useColumnVisibility(storageKey, columns) {
 
       writeColumns(storageKey, { ...current, [key]: !current[key] });
     },
-    [storageKey, columns]
+    [storageKey, columns],
   );
 
   const showAll = useCallback(() => {
     writeColumns(
       storageKey,
-      Object.fromEntries(columns.map(({ key }) => [key, true]))
+      Object.fromEntries(columns.map(({ key }) => [key, true])),
     );
   }, [storageKey, columns]);
 
@@ -294,21 +279,111 @@ function Icon({ name, className = "h-5 w-5" }) {
   };
 
   const paths = {
-    plus: <><path d="M12 5v14M5 12h14" /></>,
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></>,
-    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
-    edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></>,
-    print: <><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></>,
-    back: <><path d="m15 18-6-6 6-6" /><path d="M9 12h12" /></>,
-    copy: <><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
-    trash: <><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" /></>,
-    refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" /></>,
-    close: <><path d="m18 6-12 12M6 6l12 12" /></>,
-    package: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></>,
-    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    chevron: <><path d="m6 9 6 6 6-6" /></>,
+    plus: (
+      <>
+        <path d="M12 5v14M5 12h14" />
+      </>
+    ),
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </>
+    ),
+    file: (
+      <>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8M8 17h8" />
+      </>
+    ),
+    eye: (
+      <>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    edit: (
+      <>
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </>
+    ),
+    print: (
+      <>
+        <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+        <path d="M6 14h12v8H6z" />
+      </>
+    ),
+    back: (
+      <>
+        <path d="m15 18-6-6 6-6" />
+        <path d="M9 12h12" />
+      </>
+    ),
+    copy: (
+      <>
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+      </>
+    ),
+    trash: (
+      <>
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+      </>
+    ),
+    refresh: (
+      <>
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" />
+      </>
+    ),
+    close: (
+      <>
+        <path d="m18 6-12 12M6 6l12 12" />
+      </>
+    ),
+    package: (
+      <>
+        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+        <path d="M3 8v9l9 5 9-5V8M12 13v9" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+    chevron: (
+      <>
+        <path d="m6 9 6 6 6-6" />
+      </>
+    ),
+    check: <path d="m5 12 4 4L19 6" />,
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    wallet: (
+      <>
+        <rect x="3" y="5" width="18" height="15" rx="2" />
+        <path d="M3 9h18M16 14h.01M7 5V3h10v2" />
+      </>
+    ),
+    info: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </>
+    ),
   };
 
   return <svg {...common}>{paths[name] || paths.file}</svg>;
@@ -318,48 +393,121 @@ function Icon({ name, className = "h-5 w-5" }) {
    SHARED UI
 ========================================================= */
 
+const inputClass =
+  "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:ring-blue-400/10";
+
+const labelClass =
+  "mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200";
+
+const buttonPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+
+const buttonSecondary =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700";
+
 function Field({ label, children, className = "" }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="mb-1.5 block text-sm font-semibold text-slate-600 dark:text-slate-300">
-        {label}
-      </span>
+      <span className={labelClass}>{label}</span>
       {children}
     </label>
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500";
-
-const buttonPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50";
-
-const buttonSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
-
-function SummaryCard({ label, value, description, accent = "emerald" }) {
-  const accents = {
-    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-    violet: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+function SectionHeading({ number, title, subtitle, tone = "blue", right }) {
+  const tones = {
+    blue: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+    indigo:
+      "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+    emerald:
+      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
-        {label}
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold ${
+            tones[tone] || tones.blue
+          }`}
+        >
+          {number}
+        </span>
+        <div>
+          <h3 className="font-bold text-slate-900 dark:text-white">{title}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {subtitle}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      {right}
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const value = status || "Draft";
+
+  let colors =
+    "bg-slate-100 text-slate-700 ring-slate-600/20 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-500/30";
+
+  if (value === "Approved") {
+    colors =
+      "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/30";
+  } else if (value === "Rejected") {
+    colors =
+      "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-500/30";
+  } else if (value === "Expired") {
+    colors =
+      "bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30";
+  } else if (value === "Converted") {
+    colors =
+      "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-500/30";
+  }
+
+  return (
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${colors}`}
+    >
+      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
+      {value}
+    </span>
+  );
+}
+
+function SummaryCard({ label, value, description, icon = "file", accent }) {
+  const tiles = {
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300",
+    green:
+      "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300",
+    purple:
+      "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300",
+  };
+
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          {label}
+        </p>
+
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+            tiles[accent] || tiles.blue
+          }`}
+        >
+          <Icon name={icon} className="h-5 w-5" />
+        </span>
+      </div>
+
+      <p className="mt-4 break-words text-2xl font-black tracking-tight text-slate-900 dark:text-white">
         {value}
-      </div>
+      </p>
 
-      <div
-        className={`mt-3 inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${accents[accent]}`}
-      >
+      <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
         {description}
-      </div>
+      </p>
     </div>
   );
 }
@@ -396,42 +544,36 @@ function ColumnsMenu({ columns, state }) {
         onClick={() => setOpen((previous) => !previous)}
         aria-expanded={open}
         aria-label="Choose visible columns"
-        className={buttonSecondary}
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
         <Icon name="eye" className="h-4 w-4" />
         Columns
-        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
           {state.visibleCount}/{columns.length}
         </span>
         <Icon
           name="chevron"
-          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 transition ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-[100] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-slate-900">
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-            <div>
-              <p className="text-sm font-bold text-slate-800 dark:text-white">
-                Table Columns
-              </p>
-
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {state.visibleCount} of {columns.length} visible
-              </p>
-            </div>
+        <div className="absolute right-0 top-full z-[100] mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center justify-between px-2 pb-2 pt-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Show columns
+            </p>
 
             <button
               type="button"
               onClick={state.showAll}
-              className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+              className="text-xs font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200"
             >
-              Show All
+              Show all
             </button>
           </div>
 
-          <div className="max-h-64 space-y-1 overflow-y-auto overscroll-contain pr-1">
+          <div className="max-h-72 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
             {columns.map((column) => {
               const checked = Boolean(state.visible[column.key]);
               const isLastVisible = checked && state.visibleCount === 1;
@@ -445,9 +587,9 @@ function ColumnsMenu({ columns, state }) {
                       ? "At least one column must stay visible"
                       : undefined
                   }
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                  className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-slate-700 dark:text-slate-200 ${
                     isLastVisible
-                      ? "cursor-default bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20"
+                      ? "cursor-default bg-blue-50 dark:bg-blue-500/10"
                       : "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -457,18 +599,10 @@ function ColumnsMenu({ columns, state }) {
                     onChange={() => {
                       if (!isLastVisible) state.toggle(column.key);
                     }}
-                    className="h-4 w-4 cursor-pointer accent-blue-600"
+                    className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-blue-600"
                   />
 
-                  <span
-                    className={`font-medium ${
-                      isLastVisible
-                        ? "text-blue-700 dark:text-blue-400"
-                        : "text-slate-700 dark:text-slate-200"
-                    }`}
-                  >
-                    {column.label}
-                  </span>
+                  {column.label}
                 </label>
               );
             })}
@@ -511,11 +645,11 @@ export default function SalesQuotationsPage() {
   // Column visibility (must stay above the early returns below)
   const historyCols = useColumnVisibility(
     "sales-quotations.history-columns",
-    QUOTATION_HISTORY_COLUMNS
+    QUOTATION_HISTORY_COLUMNS,
   );
   const lineCols = useColumnVisibility(
     "sales-quotations.line-columns",
-    QUOTATION_LINE_COLUMNS
+    QUOTATION_LINE_COLUMNS,
   );
 
   // ---------------------------------------------------------
@@ -572,7 +706,7 @@ export default function SalesQuotationsPage() {
           (permission) =>
             String(permission.permission_key || "")
               .trim()
-              .toLowerCase() === "sales_quotations"
+              .toLowerCase() === "sales_quotations",
         );
 
         if (active && !requestController.signal.aborted) {
@@ -599,7 +733,7 @@ export default function SalesQuotationsPage() {
           });
 
           setPermissionsError(
-            permissionError.message || "Unable to verify your permissions."
+            permissionError.message || "Unable to verify your permissions.",
           );
         }
       } finally {
@@ -616,7 +750,10 @@ export default function SalesQuotationsPage() {
       loadUserPermissions();
     }
 
-    window.addEventListener("erp-permissions-updated", handlePermissionsUpdated);
+    window.addEventListener(
+      "erp-permissions-updated",
+      handlePermissionsUpdated,
+    );
 
     return () => {
       active = false;
@@ -627,7 +764,7 @@ export default function SalesQuotationsPage() {
 
       window.removeEventListener(
         "erp-permissions-updated",
-        handlePermissionsUpdated
+        handlePermissionsUpdated,
       );
     };
   }, []);
@@ -722,10 +859,12 @@ export default function SalesQuotationsPage() {
     const productRows = productData.products || [];
     const warehouseRows = warehouseData.warehouses || warehouseData.data || [];
 
-    setCustomers(customerRows.filter((customer) => customer.is_active !== false));
+    setCustomers(
+      customerRows.filter((customer) => customer.is_active !== false),
+    );
     setProducts(productRows.filter((product) => product.is_active !== false));
     setWarehouses(
-      warehouseRows.filter((warehouse) => warehouse.is_active !== false)
+      warehouseRows.filter((warehouse) => warehouse.is_active !== false),
     );
   }, []);
 
@@ -808,7 +947,7 @@ export default function SalesQuotationsPage() {
 
         if (!quotationResponse.ok || !quotationData.success) {
           throw new Error(
-            quotationData.message || "Unable to load quotations."
+            quotationData.message || "Unable to load quotations.",
           );
         }
 
@@ -822,7 +961,7 @@ export default function SalesQuotationsPage() {
 
         if (!warehouseResponse.ok || !warehouseData.success) {
           throw new Error(
-            warehouseData.message || "Unable to load warehouses."
+            warehouseData.message || "Unable to load warehouses.",
           );
         }
 
@@ -832,21 +971,21 @@ export default function SalesQuotationsPage() {
 
         setCustomers(
           (customerData.customers || []).filter(
-            (customer) => customer.is_active !== false
-          )
+            (customer) => customer.is_active !== false,
+          ),
         );
 
         setProducts(
           (productData.products || []).filter(
-            (product) => product.is_active !== false
-          )
+            (product) => product.is_active !== false,
+          ),
         );
 
         const warehouseRows =
           warehouseData.warehouses || warehouseData.data || [];
 
         setWarehouses(
-          warehouseRows.filter((warehouse) => warehouse.is_active !== false)
+          warehouseRows.filter((warehouse) => warehouse.is_active !== false),
         );
       } catch (loadError) {
         if (!cancelled) {
@@ -881,14 +1020,14 @@ export default function SalesQuotationsPage() {
     setForm((previous) => ({
       ...previous,
       items: previous.items.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, [field]: value } : item
+        itemIndex === index ? { ...item, [field]: value } : item,
       ),
     }));
   }
 
   function selectProduct(index, productId) {
     const product = products.find(
-      (item) => String(getProductId(item)) === String(productId)
+      (item) => String(getProductId(item)) === String(productId),
     );
 
     if (!product) {
@@ -908,7 +1047,7 @@ export default function SalesQuotationsPage() {
               uom: getProductUnit(product),
               unitPrice: getProductPrice(product),
             }
-          : item
+          : item,
       ),
     }));
   }
@@ -930,7 +1069,9 @@ export default function SalesQuotationsPage() {
   }
 
   function findProductByInput(text, exactOnly = false) {
-    const query = String(text || "").trim().toLowerCase();
+    const query = String(text || "")
+      .trim()
+      .toLowerCase();
     if (!query) return null;
 
     const exact = products.find((product) =>
@@ -939,7 +1080,7 @@ export default function SalesQuotationsPage() {
         product.sku,
         product.barcode,
         getProductName(product),
-      ].some((value) => String(value || "").toLowerCase() === query)
+      ].some((value) => String(value || "").toLowerCase() === query),
     );
 
     if (exact || exactOnly) return exact || null;
@@ -947,8 +1088,10 @@ export default function SalesQuotationsPage() {
     // Otherwise accept a partial match only if exactly one product matches
     const matches = products.filter((product) =>
       [product.sku, product.barcode, getProductName(product)].some((value) =>
-        String(value || "").toLowerCase().includes(query)
-      )
+        String(value || "")
+          .toLowerCase()
+          .includes(query),
+      ),
     );
 
     return matches.length === 1 ? matches[0] : null;
@@ -1149,6 +1292,34 @@ export default function SalesQuotationsPage() {
   }
 
   // ---------------------------------------------------------
+  // EDIT FROM THE HISTORY LIST (loads the full quotation first)
+  // ---------------------------------------------------------
+
+  async function openEditFromList(quotation) {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/sales-quotations/${quotation.quotation_id}`,
+        { cache: "no-store" },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load quotation.");
+      }
+
+      editQuotation(data.quotation);
+    } catch (editError) {
+      setError(editError.message || "Unable to edit quotation.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ---------------------------------------------------------
   // SAVE QUOTATION
   // ---------------------------------------------------------
 
@@ -1159,7 +1330,7 @@ export default function SalesQuotationsPage() {
       setError(
         form.quotationId
           ? "You do not have permission to update quotations."
-          : "You do not have permission to create quotations."
+          : "You do not have permission to create quotations.",
       );
       return;
     }
@@ -1215,7 +1386,7 @@ export default function SalesQuotationsPage() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
-        }
+        },
       );
 
       const data = await response.json();
@@ -1433,9 +1604,9 @@ export default function SalesQuotationsPage() {
             color: #475569;
           }
 
-          #quotation-report .text-emerald-600,
-          #quotation-report .text-emerald-700 {
-            color: #047857;
+          #quotation-report .text-blue-600,
+          #quotation-report .text-blue-700 {
+            color: #1d4ed8;
           }
 
           #quotation-report .text-white {
@@ -1542,12 +1713,12 @@ export default function SalesQuotationsPage() {
         .length,
 
       approved: quotations.filter(
-        (quotation) => quotation.status === "Approved"
+        (quotation) => quotation.status === "Approved",
       ).length,
 
       value: quotations.reduce(
         (sum, quotation) => sum + Number(quotation.gross_amount || 0),
-        0
+        0,
       ),
     };
   }, [quotations]);
@@ -1558,13 +1729,13 @@ export default function SalesQuotationsPage() {
 
   if (permissionsLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-slate-950">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
             <Icon name="shield" className="h-7 w-7" />
           </div>
 
-          <h2 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+          <h2 className="mt-5 text-lg font-extrabold text-slate-900 dark:text-white">
             Checking Permissions
           </h2>
 
@@ -1573,7 +1744,7 @@ export default function SalesQuotationsPage() {
           </p>
 
           <div className="mx-auto mt-5 h-1.5 w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-            <div className="h-full w-1/2 animate-pulse rounded-full bg-emerald-600" />
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-blue-600" />
           </div>
         </div>
       </main>
@@ -1586,23 +1757,23 @@ export default function SalesQuotationsPage() {
 
   if (!canView) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 dark:bg-slate-950">
-        <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-slate-950">
+        <div className="w-full max-w-lg rounded-3xl border border-red-200 bg-white p-8 text-center shadow-xl dark:border-red-900/60 dark:bg-slate-900">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400">
             <Icon name="shield" className="h-8 w-8" />
           </div>
 
-          <h1 className="mt-5 text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="mt-5 text-2xl font-black text-slate-900 dark:text-white">
             Access Denied
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
             You do not have permission to view the Sales Quotations module.
             Please contact your administrator if you need access.
           </p>
 
           {permissionsError && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-left text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
               {permissionsError}
             </div>
           )}
@@ -1623,47 +1794,132 @@ export default function SalesQuotationsPage() {
   const hc = historyCols.visible;
   const lc = lineCols.visible;
 
+  const historyThClass =
+    "whitespace-nowrap px-5 py-4 text-left font-bold text-slate-500 dark:text-slate-300";
+
+  const lineThClass =
+    "whitespace-nowrap px-3 py-3 font-bold text-slate-500 dark:text-slate-300";
+
+  const formTabs = [
+    ["lines", "Transaction Lines"],
+    ["terms", "Terms & Conditions"],
+    ["related", "Related Transactions"],
+    ["system", "System Information"],
+    ["attachment", "Attachment"],
+  ];
+
   // ---------------------------------------------------------
   // MAIN PAGE
   // ---------------------------------------------------------
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 dark:bg-slate-950 dark:text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
-        {/* PAGE HEADER */}
+    <main className="sales-quotations-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+      <style jsx global>{`
+        .sales-quotations-page {
+          background:
+            radial-gradient(
+              circle at 0% 0%,
+              rgba(219, 234, 254, 0.6),
+              transparent 28rem
+            ),
+            #f0f8fd;
+        }
 
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
+        html[data-theme="dark"] .sales-quotations-page {
+          background:
+            radial-gradient(
+              circle at 0% 0%,
+              rgba(30, 64, 175, 0.14),
+              transparent 28rem
+            ),
+            #020617;
+          color: #e2e8f0;
+          color-scheme: dark;
+        }
+
+        .sales-quotations-page * {
+          box-sizing: border-box;
+        }
+
+        .sales-quotations-page button {
+          transition:
+            background-color 160ms ease,
+            box-shadow 160ms ease,
+            transform 160ms ease;
+        }
+
+        .sales-quotations-page button:not(:disabled):active {
+          transform: translateY(1px);
+        }
+
+        .sales-quotations-page input,
+        .sales-quotations-page select,
+        .sales-quotations-page textarea {
+          color: #1e293b;
+          background-color: #fff;
+        }
+
+        html[data-theme="dark"] .sales-quotations-page input,
+        html[data-theme="dark"] .sales-quotations-page select,
+        html[data-theme="dark"] .sales-quotations-page textarea {
+          color: #f1f5f9;
+          background-color: #1e293b;
+          border-color: #475569;
+          color-scheme: dark;
+        }
+
+        html[data-theme="dark"] .sales-quotations-page input::placeholder,
+        html[data-theme="dark"] .sales-quotations-page textarea::placeholder {
+          color: #94a3b8;
+        }
+
+        .sales-quotations-page input:focus,
+        .sales-quotations-page select:focus,
+        .sales-quotations-page textarea:focus {
+          outline: none;
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .sales-quotations-page table {
+          border-collapse: separate;
+          border-spacing: 0;
+        }
+
+        .sales-quotations-page th {
+          white-space: nowrap;
+        }
+      `}</style>
+
+      {/* PAGE HEADER (the create / edit form has its own header card) */}
+
+      {view === "list" && (
+        <div className="erp-gradient-header flex flex-col justify-between gap-5 sm:flex-row sm:items-center print:hidden">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/60 dark:text-blue-300">
+              <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
               Sales Management
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight">
-              {view === "list"
-                ? "Sales Quotations"
-                : view === "form"
-                  ? form.quotationId
-                    ? "Edit Quotation"
-                    : "Create Quotation"
-                  : "Quotation Details"}
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              {view === "list" ? "Sales Quotations" : "Quotation Details"}
             </h1>
 
-            <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 sm:text-base">
               Manage customer quotations, transaction lines, terms, and
               printable reports.
             </p>
           </div>
 
           {view === "list" ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={reload}
                 disabled={loading}
                 className={buttonSecondary}
               >
-                <Icon name="refresh" />
+                <Icon name="refresh" className="h-4 w-4" />
                 Refresh
               </button>
 
@@ -1673,7 +1929,7 @@ export default function SalesQuotationsPage() {
                   onClick={createQuotation}
                   className={buttonPrimary}
                 >
-                  <Icon name="plus" />
+                  <Icon name="plus" className="h-4 w-4" />
                   Create Quotation
                 </button>
               )}
@@ -1688,1190 +1944,396 @@ export default function SalesQuotationsPage() {
               }}
               className={buttonSecondary}
             >
-              <Icon name="back" />
+              <Icon name="back" className="h-4 w-4" />
               Back to History
             </button>
           )}
         </div>
+      )}
 
-        {/* ERROR MESSAGE */}
+      {/* ERROR MESSAGE */}
 
-        {error && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
-            <span>{error}</span>
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/70">
+            <Icon name="info" className="h-4 w-4" />
+          </span>
 
-            <button
-              type="button"
-              onClick={() => setError("")}
-              aria-label="Dismiss error"
-            >
-              <Icon name="close" className="h-4 w-4" />
-            </button>
-          </div>
-        )}
+          <div className="min-w-0 flex-1 pt-1">{error}</div>
 
-        {/* SUCCESS MESSAGE */}
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="rounded-lg p-1 hover:bg-red-100 dark:hover:bg-red-900/60"
+            aria-label="Dismiss error"
+          >
+            <Icon name="close" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
-        {notice && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 print:hidden">
-            {notice}
-          </div>
-        )}
+      {/* SUCCESS MESSAGE */}
 
-        {/* ================================================= */}
-        {/* QUOTATION HISTORY */}
-        {/* ================================================= */}
+      {notice && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 print:hidden"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/70">
+            <Icon name="check" className="h-4 w-4" />
+          </span>
 
-        {view === "list" && (
-          <>
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <SummaryCard
-                label="Total Quotations"
-                value={counts.total}
-                description="Matching records"
-                accent="emerald"
-              />
+          <div className="min-w-0 flex-1 pt-1">{notice}</div>
 
-              <SummaryCard
-                label="Draft Quotations"
-                value={counts.draft}
-                description="Awaiting processing"
-                accent="blue"
-              />
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="rounded-lg p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
+            aria-label="Dismiss message"
+          >
+            <Icon name="close" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
-              <SummaryCard
-                label="Approved Quotations"
-                value={counts.approved}
-                description="Approved records"
-                accent="violet"
-              />
+      {/* ================================================= */}
+      {/* QUOTATION HISTORY */}
+      {/* ================================================= */}
 
-              <SummaryCard
-                label="Quotation Value"
-                value={`Rs ${money(counts.value)}`}
-                description="Current filtered results"
-                accent="emerald"
-              />
-            </section>
+      {view === "list" && (
+        <>
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SummaryCard
+              label="Total Quotations"
+              value={counts.total}
+              description="Matching records"
+              icon="file"
+              accent="blue"
+            />
 
-            {/* No overflow-hidden here, so the Columns dropdown is never clipped */}
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-              <div className="flex flex-col gap-4 rounded-t-2xl border-b border-slate-200 p-5 dark:border-slate-800 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <h2 className="text-lg font-bold">Quotation History</h2>
+            <SummaryCard
+              label="Draft Quotations"
+              value={counts.draft}
+              description="Awaiting processing"
+              icon="clock"
+              accent="purple"
+            />
 
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    View, edit, copy, and print saved quotations.
-                  </p>
-                </div>
+            <SummaryCard
+              label="Approved Quotations"
+              value={counts.approved}
+              description="Approved records"
+              icon="check"
+              accent="green"
+            />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="relative">
-                    <Icon
-                      name="search"
-                      className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                    />
+            <SummaryCard
+              label="Quotation Value"
+              value={`Rs ${money(counts.value)}`}
+              description="Current filtered results"
+              icon="wallet"
+              accent="blue"
+            />
+          </section>
 
-                    <input
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search quotation or customer..."
-                      className={`${inputClass} pl-9 sm:w-72`}
-                    />
-                  </div>
+          {/* No overflow-hidden here, so the Columns dropdown is never clipped */}
+          <section className="rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-col justify-between gap-3 rounded-t-3xl border-b border-slate-100 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:px-6">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Quotation History
+                </h2>
 
-                  <select
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                    className={inputClass}
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="Draft">Draft</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                    <option value="Expired">Expired</option>
-                    <option value="Converted">Converted</option>
-                  </select>
-
-                  <ColumnsMenu
-                    columns={QUOTATION_HISTORY_COLUMNS}
-                    state={historyCols}
-                  />
-                </div>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  View, edit, copy, and print saved quotations.
+                </p>
               </div>
 
-              {loading ? (
-                <div className="p-12 text-center text-sm text-slate-500">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex w-fit items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="h-2 w-2 rounded-full bg-blue-500" />
+                  {quotations.length} records
+                </span>
+
+                <ColumnsMenu
+                  columns={QUOTATION_HISTORY_COLUMNS}
+                  state={historyCols}
+                />
+              </div>
+            </div>
+
+            {/* Filters */}
+            <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:px-6">
+              <div className="relative flex-1">
+                <Icon
+                  name="search"
+                  className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                />
+
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search quotation or customer..."
+                  className={`${inputClass} pl-9`}
+                />
+              </div>
+
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+                className={`${inputClass} sm:w-[200px]`}
+              >
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Expired">Expired</option>
+                <option value="Converted">Converted</option>
+              </select>
+            </div>
+
+            {loading ? (
+              <div className="flex flex-col items-center justify-center gap-3 p-16">
+                <div className="h-9 w-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-400" />
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   Loading quotations...
+                </p>
+              </div>
+            ) : quotations.length === 0 ? (
+              <div className="px-6 py-16 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <Icon name="file" className="h-7 w-7" />
                 </div>
-              ) : quotations.length === 0 ? (
-                <div className="px-6 py-16 text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-                    <Icon name="file" className="h-8 w-8" />
-                  </div>
 
-                  <h3 className="mt-4 text-lg font-bold">
-                    No quotations found
-                  </h3>
+                <p className="mt-4 font-bold text-slate-800 dark:text-slate-100">
+                  No quotations found
+                </p>
 
-                  <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
-                    Create your first quotation, or change the search and
-                    status filters.
-                  </p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Create your first quotation, or change the search and status
+                  filters.
+                </p>
 
-                  {canCreate && (
-                    <button
-                      type="button"
-                      onClick={createQuotation}
-                      className={`${buttonPrimary} mt-5`}
-                    >
-                      <Icon name="plus" />
-                      Create Quotation
-                    </button>
-                  )}
-                </div>
-              ) : (
-                /* The scrollbar appears only when the visible columns are
-                   wider than the container. */
-                <div className="w-full overflow-x-auto [scrollbar-width:thin]">
-                  <table
-                    style={{ minWidth: `${historyCols.minWidth}px` }}
-                    className="w-full text-left text-sm"
+                {canCreate && (
+                  <button
+                    type="button"
+                    onClick={createQuotation}
+                    className={`${buttonPrimary} mt-4`}
                   >
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:bg-slate-900/70 dark:text-slate-400">
-                      <tr>
+                    <Icon name="plus" className="h-4 w-4" />
+                    Create Quotation
+                  </button>
+                )}
+              </div>
+            ) : (
+              /* The scrollbar appears only when the visible columns are
+                 wider than the container. */
+              <div className="w-full overflow-x-auto [scrollbar-width:thin]">
+                <table
+                  style={{ minWidth: `${historyCols.minWidth}px` }}
+                  className="w-full text-sm"
+                >
+                  <thead className="bg-slate-50 dark:bg-slate-800">
+                    <tr>
+                      {hc.quotation_number && (
+                        <th className={historyThClass}>Transaction Number</th>
+                      )}
+
+                      {hc.customer && (
+                        <th className={historyThClass}>Customer</th>
+                      )}
+
+                      {hc.quotation_date && (
+                        <th className={historyThClass}>Quotation Date</th>
+                      )}
+
+                      {hc.expiry_date && (
+                        <th className={historyThClass}>Expiry Date</th>
+                      )}
+
+                      {hc.gross_amount && (
+                        <th className={`${historyThClass} !text-right`}>
+                          Gross Amount
+                        </th>
+                      )}
+
+                      {hc.status && <th className={historyThClass}>Status</th>}
+
+                      {hc.actions && (
+                        <th className={`${historyThClass} !text-center`}>
+                          Actions
+                        </th>
+                      )}
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {quotations.map((quotation) => (
+                      <tr
+                        key={quotation.quotation_id}
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                      >
                         {hc.quotation_number && (
-                          <th className="whitespace-nowrap px-5 py-4">
-                            Transaction Number
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                viewQuotation(quotation.quotation_id)
+                              }
+                              className="font-extrabold text-blue-700 hover:text-blue-900 hover:underline dark:text-blue-300 dark:hover:text-blue-200"
+                            >
+                              {quotation.quotation_number}
+                            </button>
+                          </td>
                         )}
 
                         {hc.customer && (
-                          <th className="whitespace-nowrap px-5 py-4">
-                            Customer
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4">
+                            <p className="font-semibold text-slate-800 dark:text-slate-100">
+                              {quotation.customer_name || "No customer"}
+                            </p>
+
+                            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                              {quotation.warehouse_name || "No warehouse"}
+                            </p>
+                          </td>
                         )}
 
                         {hc.quotation_date && (
-                          <th className="whitespace-nowrap px-5 py-4">
-                            Quotation Date
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4 text-slate-600 dark:text-slate-300">
+                            {dateDisplay(quotation.quotation_date)}
+                          </td>
                         )}
 
                         {hc.expiry_date && (
-                          <th className="whitespace-nowrap px-5 py-4">
-                            Expiry Date
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4 text-slate-600 dark:text-slate-300">
+                            {dateDisplay(quotation.expiry_date)}
+                          </td>
                         )}
 
                         {hc.gross_amount && (
-                          <th className="whitespace-nowrap px-5 py-4 text-right">
-                            Gross Amount
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4 text-right font-bold text-slate-900 dark:text-white">
+                            Rs {money(quotation.gross_amount)}
+                          </td>
                         )}
 
                         {hc.status && (
-                          <th className="whitespace-nowrap px-5 py-4">
-                            Status
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4">
+                            <StatusBadge status={quotation.status} />
+                          </td>
                         )}
 
                         {hc.actions && (
-                          <th className="whitespace-nowrap px-5 py-4 text-right">
-                            Actions
-                          </th>
+                          <td className="whitespace-nowrap px-5 py-4">
+                            <div className="flex items-center justify-center gap-2">
+                              {canView && (
+                                <button
+                                  type="button"
+                                  title="View quotation"
+                                  onClick={() =>
+                                    viewQuotation(quotation.quotation_id)
+                                  }
+                                  className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                                >
+                                  View
+                                </button>
+                              )}
+
+                              {canUpdate &&
+                                quotation.status !== "Converted" && (
+                                  <button
+                                    type="button"
+                                    title="Edit quotation"
+                                    onClick={() => openEditFromList(quotation)}
+                                    className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
+                                  >
+                                    Edit
+                                  </button>
+                                )}
+
+                              {canView && (
+                                <button
+                                  type="button"
+                                  title="Open report"
+                                  onClick={() =>
+                                    viewQuotation(quotation.quotation_id)
+                                  }
+                                  className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                >
+                                  Report
+                                </button>
+                              )}
+                            </div>
+                          </td>
                         )}
                       </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {quotations.map((quotation) => (
-                        <tr
-                          key={quotation.quotation_id}
-                          className="transition hover:bg-slate-50 dark:hover:bg-slate-900/60"
-                        >
-                          {hc.quotation_number && (
-                            <td className="whitespace-nowrap px-5 py-4">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  viewQuotation(quotation.quotation_id)
-                                }
-                                className="font-bold text-emerald-700 hover:underline dark:text-emerald-400"
-                              >
-                                {quotation.quotation_number}
-                              </button>
-                            </td>
-                          )}
-
-                          {hc.customer && (
-                            <td className="px-5 py-4">
-                              <div className="font-semibold">
-                                {quotation.customer_name || "No customer"}
-                              </div>
-
-                              <div className="mt-1 text-xs text-slate-500">
-                                {quotation.warehouse_name || "No warehouse"}
-                              </div>
-                            </td>
-                          )}
-
-                          {hc.quotation_date && (
-                            <td className="whitespace-nowrap px-5 py-4 text-slate-600 dark:text-slate-300">
-                              {dateDisplay(quotation.quotation_date)}
-                            </td>
-                          )}
-
-                          {hc.expiry_date && (
-                            <td className="whitespace-nowrap px-5 py-4 text-slate-600 dark:text-slate-300">
-                              {dateDisplay(quotation.expiry_date)}
-                            </td>
-                          )}
-
-                          {hc.gross_amount && (
-                            <td className="whitespace-nowrap px-5 py-4 text-right font-bold">
-                              Rs {money(quotation.gross_amount)}
-                            </td>
-                          )}
-
-                          {hc.status && (
-                            <td className="whitespace-nowrap px-5 py-4">
-                              <span
-                                className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${statusClass(quotation.status)}`}
-                              >
-                                {quotation.status}
-                              </span>
-                            </td>
-                          )}
-
-                          {hc.actions && (
-                            <td className="whitespace-nowrap px-5 py-4">
-                              <div className="flex justify-end gap-1">
-                                {canView && (
-                                  <button
-                                    type="button"
-                                    title="View quotation"
-                                    onClick={() =>
-                                      viewQuotation(quotation.quotation_id)
-                                    }
-                                    className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/30"
-                                  >
-                                    <Icon name="eye" className="h-4 w-4" />
-                                  </button>
-                                )}
-
-                                {canUpdate &&
-                                  quotation.status !== "Converted" && (
-                                    <button
-                                      type="button"
-                                      title="Edit quotation"
-                                      onClick={async () => {
-                                        setLoading(true);
-                                        setError("");
-
-                                        try {
-                                          const response = await fetch(
-                                            `/api/sales-quotations/${quotation.quotation_id}`,
-                                            { cache: "no-store" }
-                                          );
-
-                                          const data = await response.json();
-
-                                          if (!response.ok || !data.success) {
-                                            throw new Error(
-                                              data.message ||
-                                                "Unable to load quotation."
-                                            );
-                                          }
-
-                                          editQuotation(data.quotation);
-                                        } catch (editError) {
-                                          setError(
-                                            editError.message ||
-                                              "Unable to edit quotation."
-                                          );
-                                        } finally {
-                                          setLoading(false);
-                                        }
-                                      }}
-                                      className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30"
-                                    >
-                                      <Icon name="edit" className="h-4 w-4" />
-                                    </button>
-                                  )}
-
-                                {canView && (
-                                  <button
-                                    type="button"
-                                    title="Open report"
-                                    onClick={() =>
-                                      viewQuotation(quotation.quotation_id)
-                                    }
-                                    className="rounded-lg p-2 text-slate-500 hover:bg-violet-50 hover:text-violet-600 dark:hover:bg-violet-900/30"
-                                  >
-                                    <Icon name="print" className="h-4 w-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2 rounded-b-2xl border-t border-slate-200 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
-                <span>Showing {quotations.length} quotation(s)</span>
-
-                <span>Amounts are displayed in PKR.</span>
-              </div>
-            </section>
-          </>
-        )}
-
-        {/* ================================================= */}
-        {/* CREATE / EDIT FORM */}
-        {/* ================================================= */}
-
-        {view === "form" && (
-          <form
-            onSubmit={saveQuotation}
-            onKeyDown={(event) => {
-              // Pressing Enter inside a text field must never save the quotation
-              if (event.key === "Enter" && event.target.tagName === "INPUT") {
-                event.preventDefault();
-              }
-            }}
-            className="space-y-6 print:hidden"
-          >
-            {/* QUOTATION INFORMATION */}
-
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-6">
-              <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="text-lg font-bold">Quotation Information</h2>
-
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Enter the customer, dates, and transaction details.
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-900/20">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    Transaction Number
-                  </div>
-
-                  <div className="mt-1 font-bold text-emerald-800 dark:text-emerald-300">
-                    {form.quotationNumber || "Generated on save"}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                <Field label="Quotation Date *">
-                  <input
-                    type="date"
-                    required
-                    value={form.quotationDate}
-                    onChange={(event) =>
-                      updateForm("quotationDate", event.target.value)
-                    }
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Quotation End Date">
-                  <input
-                    type="date"
-                    min={form.quotationDate}
-                    value={form.expiryDate}
-                    onChange={(event) =>
-                      updateForm("expiryDate", event.target.value)
-                    }
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Status">
-                  <select
-                    value={form.status}
-                    onChange={(event) =>
-                      updateForm("status", event.target.value)
-                    }
-                    className={inputClass}
-                  >
-                    <option value="Draft">Draft</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                    <option value="Expired">Expired</option>
-                  </select>
-                </Field>
-
-                <Field label="Customer *">
-                  <select
-                    required
-                    value={form.customerId}
-                    onChange={(event) =>
-                      updateForm("customerId", event.target.value)
-                    }
-                    className={inputClass}
-                  >
-                    <option value="">Select customer</option>
-
-                    {customers.map((customer) => (
-                      <option
-                        key={customer.customer_id}
-                        value={customer.customer_id}
-                      >
-                        {customer.customer_name}
-                      </option>
                     ))}
-                  </select>
-                </Field>
-
-                <Field label="From Location / Warehouse">
-                  <select
-                    value={form.warehouseId}
-                    onChange={(event) =>
-                      updateForm("warehouseId", event.target.value)
-                    }
-                    className={inputClass}
-                  >
-                    <option value="">Select warehouse</option>
-
-                    {warehouses.map((warehouse) => (
-                      <option
-                        key={warehouse.warehouse_id}
-                        value={warehouse.warehouse_id}
-                      >
-                        {warehouse.warehouse_name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-
-                <Field label="Payment Term">
-                  <input
-                    value={form.paymentTerm}
-                    onChange={(event) =>
-                      updateForm("paymentTerm", event.target.value)
-                    }
-                    placeholder="e.g. Net 30, Net 90"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Department">
-                  <input
-                    value={form.department}
-                    onChange={(event) =>
-                      updateForm("department", event.target.value)
-                    }
-                    placeholder="Department"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Project">
-                  <input
-                    value={form.project}
-                    onChange={(event) =>
-                      updateForm("project", event.target.value)
-                    }
-                    placeholder="Project name"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Class">
-                  <input
-                    value={form.quotationClass}
-                    onChange={(event) =>
-                      updateForm("quotationClass", event.target.value)
-                    }
-                    placeholder="Class"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Sales Representative">
-                  <input
-                    value={form.salesRep}
-                    onChange={(event) =>
-                      updateForm("salesRep", event.target.value)
-                    }
-                    placeholder="Sales representative"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Memo" className="sm:col-span-2 xl:col-span-2">
-                  <input
-                    value={form.memo}
-                    onChange={(event) => updateForm("memo", event.target.value)}
-                    placeholder="Additional quotation notes"
-                    className={inputClass}
-                  />
-                </Field>
+                  </tbody>
+                </table>
               </div>
-            </section>
+            )}
 
-            {/* FORM TABS
-                (no overflow-hidden, so the Columns dropdown is never clipped) */}
+            <div className="flex flex-col justify-between gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400 sm:flex-row sm:items-center sm:px-6">
+              <span>Showing {quotations.length} quotation(s)</span>
 
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-              <div className="flex flex-wrap gap-2 rounded-t-2xl border-b border-slate-200 p-3 dark:border-slate-800">
-                {[
-                  ["lines", "Transaction Lines"],
-                  ["terms", "Terms & Conditions"],
-                  ["related", "Related Transactions"],
-                  ["system", "System Information"],
-                  ["attachment", "Attachment"],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setActiveTab(key)}
-                    className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-                      activeTab === key
-                        ? "bg-emerald-600 text-white"
-                        : "text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <span>Amounts are displayed in PKR.</span>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* ================================================= */}
+      {/* CREATE / EDIT FORM */}
+      {/* ================================================= */}
+
+      {view === "form" && (
+        <form
+          onSubmit={saveQuotation}
+          onKeyDown={(event) => {
+            // Pressing Enter inside a text field must never save the quotation
+            if (event.key === "Enter" && event.target.tagName === "INPUT") {
+              event.preventDefault();
+            }
+          }}
+          className="space-y-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7 print:hidden"
+        >
+          {/* HEADER CARD */}
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                <Icon
+                  name={form.quotationId ? "edit" : "file"}
+                  className="h-6 w-6"
+                />
               </div>
 
-              {/* TRANSACTION LINES */}
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  {form.quotationId ? "Edit Quotation" : "Create Quotation"}
+                </h2>
 
-              {activeTab === "lines" && (
-                <>
-                  <div className="p-5 pb-0">
-                    <h3 className="font-bold">Transaction Lines</h3>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Enter the quotation details and add your transaction lines.
+                </p>
+              </div>
+            </div>
 
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                      Type or scan a product, then press Enter or click Add.
-                    </p>
-                  </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  Transaction No.
+                </span>
+                <span className="text-slate-900 dark:text-white">
+                  {form.quotationNumber || "Generated on save"}
+                </span>
+              </span>
 
-                  {/* QUICK ADD BAR */}
-                  <div className="mx-5 mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(220px,2.2fr)_repeat(3,minmax(90px,1fr))_minmax(110px,1fr)_auto] lg:items-end">
-                      <div className="col-span-2 lg:col-span-1">
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Product
-                        </span>
-                        <input
-                          ref={quickInputRef}
-                          list="quick-product-list"
-                          value={quick.search}
-                          onChange={(event) =>
-                            handleQuickProductChange(event.target.value)
-                          }
-                          onKeyDown={handleQuickKeyDown}
-                          placeholder="Search or scan SKU, barcode or name..."
-                          autoComplete="off"
-                          className={inputClass}
-                        />
-
-                        <datalist id="quick-product-list">
-                          {products.map((product) => (
-                            <option
-                              key={getProductId(product)}
-                              value={getProductLabel(product)}
-                            />
-                          ))}
-                        </datalist>
-                      </div>
-
-                      <div>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Quantity
-                        </span>
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          value={quick.quantity}
-                          onChange={(event) =>
-                            setQuickField("quantity", event.target.value)
-                          }
-                          onKeyDown={handleQuickKeyDown}
-                          className={inputClass}
-                        />
-                      </div>
-
-                      <div>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Unit Price
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={quick.unitPrice}
-                          onChange={(event) =>
-                            setQuickField("unitPrice", event.target.value)
-                          }
-                          onKeyDown={handleQuickKeyDown}
-                          className={inputClass}
-                        />
-                      </div>
-
-                      <div>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Tax %
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="1"
-                          value={quick.taxRate}
-                          onChange={(event) =>
-                            setQuickField("taxRate", event.target.value)
-                          }
-                          onKeyDown={handleQuickKeyDown}
-                          className={inputClass}
-                        />
-                      </div>
-
-                      <div>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Line Total
-                        </span>
-                        <div className="flex h-[42px] items-center justify-end rounded-xl border border-slate-200 bg-slate-100 px-3 text-sm font-bold tabular-nums text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-                          {money(
-                            calcLine({
-                              quantity: quick.quantity,
-                              unitPrice: quick.unitPrice,
-                              taxRate: quick.taxRate,
-                            }).gross
-                          )}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={addQuickItem}
-                        className="col-span-2 inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 lg:col-span-1"
-                      >
-                        <Icon name="plus" className="h-4 w-4" />
-                        Add
-                      </button>
-                    </div>
-
-                    {quickError && (
-                      <p className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
-                        {quickError}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* LINES TOOLBAR */}
-                  <div className="mx-5 mb-3 mt-4 flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {form.items.length} line
-                      {form.items.length === 1 ? "" : "s"} added
-                    </p>
-
-                    <ColumnsMenu
-                      columns={QUOTATION_LINE_COLUMNS}
-                      state={lineCols}
-                    />
-                  </div>
-
-                  {/* The scrollbar appears only when the visible columns are
-                      wider than the container. */}
-                  <div className="mx-5 mb-5 w-full max-w-[calc(100%-2.5rem)] overflow-x-auto rounded-2xl border border-slate-200 [scrollbar-width:thin] dark:border-slate-700">
-                    <table
-                      style={{ minWidth: `${lineCols.minWidth}px` }}
-                      className="w-full text-left text-sm"
-                    >
-                      <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-                        <tr>
-                          {lc.rowNumber && (
-                            <th className="px-3 py-3">#</th>
-                          )}
-                          {lc.itemName && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Item Name
-                            </th>
-                          )}
-                          {lc.itemDescription && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Item Description
-                            </th>
-                          )}
-                          {lc.itemBalance && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Item Balance
-                            </th>
-                          )}
-                          {lc.uom && (
-                            <th className="whitespace-nowrap px-3 py-3">UOM</th>
-                          )}
-                          {lc.quantity && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Quantity
-                            </th>
-                          )}
-                          {lc.unitPrice && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Unit Price
-                            </th>
-                          )}
-                          {lc.amount && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Amount
-                            </th>
-                          )}
-                          {lc.taxCode && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Tax Code
-                            </th>
-                          )}
-                          {lc.taxRate && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Tax %
-                            </th>
-                          )}
-                          {lc.taxAmount && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Tax Amount
-                            </th>
-                          )}
-                          {lc.gross && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Gross
-                            </th>
-                          )}
-                          {lc.memo && (
-                            <th className="whitespace-nowrap px-3 py-3">Memo</th>
-                          )}
-                          {lc.action && (
-                            <th className="whitespace-nowrap px-3 py-3">
-                              Action
-                            </th>
-                          )}
-                        </tr>
-                      </thead>
-
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {form.items.map((item, index) => {
-                          const line = calcLine(item);
-
-                          return (
-                            <tr key={index} className="align-top">
-                              {lc.rowNumber && (
-                                <td className="px-3 py-3 text-slate-500">
-                                  {index + 1}
-                                </td>
-                              )}
-
-                              {lc.itemName && (
-                                <td className="min-w-56 px-3 py-3">
-                                  <select
-                                    value={item.productId}
-                                    onChange={(event) =>
-                                      selectProduct(index, event.target.value)
-                                    }
-                                    className={`${inputClass} min-w-52`}
-                                  >
-                                    <option value="">Select product</option>
-
-                                    {products.map((product) => (
-                                      <option
-                                        key={getProductId(product)}
-                                        value={getProductId(product)}
-                                      >
-                                        {getProductName(product)}
-                                      </option>
-                                    ))}
-                                  </select>
-
-                                  <input
-                                    value={item.itemName}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "itemName",
-                                        event.target.value
-                                      )
-                                    }
-                                    placeholder="Or enter item name"
-                                    required
-                                    className={`${inputClass} mt-2 min-w-52`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.itemDescription && (
-                                <td className="min-w-48 px-3 py-3">
-                                  <input
-                                    value={item.itemDescription}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "itemDescription",
-                                        event.target.value
-                                      )
-                                    }
-                                    placeholder="Description"
-                                    className={`${inputClass} min-w-44`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.itemBalance && (
-                                <td className="min-w-28 px-3 py-3">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    value={item.itemBalance}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "itemBalance",
-                                        event.target.value
-                                      )
-                                    }
-                                    className={`${inputClass} min-w-24`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.uom && (
-                                <td className="min-w-24 px-3 py-3">
-                                  <input
-                                    value={item.uom}
-                                    onChange={(event) =>
-                                      updateItem(index, "uom", event.target.value)
-                                    }
-                                    placeholder="PCS"
-                                    className={`${inputClass} min-w-20`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.quantity && (
-                                <td className="min-w-28 px-3 py-3">
-                                  <input
-                                    type="number"
-                                    min="1"
-                                    step="1"
-                                    required
-                                    value={item.quantity}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "quantity",
-                                        event.target.value
-                                      )
-                                    }
-                                    className={`${inputClass} min-w-24`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.unitPrice && (
-                                <td className="min-w-32 px-3 py-3">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    required
-                                    value={item.unitPrice}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "unitPrice",
-                                        event.target.value
-                                      )
-                                    }
-                                    className={`${inputClass} min-w-28`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.amount && (
-                                <td className="whitespace-nowrap px-3 py-5 font-semibold">
-                                  {money(line.amount)}
-                                </td>
-                              )}
-
-                              {lc.taxCode && (
-                                <td className="min-w-28 px-3 py-3">
-                                  <input
-                                    value={item.taxCode}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "taxCode",
-                                        event.target.value
-                                      )
-                                    }
-                                    placeholder="e.g. GST"
-                                    className={`${inputClass} min-w-24`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.taxRate && (
-                                <td className="min-w-24 px-3 py-3">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="1"
-                                    value={item.taxRate}
-                                    onChange={(event) =>
-                                      updateItem(
-                                        index,
-                                        "taxRate",
-                                        event.target.value
-                                      )
-                                    }
-                                    className={`${inputClass} min-w-20`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.taxAmount && (
-                                <td className="whitespace-nowrap px-3 py-5">
-                                  {money(line.taxAmount)}
-                                </td>
-                              )}
-
-                              {lc.gross && (
-                                <td className="whitespace-nowrap px-3 py-5 font-bold text-emerald-700 dark:text-emerald-400">
-                                  {money(line.gross)}
-                                </td>
-                              )}
-
-                              {lc.memo && (
-                                <td className="min-w-36 px-3 py-3">
-                                  <input
-                                    value={item.memo}
-                                    onChange={(event) =>
-                                      updateItem(index, "memo", event.target.value)
-                                    }
-                                    placeholder="Memo"
-                                    className={`${inputClass} min-w-32`}
-                                  />
-                                </td>
-                              )}
-
-                              {lc.action && (
-                                <td className="px-3 py-3">
-                                  <button
-                                    type="button"
-                                    onClick={() => removeLine(index)}
-                                    title="Remove line"
-                                    className="rounded-lg p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                                  >
-                                    <Icon name="trash" className="h-4 w-4" />
-                                  </button>
-                                </td>
-                              )}
-                            </tr>
-                          );
-                        })}
-
-                        {form.items.length === 0 && (
-                          <tr>
-                            <td
-                              colSpan={lineCols.visibleCount}
-                              className="px-4 py-12 text-center"
-                            >
-                              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-                                +
-                              </div>
-
-                              <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
-                                No lines added
-                              </p>
-
-                              <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
-                                Use the Product field above to add your first
-                                line.
-                              </p>
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* TOTALS */}
-
-                  <div className="grid gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/50 sm:grid-cols-3">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        Total Amount
-                      </div>
-
-                      <div className="mt-2 text-xl font-bold">
-                        Rs {money(totals.subtotal)}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        Tax Amount
-                      </div>
-
-                      <div className="mt-2 text-xl font-bold">
-                        Rs {money(totals.taxAmount)}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
-                      <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                        Gross Amount
-                      </div>
-
-                      <div className="mt-2 text-2xl font-bold text-emerald-800 dark:text-emerald-200">
-                        Rs {money(totals.grossAmount)}
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* TERMS AND CONDITIONS */}
-
-              {activeTab === "terms" && (
-                <div className="p-5">
-                  <Field label="Terms & Conditions">
-                    <textarea
-                      rows={8}
-                      value={form.termsConditions}
-                      onChange={(event) =>
-                        updateForm("termsConditions", event.target.value)
-                      }
-                      placeholder="Enter payment terms, delivery conditions, validity, warranty, and other conditions..."
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-              )}
-
-              {/* RELATED TRANSACTIONS */}
-
-              {activeTab === "related" && (
-                <div className="p-5">
-                  <Field label="Related Transactions / Reference">
-                    <textarea
-                      rows={5}
-                      value={form.relatedTransaction}
-                      onChange={(event) =>
-                        updateForm("relatedTransaction", event.target.value)
-                      }
-                      placeholder="Enter related transaction references or notes..."
-                      className={inputClass}
-                    />
-                  </Field>
-
-                  <p className="mt-2 text-xs text-slate-500">
-                    This field records reference information. Automatic
-                    conversion to sales orders will be implemented in the next
-                    stage.
-                  </p>
-                </div>
-              )}
-
-              {/* SYSTEM INFORMATION */}
-
-              {activeTab === "system" && (
-                <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
-                    <div className="text-sm text-slate-500 dark:text-slate-400">
-                      Transaction Number
-                    </div>
-
-                    <div className="mt-2 font-bold">
-                      {form.quotationNumber || "Assigned when saved"}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
-                    <div className="text-sm text-slate-500 dark:text-slate-400">
-                      Record Status
-                    </div>
-
-                    <div className="mt-2 font-bold">{form.status}</div>
-                  </div>
-
-                  <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
-                    <div className="text-sm text-slate-500 dark:text-slate-400">
-                      Record ID
-                    </div>
-
-                    <div className="mt-2 font-bold">
-                      {form.quotationId || "Not saved yet"}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
-                    <div className="text-sm text-slate-500 dark:text-slate-400">
-                      Last action
-                    </div>
-
-                    <div className="mt-2 font-bold">
-                      {form.quotationId
-                        ? "Existing quotation"
-                        : "New quotation"}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ATTACHMENT */}
-
-              {activeTab === "attachment" && (
-                <div className="grid gap-5 p-5 sm:grid-cols-2">
-                  <Field label="Attachment Name">
-                    <input
-                      value={form.attachmentName}
-                      onChange={(event) =>
-                        updateForm("attachmentName", event.target.value)
-                      }
-                      placeholder="e.g. customer-requirements.pdf"
-                      className={inputClass}
-                    />
-                  </Field>
-
-                  <Field label="Attachment URL">
-                    <input
-                      type="url"
-                      value={form.attachmentUrl}
-                      onChange={(event) =>
-                        updateForm("attachmentUrl", event.target.value)
-                      }
-                      placeholder="https://..."
-                      className={inputClass}
-                    />
-                  </Field>
-
-                  <p className="text-xs text-slate-500 sm:col-span-2">
-                    These fields store an attachment name and reference URL.
-                    Actual file upload and secure file storage are not included
-                    in this first version.
-                  </p>
-                </div>
-              )}
-            </section>
-
-            {/* FORM BUTTONS */}
-
-            <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row">
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => {
                   setError("");
                   setNotice("");
@@ -2879,193 +2341,1006 @@ export default function SalesQuotationsPage() {
                 }}
                 className={buttonSecondary}
               >
-                <Icon name="back" />
-                Back
-              </button>
-
-              <button
-                type="submit"
-                disabled={saving || !canSaveForm}
-                className={buttonPrimary}
-              >
-                {saving
-                  ? "Saving..."
-                  : form.quotationId
-                    ? "Update Quotation"
-                    : "Save Quotation"}
+                Cancel
               </button>
             </div>
-          </form>
-        )}
+          </div>
 
-        {/* ================================================= */}
-        {/* QUOTATION DETAILS / REPORT */}
-        {/* ================================================= */}
+          {/* 01 QUOTATION INFORMATION */}
+          <section>
+            <SectionHeading
+              number="01"
+              title="Quotation Information"
+              subtitle="Customer, dates, and transaction details."
+              right={<StatusBadge status={form.status} />}
+            />
 
-        {view === "detail" && selectedQuotation && (
-          <section className="space-y-5">
-            {/* DETAIL ACTIONS */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <Field label="Quotation Date *">
+                <input
+                  type="date"
+                  required
+                  value={form.quotationDate}
+                  onChange={(event) =>
+                    updateForm("quotationDate", event.target.value)
+                  }
+                  className={inputClass}
+                />
+              </Field>
 
-            <div className="flex flex-wrap gap-2 print:hidden">
-              {canUpdate && selectedQuotation.status !== "Converted" && (
-                <button
-                  type="button"
-                  onClick={() => editQuotation(selectedQuotation)}
-                  className={buttonPrimary}
+              <Field label="Quotation End Date">
+                <input
+                  type="date"
+                  min={form.quotationDate}
+                  value={form.expiryDate}
+                  onChange={(event) =>
+                    updateForm("expiryDate", event.target.value)
+                  }
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Status">
+                <select
+                  value={form.status}
+                  onChange={(event) => updateForm("status", event.target.value)}
+                  className={inputClass}
                 >
-                  <Icon name="edit" />
-                  Edit
-                </button>
-              )}
+                  <option value="Draft">Draft</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Expired">Expired</option>
+                </select>
+              </Field>
 
-              <button
-                type="button"
-                onClick={() => setView("list")}
-                className={buttonSecondary}
-              >
-                <Icon name="back" />
-                Back
-              </button>
-
-              {canView && (
-                <button
-                  type="button"
-                  onClick={printQuotation}
-                  className={buttonSecondary}
+              <Field label="Customer *">
+                <select
+                  required
+                  value={form.customerId}
+                  onChange={(event) =>
+                    updateForm("customerId", event.target.value)
+                  }
+                  className={inputClass}
                 >
-                  <Icon name="print" />
-                  Report / Print / Save PDF
-                </button>
-              )}
+                  <option value="">Select customer</option>
 
-              {canCreate && (
-                <button
-                  type="button"
-                  onClick={createQuotation}
-                  className={buttonSecondary}
-                >
-                  <Icon name="plus" />
-                  Create Quotation
-                </button>
-              )}
+                  {customers.map((customer) => (
+                    <option
+                      key={customer.customer_id}
+                      value={customer.customer_id}
+                    >
+                      {customer.customer_name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
 
-              {canCreate && (
-                <button
-                  type="button"
-                  onClick={() => copyQuotation(selectedQuotation)}
-                  className={buttonSecondary}
+              <Field label="From Location / Warehouse">
+                <select
+                  value={form.warehouseId}
+                  onChange={(event) =>
+                    updateForm("warehouseId", event.target.value)
+                  }
+                  className={inputClass}
                 >
-                  <Icon name="copy" />
-                  Copy Quotation
+                  <option value="">Select warehouse</option>
+
+                  {warehouses.map((warehouse) => (
+                    <option
+                      key={warehouse.warehouse_id}
+                      value={warehouse.warehouse_id}
+                    >
+                      {warehouse.warehouse_name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Payment Term">
+                <input
+                  value={form.paymentTerm}
+                  onChange={(event) =>
+                    updateForm("paymentTerm", event.target.value)
+                  }
+                  placeholder="e.g. Net 30, Net 90"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Department">
+                <input
+                  value={form.department}
+                  onChange={(event) =>
+                    updateForm("department", event.target.value)
+                  }
+                  placeholder="Department"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Project">
+                <input
+                  value={form.project}
+                  onChange={(event) =>
+                    updateForm("project", event.target.value)
+                  }
+                  placeholder="Project name"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Class">
+                <input
+                  value={form.quotationClass}
+                  onChange={(event) =>
+                    updateForm("quotationClass", event.target.value)
+                  }
+                  placeholder="Class"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Sales Representative">
+                <input
+                  value={form.salesRep}
+                  onChange={(event) =>
+                    updateForm("salesRep", event.target.value)
+                  }
+                  placeholder="Sales representative"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Memo" className="md:col-span-2">
+                <input
+                  value={form.memo}
+                  onChange={(event) => updateForm("memo", event.target.value)}
+                  placeholder="Additional quotation notes"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          </section>
+
+          {/* 02 TRANSACTION WORKSPACE
+              (no overflow-hidden, so the Columns dropdown is never clipped) */}
+          <section className="border-t border-slate-100 pt-6 dark:border-slate-800">
+            <SectionHeading
+              number="02"
+              title="Transaction Workspace"
+              subtitle="Manage transaction lines, terms, and supporting information."
+              tone="indigo"
+            />
+
+            <div className="mb-5 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+              {formTabs.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveTab(key)}
+                  className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
+                    activeTab === key
+                      ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-900"
+                      : "text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {label}
                 </button>
-              )}
+              ))}
             </div>
 
-            {/* REPORT CONTENT */}
+            {/* TRANSACTION LINES */}
 
-            <div
-              id="quotation-report"
-              className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-8"
-            >
-              {/* REPORT HEADER */}
+            {activeTab === "lines" && (
+              <>
+                <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+                  Type or scan a product, then press Enter or click Add. Amounts
+                  and taxes are calculated automatically.
+                </p>
 
-              <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800 sm:flex-row sm:items-start">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
-                    Sales Management
+                {/* QUICK ADD BAR */}
+                <div className="mb-4 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+                  <div className="grid grid-cols-2 gap-3 xl:grid-cols-[minmax(0,2.2fr)_repeat(3,minmax(0,1fr))_minmax(0,1.1fr)_auto] xl:items-end">
+                    <div className="col-span-2 min-w-0 xl:col-span-1">
+                      <label className={labelClass}>Product</label>
+                      <input
+                        ref={quickInputRef}
+                        list="quick-product-list"
+                        value={quick.search}
+                        onChange={(event) =>
+                          handleQuickProductChange(event.target.value)
+                        }
+                        onKeyDown={handleQuickKeyDown}
+                        placeholder="Search or scan SKU, barcode or name..."
+                        autoComplete="off"
+                        className={inputClass}
+                      />
+
+                      <datalist id="quick-product-list">
+                        {products.map((product) => (
+                          <option
+                            key={getProductId(product)}
+                            value={getProductLabel(product)}
+                          />
+                        ))}
+                      </datalist>
+                    </div>
+
+                    <div className="min-w-0">
+                      <label className={labelClass}>Quantity</label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={quick.quantity}
+                        onChange={(event) =>
+                          setQuickField("quantity", event.target.value)
+                        }
+                        onKeyDown={handleQuickKeyDown}
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <label className={labelClass}>Unit Price</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={quick.unitPrice}
+                        onChange={(event) =>
+                          setQuickField("unitPrice", event.target.value)
+                        }
+                        onKeyDown={handleQuickKeyDown}
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <label className={labelClass}>Tax %</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value={quick.taxRate}
+                        onChange={(event) =>
+                          setQuickField("taxRate", event.target.value)
+                        }
+                        onKeyDown={handleQuickKeyDown}
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <label className={labelClass}>Line Total</label>
+                      <div className="flex h-[42px] items-center justify-end overflow-hidden rounded-xl border border-slate-200 bg-slate-100 px-3 text-sm font-bold tabular-nums text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                        <span className="truncate">
+                          {money(
+                            calcLine({
+                              quantity: quick.quantity,
+                              unitPrice: quick.unitPrice,
+                              taxRate: quick.taxRate,
+                            }).gross,
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={addQuickItem}
+                      className="col-span-2 inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 xl:col-span-1"
+                    >
+                      <Icon name="plus" className="h-4 w-4" />
+                      Add
+                    </button>
                   </div>
 
-                  <h2 className="mt-2 text-3xl font-bold">Quotation</h2>
+                  {quickError && (
+                    <p className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+                      {quickError}
+                    </p>
+                  )}
+                </div>
 
-                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                    {selectedQuotation.company_name || "Company"}
+                {/* LINES TOOLBAR */}
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {form.items.length} line
+                    {form.items.length === 1 ? "" : "s"} added
+                  </p>
+
+                  <ColumnsMenu
+                    columns={QUOTATION_LINE_COLUMNS}
+                    state={lineCols}
+                  />
+                </div>
+
+                {/* The scrollbar appears only when the visible columns are
+                    wider than the container. */}
+                <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 [scrollbar-width:thin] dark:border-slate-700">
+                  <table
+                    style={{ minWidth: `${lineCols.minWidth}px` }}
+                    className="w-full text-left text-sm"
+                  >
+                    <thead className="bg-slate-50 dark:bg-slate-800">
+                      <tr>
+                        {lc.rowNumber && <th className={lineThClass}>#</th>}
+                        {lc.itemName && (
+                          <th className={lineThClass}>Item Name</th>
+                        )}
+                        {lc.itemDescription && (
+                          <th className={lineThClass}>Item Description</th>
+                        )}
+                        {lc.itemBalance && (
+                          <th className={lineThClass}>Item Balance</th>
+                        )}
+                        {lc.uom && <th className={lineThClass}>UOM</th>}
+                        {lc.quantity && (
+                          <th className={lineThClass}>Quantity</th>
+                        )}
+                        {lc.unitPrice && (
+                          <th className={lineThClass}>Unit Price</th>
+                        )}
+                        {lc.amount && <th className={lineThClass}>Amount</th>}
+                        {lc.taxCode && (
+                          <th className={lineThClass}>Tax Code</th>
+                        )}
+                        {lc.taxRate && <th className={lineThClass}>Tax %</th>}
+                        {lc.taxAmount && (
+                          <th className={lineThClass}>Tax Amount</th>
+                        )}
+                        {lc.gross && <th className={lineThClass}>Gross</th>}
+                        {lc.memo && <th className={lineThClass}>Memo</th>}
+                        {lc.action && <th className={lineThClass}>Action</th>}
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {form.items.map((item, index) => {
+                        const line = calcLine(item);
+
+                        return (
+                          <tr
+                            key={index}
+                            className="align-top hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                          >
+                            {lc.rowNumber && (
+                              <td className="px-3 py-4 font-bold text-slate-500 dark:text-slate-400">
+                                {index + 1}
+                              </td>
+                            )}
+
+                            {lc.itemName && (
+                              <td className="min-w-56 px-2 py-2">
+                                <select
+                                  value={item.productId}
+                                  onChange={(event) =>
+                                    selectProduct(index, event.target.value)
+                                  }
+                                  className={`${inputClass} min-w-52`}
+                                >
+                                  <option value="">Select product</option>
+
+                                  {products.map((product) => (
+                                    <option
+                                      key={getProductId(product)}
+                                      value={getProductId(product)}
+                                    >
+                                      {getProductName(product)}
+                                    </option>
+                                  ))}
+                                </select>
+
+                                <input
+                                  value={item.itemName}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "itemName",
+                                      event.target.value,
+                                    )
+                                  }
+                                  placeholder="Or enter item name"
+                                  required
+                                  className={`${inputClass} mt-2 min-w-52`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.itemDescription && (
+                              <td className="min-w-48 px-2 py-2">
+                                <input
+                                  value={item.itemDescription}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "itemDescription",
+                                      event.target.value,
+                                    )
+                                  }
+                                  placeholder="Description"
+                                  className={`${inputClass} min-w-44`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.itemBalance && (
+                              <td className="min-w-28 px-2 py-2">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  value={item.itemBalance}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "itemBalance",
+                                      event.target.value,
+                                    )
+                                  }
+                                  className={`${inputClass} min-w-24`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.uom && (
+                              <td className="min-w-24 px-2 py-2">
+                                <input
+                                  value={item.uom}
+                                  onChange={(event) =>
+                                    updateItem(index, "uom", event.target.value)
+                                  }
+                                  placeholder="PCS"
+                                  className={`${inputClass} min-w-20`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.quantity && (
+                              <td className="min-w-28 px-2 py-2">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  required
+                                  value={item.quantity}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "quantity",
+                                      event.target.value,
+                                    )
+                                  }
+                                  className={`${inputClass} min-w-24`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.unitPrice && (
+                              <td className="min-w-32 px-2 py-2">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  required
+                                  value={item.unitPrice}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "unitPrice",
+                                      event.target.value,
+                                    )
+                                  }
+                                  className={`${inputClass} min-w-28`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.amount && (
+                              <td className="whitespace-nowrap px-3 py-4 font-semibold">
+                                {money(line.amount)}
+                              </td>
+                            )}
+
+                            {lc.taxCode && (
+                              <td className="min-w-28 px-2 py-2">
+                                <input
+                                  value={item.taxCode}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "taxCode",
+                                      event.target.value,
+                                    )
+                                  }
+                                  placeholder="e.g. GST"
+                                  className={`${inputClass} min-w-24`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.taxRate && (
+                              <td className="min-w-24 px-2 py-2">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="1"
+                                  value={item.taxRate}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "taxRate",
+                                      event.target.value,
+                                    )
+                                  }
+                                  className={`${inputClass} min-w-20`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.taxAmount && (
+                              <td className="whitespace-nowrap px-3 py-4">
+                                {money(line.taxAmount)}
+                              </td>
+                            )}
+
+                            {lc.gross && (
+                              <td className="whitespace-nowrap px-3 py-4 font-bold text-slate-900 dark:text-white">
+                                {money(line.gross)}
+                              </td>
+                            )}
+
+                            {lc.memo && (
+                              <td className="min-w-36 px-2 py-2">
+                                <input
+                                  value={item.memo}
+                                  onChange={(event) =>
+                                    updateItem(
+                                      index,
+                                      "memo",
+                                      event.target.value,
+                                    )
+                                  }
+                                  placeholder="Memo"
+                                  className={`${inputClass} min-w-32`}
+                                />
+                              </td>
+                            )}
+
+                            {lc.action && (
+                              <td className="px-2 py-3">
+                                <button
+                                  type="button"
+                                  onClick={() => removeLine(index)}
+                                  title="Remove line"
+                                  className="rounded-lg px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+                                >
+                                  Remove
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+
+                      {form.items.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={lineCols.visibleCount}
+                            className="px-4 py-12 text-center"
+                          >
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                              <Icon name="plus" className="h-6 w-6" />
+                            </div>
+
+                            <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
+                              No lines added
+                            </p>
+
+                            <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
+                              Use the Product field above to add your first
+                              line.
+                            </p>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            {/* TERMS AND CONDITIONS */}
+
+            {activeTab === "terms" && (
+              <Field label="Terms & Conditions">
+                <textarea
+                  rows={8}
+                  value={form.termsConditions}
+                  onChange={(event) =>
+                    updateForm("termsConditions", event.target.value)
+                  }
+                  placeholder="Enter payment terms, delivery conditions, validity, warranty, and other conditions..."
+                  className={inputClass}
+                />
+              </Field>
+            )}
+
+            {/* RELATED TRANSACTIONS */}
+
+            {activeTab === "related" && (
+              <div>
+                <Field label="Related Transactions / Reference">
+                  <textarea
+                    rows={5}
+                    value={form.relatedTransaction}
+                    onChange={(event) =>
+                      updateForm("relatedTransaction", event.target.value)
+                    }
+                    placeholder="Enter related transaction references or notes..."
+                    className={inputClass}
+                  />
+                </Field>
+
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  This field records reference information. Automatic conversion
+                  to sales orders will be implemented in the next stage.
+                </p>
+              </div>
+            )}
+
+            {/* SYSTEM INFORMATION */}
+
+            {activeTab === "system" && (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+                    Transaction Number
+                  </p>
+
+                  <p className="mt-1 font-semibold">
+                    {form.quotationNumber || "Assigned when saved"}
                   </p>
                 </div>
 
-                <div className="sm:text-right">
-                  <div className="text-sm text-slate-500 dark:text-slate-400">
-                    Transaction Number
-                  </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+                    Record Status
+                  </p>
 
-                  <div className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {selectedQuotation.quotation_number}
-                  </div>
+                  <p className="mt-1 font-semibold">{form.status}</p>
+                </div>
 
-                  <span
-                    className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-bold ${statusClass(selectedQuotation.status)}`}
-                  >
-                    {selectedQuotation.status}
-                  </span>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+                    Record ID
+                  </p>
+
+                  <p className="mt-1 font-semibold">
+                    {form.quotationId || "Not saved yet"}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+                    Last action
+                  </p>
+
+                  <p className="mt-1 font-semibold">
+                    {form.quotationId ? "Existing quotation" : "New quotation"}
+                  </p>
                 </div>
               </div>
+            )}
 
-              {/* REPORT INFORMATION */}
+            {/* ATTACHMENT */}
 
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {[
-                  ["Quotation Date", dateDisplay(selectedQuotation.quotation_date)],
-                  ["Quotation End Date", dateDisplay(selectedQuotation.expiry_date)],
-                  ["Subsidiary / Company", selectedQuotation.company_name || "—"],
-                  ["From Location", selectedQuotation.warehouse_name || "—"],
-                  ["Customer", selectedQuotation.customer_name || "—"],
-                  ["Department", selectedQuotation.department || "—"],
-                  ["Project", selectedQuotation.project || "—"],
-                  ["Class", selectedQuotation.quotation_class || "—"],
-                  ["Sales Representative", selectedQuotation.sales_rep || "—"],
-                  ["Payment Term", selectedQuotation.payment_term || "—"],
-                  ["Memo", selectedQuotation.memo || "—"],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {label}
-                    </div>
+            {activeTab === "attachment" && (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field label="Attachment Name">
+                  <input
+                    value={form.attachmentName}
+                    onChange={(event) =>
+                      updateForm("attachmentName", event.target.value)
+                    }
+                    placeholder="e.g. customer-requirements.pdf"
+                    className={inputClass}
+                  />
+                </Field>
 
-                    <div className="mt-1 break-words text-sm font-semibold">
-                      {value}
-                    </div>
-                  </div>
-                ))}
+                <Field label="Attachment URL">
+                  <input
+                    type="url"
+                    value={form.attachmentUrl}
+                    onChange={(event) =>
+                      updateForm("attachmentUrl", event.target.value)
+                    }
+                    placeholder="https://..."
+                    className={inputClass}
+                  />
+                </Field>
+
+                <p className="text-xs text-slate-500 dark:text-slate-400 md:col-span-2">
+                  These fields store an attachment name and reference URL.
+                  Actual file upload and secure file storage are not included in
+                  this first version.
+                </p>
               </div>
+            )}
+          </section>
 
-              {/* AMOUNT SUMMARY */}
+          {/* 03 QUOTATION SUMMARY */}
+          <section className="border-t border-slate-100 pt-6 dark:border-slate-800">
+            <SectionHeading
+              number="03"
+              title="Quotation Summary"
+              subtitle="Review the total amount and tax before saving."
+              tone="emerald"
+            />
 
-              <div className="border-y border-slate-200 py-5 dark:border-slate-800">
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Total Amount
-                    </p>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+              <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                Amounts and taxes are calculated automatically from the
+                transaction lines.
+              </p>
 
-                    <p className="mt-2 break-words text-base font-bold text-slate-900 dark:text-white">
-                      Rs {money(selectedQuotation.subtotal)}
-                    </p>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/70">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h4 className="font-bold text-slate-900 dark:text-white">
+                    Quotation Summary
+                  </h4>
+
+                  <span className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
+                    PKR
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between gap-3 text-slate-600 dark:text-slate-300">
+                    <span>Total Amount</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      Rs {money(totals.subtotal)}
+                    </span>
                   </div>
 
-                  <div className="min-w-0 border-x border-slate-200 px-4 dark:border-slate-800">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Tax Amount
-                    </p>
-
-                    <p className="mt-2 break-words text-base font-bold text-slate-900 dark:text-white">
-                      Rs {money(selectedQuotation.tax_amount)}
-                    </p>
+                  <div className="flex justify-between gap-3 text-slate-600 dark:text-slate-300">
+                    <span>Tax Amount</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      +Rs {money(totals.taxAmount)}
+                    </span>
                   </div>
 
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                      Gross Amount
-                    </p>
-
-                    <p className="mt-2 break-words text-base font-bold text-emerald-700 dark:text-emerald-400">
-                      Rs {money(selectedQuotation.gross_amount)}
-                    </p>
+                  <div className="border-t border-dashed border-slate-300 pt-4 dark:border-slate-600">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        Gross Amount
+                      </span>
+                      <span className="break-all text-xl font-black tracking-tight text-blue-700 dark:text-blue-300">
+                        Rs {money(totals.grossAmount)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </section>
-        )}
-      </div>
+
+          {/* FORM FOOTER */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              Fields marked with * are required.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setError("");
+                  setNotice("");
+                  setView("list");
+                }}
+                className={buttonSecondary}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={saving || !canSaveForm}
+                className={`${buttonPrimary} min-w-[190px]`}
+              >
+                {saving ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    {form.quotationId ? "Updating..." : "Saving..."}
+                  </>
+                ) : (
+                  <>
+                    <Icon name="check" className="h-4 w-4" />
+                    {form.quotationId ? "Update Quotation" : "Save Quotation"}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {/* ================================================= */}
+      {/* QUOTATION DETAILS / REPORT */}
+      {/* ================================================= */}
+
+      {view === "detail" && selectedQuotation && (
+        <section className="space-y-5">
+          {/* DETAIL ACTIONS */}
+
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {canUpdate && selectedQuotation.status !== "Converted" && (
+              <button
+                type="button"
+                onClick={() => editQuotation(selectedQuotation)}
+                className={buttonPrimary}
+              >
+                <Icon name="edit" className="h-4 w-4" />
+                Edit
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setView("list")}
+              className={buttonSecondary}
+            >
+              <Icon name="back" className="h-4 w-4" />
+              Back
+            </button>
+
+            {canView && (
+              <button
+                type="button"
+                onClick={printQuotation}
+                className={buttonSecondary}
+              >
+                <Icon name="print" className="h-4 w-4" />
+                Report / Print / Save PDF
+              </button>
+            )}
+
+            {canCreate && (
+              <button
+                type="button"
+                onClick={createQuotation}
+                className={buttonSecondary}
+              >
+                <Icon name="plus" className="h-4 w-4" />
+                Create Quotation
+              </button>
+            )}
+
+            {canCreate && (
+              <button
+                type="button"
+                onClick={() => copyQuotation(selectedQuotation)}
+                className={buttonSecondary}
+              >
+                <Icon name="copy" className="h-4 w-4" />
+                Copy Quotation
+              </button>
+            )}
+          </div>
+
+          {/* REPORT CONTENT */}
+
+          <div
+            id="quotation-report"
+            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8"
+          >
+            {/* REPORT HEADER */}
+
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800 sm:flex-row sm:items-start">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+                  Sales Management
+                </div>
+
+                <h2 className="mt-2 text-3xl font-bold">Quotation</h2>
+
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  {selectedQuotation.company_name || "Company"}
+                </p>
+              </div>
+
+              <div className="sm:text-right">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
+                  Transaction Number
+                </div>
+
+                <div className="mt-1 text-2xl font-bold text-blue-700 dark:text-blue-400">
+                  {selectedQuotation.quotation_number}
+                </div>
+
+                <div className="mt-3">
+                  <StatusBadge status={selectedQuotation.status} />
+                </div>
+              </div>
+            </div>
+
+            {/* REPORT INFORMATION */}
+
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {[
+                [
+                  "Quotation Date",
+                  dateDisplay(selectedQuotation.quotation_date),
+                ],
+                [
+                  "Quotation End Date",
+                  dateDisplay(selectedQuotation.expiry_date),
+                ],
+                ["Subsidiary / Company", selectedQuotation.company_name || "—"],
+                ["From Location", selectedQuotation.warehouse_name || "—"],
+                ["Customer", selectedQuotation.customer_name || "—"],
+                ["Department", selectedQuotation.department || "—"],
+                ["Project", selectedQuotation.project || "—"],
+                ["Class", selectedQuotation.quotation_class || "—"],
+                ["Sales Representative", selectedQuotation.sales_rep || "—"],
+                ["Payment Term", selectedQuotation.payment_term || "—"],
+                ["Memo", selectedQuotation.memo || "—"],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {label}
+                  </div>
+
+                  <div className="mt-1 break-words text-sm font-semibold">
+                    {value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* AMOUNT SUMMARY */}
+
+            <div className="border-y border-slate-200 py-5 dark:border-slate-800">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Total Amount
+                  </p>
+
+                  <p className="mt-2 break-words text-base font-bold text-slate-900 dark:text-white">
+                    Rs {money(selectedQuotation.subtotal)}
+                  </p>
+                </div>
+
+                <div className="min-w-0 border-x border-slate-200 px-4 dark:border-slate-800">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Tax Amount
+                  </p>
+
+                  <p className="mt-2 break-words text-base font-bold text-slate-900 dark:text-white">
+                    Rs {money(selectedQuotation.tax_amount)}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                    Gross Amount
+                  </p>
+
+                  <p className="mt-2 break-words text-base font-bold text-blue-700 dark:text-blue-400">
+                    Rs {money(selectedQuotation.gross_amount)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

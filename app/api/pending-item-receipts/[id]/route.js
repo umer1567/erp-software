@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { getTenantDb } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -10,90 +9,84 @@ import { archiveAndSoftDelete } from "@/lib/recycle-bin";
 /* -------------------------------------------------------------------------- */
 
 function positiveId(value, fieldName) {
-    const number = Number(value);
+  const number = Number(value);
 
-    if (!Number.isInteger(number) || number <= 0) {
-        const error = new Error(`Invalid ${fieldName}.`);
-        error.status = 400;
-        throw error;
-    }
+  if (!Number.isInteger(number) || number <= 0) {
+    const error = new Error(`Invalid ${fieldName}.`);
+    error.status = 400;
+    throw error;
+  }
 
-    return number;
+  return number;
 }
 
 function validationError(message, status = 400) {
-    const error = new Error(message);
-    error.status = status;
-    return error;
+  const error = new Error(message);
+  error.status = status;
+  return error;
 }
 
 function validDate(value, fieldName, required = false) {
-    if (
-        value === null ||
-        value === undefined ||
-        String(value).trim() === ""
-    ) {
-        if (required) {
-            throw validationError(`${fieldName} is required.`);
-        }
-
-        return null;
+  if (value === null || value === undefined || String(value).trim() === "") {
+    if (required) {
+      throw validationError(`${fieldName} is required.`);
     }
 
-    const date = String(value).trim();
+    return null;
+  }
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        throw validationError(`Invalid ${fieldName}.`);
-    }
+  const date = String(value).trim();
 
-    const [year, month, day] = date.split("-").map(Number);
-    const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw validationError(`Invalid ${fieldName}.`);
+  }
 
-    if (
-        parsed.getUTCFullYear() !== year ||
-        parsed.getUTCMonth() !== month - 1 ||
-        parsed.getUTCDate() !== day
-    ) {
-        throw validationError(`Invalid ${fieldName}.`);
-    }
+  const [year, month, day] = date.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
 
-    return date;
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    throw validationError(`Invalid ${fieldName}.`);
+  }
+
+  return date;
 }
 
 function dateToInputValue(value) {
-    if (!value) return null;
+  if (!value) return null;
 
-    if (value instanceof Date) {
-        return value.toISOString().slice(0, 10);
-    }
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
 
-    return String(value).slice(0, 10);
+  return String(value).slice(0, 10);
 }
 
 function validQuantity(value) {
-    const quantity = Number(value);
+  const quantity = Number(value);
 
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-        throw validationError(
-            "Item quantity must be greater than zero."
-        );
-    }
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    throw validationError("Item quantity must be greater than zero.");
+  }
 
-    return quantity;
+  return quantity;
 }
 
 function apiError(error) {
-    console.error("Pending Item Receipt Detail API Error:", error);
+  console.error("Pending Item Receipt Detail API Error:", error);
 
-    return NextResponse.json(
-        {
-            success: false,
-            message: error.message || "Internal server error.",
-        },
-        {
-            status: error.status || error.statusCode || 500,
-        }
-    );
+  return NextResponse.json(
+    {
+      success: false,
+      message: error.message || "Internal server error.",
+    },
+    {
+      status: error.status || error.statusCode || 500,
+    },
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -101,34 +94,27 @@ function apiError(error) {
 /* -------------------------------------------------------------------------- */
 
 export async function GET(request, { params }) {
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        if (!user) {
-            return NextResponse.json(
-                { success: false, message: "Unauthorized." },
-                { status: 401 }
-            );
-        }
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
 
-        await requirePermission(
-            user,
-            "pending_item_receipts",
-            "view"
-        );
+    await requirePermission(user, "pending_item_receipts", "view");
 
-        const db = await getTenantDb(user);
+    const db = await getTenantDb(user);
 
-        const companyId = positiveId(
-            user.companyId || user.company_id,
-            "company"
-        );
+    const companyId = positiveId(user.companyId || user.company_id, "company");
 
-        const { id } = await params;
-        const receiptId = positiveId(id, "receipt ID");
+    const { id } = await params;
+    const receiptId = positiveId(id, "receipt ID");
 
-        const receiptResult = await db.query(
-            `
+    const receiptResult = await db.query(
+      `
             SELECT
                 pir.*,
                 s.supplier_code,
@@ -148,21 +134,21 @@ export async function GET(request, { params }) {
               AND pir.company_id = $2
               AND pir.deleted_at IS NULL
             `,
-            [receiptId, companyId]
-        );
+      [receiptId, companyId],
+    );
 
-        if (receiptResult.rowCount === 0) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Pending Item Receipt not found.",
-                },
-                { status: 404 }
-            );
-        }
+    if (receiptResult.rowCount === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Pending Item Receipt not found.",
+        },
+        { status: 404 },
+      );
+    }
 
-        const itemsResult = await db.query(
-            `
+    const itemsResult = await db.query(
+      `
             SELECT
                 piri.pending_item_receipt_item_id,
                 piri.pending_item_receipt_id,
@@ -181,19 +167,19 @@ export async function GET(request, { params }) {
             WHERE piri.pending_item_receipt_id = $1
             ORDER BY piri.pending_item_receipt_item_id
             `,
-            [receiptId]
-        );
+      [receiptId],
+    );
 
-        return NextResponse.json({
-            success: true,
-            receipt: {
-                ...receiptResult.rows[0],
-                items: itemsResult.rows,
-            },
-        });
-    } catch (error) {
-        return apiError(error);
-    }
+    return NextResponse.json({
+      success: true,
+      receipt: {
+        ...receiptResult.rows[0],
+        items: itemsResult.rows,
+      },
+    });
+  } catch (error) {
+    return apiError(error);
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -201,45 +187,35 @@ export async function GET(request, { params }) {
 /* -------------------------------------------------------------------------- */
 
 export async function PATCH(request, { params }) {
-    let client;
+  let client;
 
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        if (!user) {
-            return NextResponse.json(
-                { success: false, message: "Unauthorized." },
-                { status: 401 }
-            );
-        }
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized." },
+        { status: 401 },
+      );
+    }
 
-        await requirePermission(
-            user,
-            "pending_item_receipts",
-            "update"
-        );
+    await requirePermission(user, "pending_item_receipts", "update");
 
-        const companyId = positiveId(
-            user.companyId || user.company_id,
-            "company"
-        );
+    const companyId = positiveId(user.companyId || user.company_id, "company");
 
-        const userId = positiveId(
-            user.userId || user.user_id,
-            "user"
-        );
+    const userId = positiveId(user.userId || user.user_id, "user");
 
-        const { id } = await params;
-        const receiptId = positiveId(id, "receipt ID");
-        const body = await request.json();
+    const { id } = await params;
+    const receiptId = positiveId(id, "receipt ID");
+    const body = await request.json();
 
-        const db = await getTenantDb(user);
-        client = await db.connect();
+    const db = await getTenantDb(user);
+    client = await db.connect();
 
-        await client.query("BEGIN");
+    await client.query("BEGIN");
 
-        const existingResult = await client.query(
-            `
+    const existingResult = await client.query(
+      `
             SELECT *
             FROM pending_item_receipts
             WHERE pending_item_receipt_id = $1
@@ -247,93 +223,89 @@ export async function PATCH(request, { params }) {
               AND deleted_at IS NULL
             FOR UPDATE
             `,
-            [receiptId, companyId]
-        );
+      [receiptId, companyId],
+    );
 
-        if (existingResult.rowCount === 0) {
-            throw validationError(
-                "Pending Item Receipt not found.",
-                404
-            );
-        }
+    if (existingResult.rowCount === 0) {
+      throw validationError("Pending Item Receipt not found.", 404);
+    }
 
-        const existing = existingResult.rows[0];
+    const existing = existingResult.rows[0];
 
-        if (existing.status === "CANCELLED") {
-            throw validationError(
-                "A cancelled Pending Item Receipt cannot be edited."
-            );
-        }
+    if (existing.status === "CANCELLED") {
+      throw validationError(
+        "A cancelled Pending Item Receipt cannot be edited.",
+      );
+    }
 
-        /*
-         * Once an Item Receipt is created from this Pending Item Receipt,
-         * its source document and child lines must remain unchanged.
-         */
-        const linkedReceiptResult = await client.query(
-            `
-            SELECT item_receipt_id
-            FROM item_receipts
-            WHERE pending_item_receipt_id = $1
-              AND company_id = $2
-            LIMIT 1
+    /*
+     * Once an Item Receipt is created from this Pending Item Receipt,
+     * its source document and child lines must remain unchanged.
+     */
+    const linkedReceiptResult = await client.query(
+      `
+           SELECT item_receipt_id
+FROM item_receipts
+WHERE pending_item_receipt_id = $1
+  AND company_id = $2
+  AND deleted_at IS NULL
+LIMIT 1
             `,
-            [receiptId, companyId]
-        );
+      [receiptId, companyId],
+    );
 
-        if (linkedReceiptResult.rowCount > 0) {
-            throw validationError(
-                "This Pending Item Receipt cannot be edited because an Item Receipt is already linked to it.",
-                409
-            );
-        }
+    if (linkedReceiptResult.rowCount > 0) {
+      throw validationError(
+        "This Pending Item Receipt cannot be edited because an Item Receipt is already linked to it.",
+        409,
+      );
+    }
 
-        const sourceType = String(
-            body.sourceType || existing.source_type
-        ).toUpperCase();
+    const sourceType = String(
+      body.sourceType || existing.source_type,
+    ).toUpperCase();
 
-        if (!["MANUAL", "PURCHASE_ORDER"].includes(sourceType)) {
-            throw validationError("Invalid receipt source.");
-        }
+    if (!["MANUAL", "PURCHASE_ORDER"].includes(sourceType)) {
+      throw validationError("Invalid receipt source.");
+    }
 
-        const documentDate = validDate(
-            body.documentDate === undefined
-                ? dateToInputValue(existing.document_date)
-                : body.documentDate,
-            "Document date",
-            true
-        );
+    const documentDate = validDate(
+      body.documentDate === undefined
+        ? dateToInputValue(existing.document_date)
+        : body.documentDate,
+      "Document date",
+      true,
+    );
 
-        const expectedReceiptDate = validDate(
-            body.expectedReceiptDate === undefined
-                ? dateToInputValue(existing.expected_receipt_date)
-                : body.expectedReceiptDate,
-            "Expected receipt date"
-        );
+    const expectedReceiptDate = validDate(
+      body.expectedReceiptDate === undefined
+        ? dateToInputValue(existing.expected_receipt_date)
+        : body.expectedReceiptDate,
+      "Expected receipt date",
+    );
 
-        const status = String(
-            body.status || existing.status
-        ).toUpperCase();
+    const status = String(body.status || existing.status).toUpperCase();
 
-        if (!["DRAFT", "PENDING", "CANCELLED"].includes(status)) {
-            throw validationError("Invalid receipt status.");
-        }
+    if (!["DRAFT", "PENDING", "CANCELLED"].includes(status)) {
+      throw validationError("Invalid receipt status.");
+    }
 
-        let supplierId;
-        let purchaseOrderId = null;
-        let items = [];
+    let supplierId;
+    let purchaseOrderId = null;
+    let items = [];
 
-        /* ------------------------------------------------------------------ */
-        /* Purchase Order source                                               */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* Purchase Order source                                               */
+    /* ------------------------------------------------------------------ */
 
-        if (sourceType === "PURCHASE_ORDER") {
-            purchaseOrderId = positiveId(
-                body.purchaseOrderId || existing.purchase_order_id,
-                "Purchase Order"
-            );
+    if (sourceType === "PURCHASE_ORDER") {
+      purchaseOrderId = positiveId(
+        body.purchaseOrderId || existing.purchase_order_id,
+        "Purchase Order",
+      );
 
-            const poResult = await client.query(
-                `
+      const poResult = await client.query(
+        `
                 SELECT
                     po.purchase_order_id,
                     po.supplier_id,
@@ -350,27 +322,25 @@ export async function PATCH(request, { params }) {
                   AND s.deleted_at IS NULL
                 FOR UPDATE OF po
                 `,
-                [purchaseOrderId, companyId]
-            );
+        [purchaseOrderId, companyId],
+      );
 
-            if (poResult.rowCount === 0) {
-                throw validationError(
-                    "Purchase Order not found, archived, or its supplier is inactive."
-                );
-            }
+      if (poResult.rowCount === 0) {
+        throw validationError(
+          "Purchase Order not found, archived, or its supplier is inactive.",
+        );
+      }
 
-            const purchaseOrder = poResult.rows[0];
+      const purchaseOrder = poResult.rows[0];
 
-            if (purchaseOrder.status !== "APPROVED") {
-                throw validationError(
-                    "Only approved Purchase Orders can be used."
-                );
-            }
+      if (purchaseOrder.status !== "APPROVED") {
+        throw validationError("Only approved Purchase Orders can be used.");
+      }
 
-            supplierId = purchaseOrder.supplier_id;
+      supplierId = purchaseOrder.supplier_id;
 
-            const poItemsResult = await client.query(
-                `
+      const poItemsResult = await client.query(
+        `
                 SELECT
                     poi.purchase_order_item_id,
                     poi.product_id,
@@ -384,18 +354,16 @@ export async function PATCH(request, { params }) {
                 WHERE poi.purchase_order_id = $1
                 ORDER BY poi.purchase_order_item_id
                 `,
-                [purchaseOrderId]
-            );
+        [purchaseOrderId],
+      );
 
-            if (poItemsResult.rowCount === 0) {
-                throw validationError(
-                    "The selected Purchase Order has no items."
-                );
-            }
+      if (poItemsResult.rowCount === 0) {
+        throw validationError("The selected Purchase Order has no items.");
+      }
 
-            if (body.items === undefined) {
-                const existingItemsResult = await client.query(
-                    `
+      if (body.items === undefined) {
+        const existingItemsResult = await client.query(
+          `
                     SELECT
                         purchase_order_item_id,
                         quantity_expected,
@@ -403,96 +371,82 @@ export async function PATCH(request, { params }) {
                     FROM pending_item_receipt_items
                     WHERE pending_item_receipt_id = $1
                     `,
-                    [receiptId]
-                );
+          [receiptId],
+        );
 
-                items = existingItemsResult.rows.map((oldItem) => {
-                    const poItem = poItemsResult.rows.find(
-                        (item) =>
-                            Number(item.purchase_order_item_id) ===
-                            Number(oldItem.purchase_order_item_id)
-                    );
+        items = existingItemsResult.rows.map((oldItem) => {
+          const poItem = poItemsResult.rows.find(
+            (item) =>
+              Number(item.purchase_order_item_id) ===
+              Number(oldItem.purchase_order_item_id),
+          );
 
-                    if (!poItem) {
-                        throw validationError(
-                            "An existing receipt item no longer belongs to this Purchase Order."
-                        );
-                    }
+          if (!poItem) {
+            throw validationError(
+              "An existing receipt item no longer belongs to this Purchase Order.",
+            );
+          }
 
-                    return {
-                        purchaseOrderItemId:
-                            poItem.purchase_order_item_id,
-                        productId: poItem.product_id,
-                        description:
-                            poItem.item_description ||
-                            poItem.product_name ||
-                            "Purchase Order Item",
-                        uom: poItem.uom,
-                        quantity: validQuantity(
-                            oldItem.quantity_expected
-                        ),
-                        remarks: oldItem.remarks,
-                    };
-                });
-            } else {
-                if (
-                    !Array.isArray(body.items) ||
-                    body.items.length === 0
-                ) {
-                    throw validationError(
-                        "Please add at least one item."
-                    );
-                }
-
-                items = body.items.map((requestedItem) => {
-                    const poItem = poItemsResult.rows.find(
-                        (item) =>
-                            Number(item.purchase_order_item_id) ===
-                            Number(requestedItem.purchaseOrderItemId)
-                    );
-
-                    if (!poItem) {
-                        throw validationError(
-                            "An item does not belong to the selected Purchase Order."
-                        );
-                    }
-
-                    return {
-                        purchaseOrderItemId:
-                            poItem.purchase_order_item_id,
-                        productId: poItem.product_id,
-                        description:
-                            poItem.item_description ||
-                            poItem.product_name ||
-                            "Purchase Order Item",
-                        uom: poItem.uom,
-                        quantity: validQuantity(
-                            requestedItem.quantityExpected
-                        ),
-                        remarks: requestedItem.remarks || null,
-                    };
-                });
-            }
+          return {
+            purchaseOrderItemId: poItem.purchase_order_item_id,
+            productId: poItem.product_id,
+            description:
+              poItem.item_description ||
+              poItem.product_name ||
+              "Purchase Order Item",
+            uom: poItem.uom,
+            quantity: validQuantity(oldItem.quantity_expected),
+            remarks: oldItem.remarks,
+          };
+        });
+      } else {
+        if (!Array.isArray(body.items) || body.items.length === 0) {
+          throw validationError("Please add at least one item.");
         }
 
-        /* ------------------------------------------------------------------ */
-        /* Manual source                                                       */
-        /* ------------------------------------------------------------------ */
+        items = body.items.map((requestedItem) => {
+          const poItem = poItemsResult.rows.find(
+            (item) =>
+              Number(item.purchase_order_item_id) ===
+              Number(requestedItem.purchaseOrderItemId),
+          );
 
-        else {
-            if (body.purchaseOrderId) {
-                throw validationError(
-                    "A manual receipt cannot have a Purchase Order reference."
-                );
-            }
-
-            supplierId = positiveId(
-                body.supplierId || existing.supplier_id,
-                "Supplier"
+          if (!poItem) {
+            throw validationError(
+              "An item does not belong to the selected Purchase Order.",
             );
+          }
 
-            const supplierResult = await client.query(
-                `
+          return {
+            purchaseOrderItemId: poItem.purchase_order_item_id,
+            productId: poItem.product_id,
+            description:
+              poItem.item_description ||
+              poItem.product_name ||
+              "Purchase Order Item",
+            uom: poItem.uom,
+            quantity: validQuantity(requestedItem.quantityExpected),
+            remarks: requestedItem.remarks || null,
+          };
+        });
+      }
+    } else {
+      /* ------------------------------------------------------------------ */
+      /* Manual source                                                       */
+      /* ------------------------------------------------------------------ */
+      if (body.purchaseOrderId) {
+        throw validationError(
+          "A manual receipt cannot have a Purchase Order reference.",
+        );
+      }
+
+      supplierId = positiveId(
+        body.supplierId || existing.supplier_id,
+        "Supplier",
+      );
+
+      const supplierResult = await client.query(
+        `
                 SELECT supplier_id
                 FROM suppliers
                 WHERE supplier_id = $1
@@ -500,18 +454,16 @@ export async function PATCH(request, { params }) {
                   AND COALESCE(is_active, TRUE) = TRUE
                   AND deleted_at IS NULL
                 `,
-                [supplierId, companyId]
-            );
+        [supplierId, companyId],
+      );
 
-            if (supplierResult.rowCount === 0) {
-                throw validationError(
-                    "Supplier not found, archived, or inactive."
-                );
-            }
+      if (supplierResult.rowCount === 0) {
+        throw validationError("Supplier not found, archived, or inactive.");
+      }
 
-            if (body.items === undefined) {
-                const existingItemsResult = await client.query(
-                    `
+      if (body.items === undefined) {
+        const existingItemsResult = await client.query(
+          `
                     SELECT
                         purchase_order_item_id,
                         product_id,
@@ -523,85 +475,72 @@ export async function PATCH(request, { params }) {
                     WHERE pending_item_receipt_id = $1
                     ORDER BY pending_item_receipt_item_id
                     `,
-                    [receiptId]
-                );
+          [receiptId],
+        );
 
-                items = existingItemsResult.rows.map((item) => ({
-                    purchaseOrderItemId: null,
-                    productId: item.product_id,
-                    description: item.item_description,
-                    uom: item.uom,
-                    quantity: validQuantity(item.quantity_expected),
-                    remarks: item.remarks,
-                }));
-            } else {
-                if (
-                    !Array.isArray(body.items) ||
-                    body.items.length === 0
-                ) {
-                    throw validationError(
-                        "Please add at least one item."
-                    );
-                }
+        items = existingItemsResult.rows.map((item) => ({
+          purchaseOrderItemId: null,
+          productId: item.product_id,
+          description: item.item_description,
+          uom: item.uom,
+          quantity: validQuantity(item.quantity_expected),
+          remarks: item.remarks,
+        }));
+      } else {
+        if (!Array.isArray(body.items) || body.items.length === 0) {
+          throw validationError("Please add at least one item.");
+        }
 
-                items = body.items.map((item) => ({
-                    purchaseOrderItemId: null,
-                    productId: item.productId
-                        ? positiveId(item.productId, "Product")
-                        : null,
-                    description: String(
-                        item.description || item.itemDescription || ""
-                    ).trim(),
-                    uom: item.uom
-                        ? String(item.uom).trim()
-                        : null,
-                    quantity: validQuantity(item.quantityExpected),
-                    remarks: item.remarks || null,
-                }));
+        items = body.items.map((item) => ({
+          purchaseOrderItemId: null,
+          productId: item.productId
+            ? positiveId(item.productId, "Product")
+            : null,
+          description: String(
+            item.description || item.itemDescription || "",
+          ).trim(),
+          uom: item.uom ? String(item.uom).trim() : null,
+          quantity: validQuantity(item.quantityExpected),
+          remarks: item.remarks || null,
+        }));
 
-                for (const item of items) {
-                    if (!item.description) {
-                        throw validationError(
-                            "Every item must have a description."
-                        );
-                    }
-                }
-            }
+        for (const item of items) {
+          if (!item.description) {
+            throw validationError("Every item must have a description.");
+          }
+        }
+      }
 
-            const productIds = [
-                ...new Set(
-                    items
-                        .map((item) => item.productId)
-                        .filter(Boolean)
-                ),
-            ];
+      const productIds = [
+        ...new Set(items.map((item) => item.productId).filter(Boolean)),
+      ];
 
-            if (productIds.length > 0) {
-                const productResult = await client.query(
-                    `
+      if (productIds.length > 0) {
+        const productResult = await client.query(
+          `
                     SELECT product_id
                     FROM products
                     WHERE product_id = ANY($1::INTEGER[])
                       AND COALESCE(is_active, TRUE) = TRUE
                       AND deleted_at IS NULL
                     `,
-                    [productIds]
-                );
+          [productIds],
+        );
 
-                if (productResult.rowCount !== productIds.length) {
-                    throw validationError(
-                        "One or more selected products do not exist, are archived, or are inactive."
-                    );
-                }
-            }
+        if (productResult.rowCount !== productIds.length) {
+          throw validationError(
+            "One or more selected products do not exist, are archived, or are inactive.",
+          );
         }
+      }
+    }
 
-        /* ------------------------------------------------------------------ */
-        /* Update header                                                       */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* Update header                                                       */
+    /* ------------------------------------------------------------------ */
 
-        const updateResult = await client.query(
-            `
+    const updateResult = await client.query(
+      `
             UPDATE pending_item_receipts
             SET
                 supplier_id = $1,
@@ -618,49 +557,46 @@ export async function PATCH(request, { params }) {
               AND deleted_at IS NULL
             RETURNING *
             `,
-            [
-                supplierId,
-                purchaseOrderId,
-                sourceType,
-                documentDate,
-                expectedReceiptDate,
-                status,
-                body.remarks === undefined
-                    ? existing.remarks
-                    : body.remarks,
-                userId,
-                receiptId,
-                companyId,
-            ]
-        );
+      [
+        supplierId,
+        purchaseOrderId,
+        sourceType,
+        documentDate,
+        expectedReceiptDate,
+        status,
+        body.remarks === undefined ? existing.remarks : body.remarks,
+        userId,
+        receiptId,
+        companyId,
+      ],
+    );
 
-        if (updateResult.rowCount === 0) {
-            throw validationError(
-                "Pending Item Receipt was not found or is archived.",
-                404
-            );
-        }
+    if (updateResult.rowCount === 0) {
+      throw validationError(
+        "Pending Item Receipt was not found or is archived.",
+        404,
+      );
+    }
 
-        /* ------------------------------------------------------------------ */
-        /* Replace receipt items when requested or source changes             */
-        /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /* Replace receipt items when requested or source changes             */
+    /* ------------------------------------------------------------------ */
 
-        const shouldReplaceItems =
-            body.items !== undefined ||
-            sourceType !== existing.source_type;
+    const shouldReplaceItems =
+      body.items !== undefined || sourceType !== existing.source_type;
 
-        if (shouldReplaceItems) {
-            await client.query(
-                `
+    if (shouldReplaceItems) {
+      await client.query(
+        `
                 DELETE FROM pending_item_receipt_items
                 WHERE pending_item_receipt_id = $1
                 `,
-                [receiptId]
-            );
+        [receiptId],
+      );
 
-            for (const item of items) {
-                await client.query(
-                    `
+      for (const item of items) {
+        await client.query(
+          `
                     INSERT INTO pending_item_receipt_items (
                         pending_item_receipt_id,
                         purchase_order_item_id,
@@ -672,35 +608,35 @@ export async function PATCH(request, { params }) {
                     )
                     VALUES ($1, $2, $3, $4, $5, $6, $7)
                     `,
-                    [
-                        receiptId,
-                        item.purchaseOrderItemId,
-                        item.productId,
-                        item.description,
-                        item.uom,
-                        item.quantity,
-                        item.remarks,
-                    ]
-                );
-            }
-        }
-
-        await client.query("COMMIT");
-
-        return NextResponse.json({
-            success: true,
-            message: "Pending Item Receipt updated successfully.",
-            receipt: {
-                ...updateResult.rows[0],
-                items,
-            },
-        });
-    } catch (error) {
-        await client?.query("ROLLBACK").catch(() => {});
-        return apiError(error);
-    } finally {
-        client?.release();
+          [
+            receiptId,
+            item.purchaseOrderItemId,
+            item.productId,
+            item.description,
+            item.uom,
+            item.quantity,
+            item.remarks,
+          ],
+        );
+      }
     }
+
+    await client.query("COMMIT");
+
+    return NextResponse.json({
+      success: true,
+      message: "Pending Item Receipt updated successfully.",
+      receipt: {
+        ...updateResult.rows[0],
+        items,
+      },
+    });
+  } catch (error) {
+    await client?.query("ROLLBACK").catch(() => {});
+    return apiError(error);
+  } finally {
+    client?.release();
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -708,93 +644,83 @@ export async function PATCH(request, { params }) {
 /* -------------------------------------------------------------------------- */
 
 export async function DELETE(request, { params }) {
-    try {
-        const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-        if (!user) {
-            return NextResponse.json(
-                { success: false, message: "Unauthorized." },
-                { status: 401 }
-            );
-        }
-
-        await requirePermission(
-            user,
-            "pending_item_receipts",
-            "delete"
-        );
-
-        const companyId = positiveId(
-            user.companyId || user.company_id,
-            "company"
-        );
-
-        const { id } = await params;
-        const receiptId = positiveId(id, "receipt ID");
-
-        const db = await getTenantDb(user);
-
-        const result = await archiveAndSoftDelete(
-            { user, db, companyId },
-            {
-                moduleKey: "pending_item_receipts",
-                recordId: receiptId,
-                deletionReason:
-                    "Pending Item Receipt archived by user",
-
-                validateRecord: async (client, record) => {
-                    if (record.status === "CANCELLED") {
-                        return {
-                            status: 409,
-                            message:
-                                "This Pending Item Receipt is already cancelled and cannot be archived.",
-                        };
-                    }
-
-                    const linkedReceiptResult = await client.query(
-                        `
-                        SELECT item_receipt_id
-                        FROM item_receipts
-                        WHERE pending_item_receipt_id = $1
-                          AND company_id = $2
-                        LIMIT 1
-                        `,
-                        [receiptId, companyId]
-                    );
-
-                    if (linkedReceiptResult.rowCount > 0) {
-                        return {
-                            status: 409,
-                            message:
-                                "This Pending Item Receipt cannot be archived because an Item Receipt is linked to it. Preserve the receiving history.",
-                        };
-                    }
-
-                    return null;
-                },
-            }
-        );
-
-        if (!result.success) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message:
-                        result.message ||
-                        "Unable to archive Pending Item Receipt.",
-                },
-                { status: result.status || 400 }
-            );
-        }
-
-        return NextResponse.json({
-            success: true,
-            message:
-                "Pending Item Receipt moved to Recycle Bin successfully.",
-            archiveId: result.archiveId,
-            receipt: result.record,
-        });
-    } catch (error) {
-        return apiError(error);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized." },
+        { status: 401 },
+      );
     }
+
+    await requirePermission(user, "pending_item_receipts", "delete");
+
+    const companyId = positiveId(user.companyId || user.company_id, "company");
+
+    const { id } = await params;
+    const receiptId = positiveId(id, "receipt ID");
+
+    const db = await getTenantDb(user);
+
+    const result = await archiveAndSoftDelete(
+      { user, db, companyId },
+      {
+        moduleKey: "pending_item_receipts",
+        recordId: receiptId,
+        deletionReason: "Pending Item Receipt archived by user",
+
+        validateRecord: async (client, record) => {
+          if (record.status === "CANCELLED") {
+            return {
+              status: 409,
+              message:
+                "This Pending Item Receipt is already cancelled and cannot be archived.",
+            };
+          }
+
+          const linkedReceiptResult = await client.query(
+            `
+                        SELECT item_receipt_id
+FROM item_receipts
+WHERE pending_item_receipt_id = $1
+  AND company_id = $2
+  AND deleted_at IS NULL
+LIMIT 1
+                        `,
+            [receiptId, companyId],
+          );
+
+          if (linkedReceiptResult.rowCount > 0) {
+            return {
+              status: 409,
+              message:
+                "This Pending Item Receipt cannot be archived because an Item Receipt is linked to it. Preserve the receiving history.",
+            };
+          }
+
+          return null;
+        },
+      },
+    );
+
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: result.message || "Unable to archive Pending Item Receipt.",
+        },
+        { status: result.status || 400 },
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Pending Item Receipt moved to Recycle Bin successfully.",
+      archiveId: result.archiveId,
+      receipt: result.record,
+    });
+  } catch (error) {
+    return apiError(error);
+  }
 }
