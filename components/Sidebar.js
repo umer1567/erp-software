@@ -174,9 +174,8 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/reports/profit-loss-statement": "profit_loss", // NEW
   "/dashboard/reports/balance-sheet": "balance_sheet",
   "/dashboard/reports/balance-sheet-report": "balance_sheet",
-    "/dashboard/reports/account-ledger": "financial_ledger",
+  "/dashboard/reports/account-ledger": "financial_ledger",
 };
-
 
 const PERMISSION_KEY_ALIASES = {
   "/dashboard/reports/stock": ["stock_report", "stock"],
@@ -311,8 +310,8 @@ export function ModeSelector({ mode, onModeChange }) {
   const buttonStyle = (active) =>
     `flex items-center justify-center rounded-md p-1.5 transition-colors ${
       active
-        ? "bg-blue-600 text-white shadow-sm"
-        : "text-blue-100/60 hover:bg-slate-100 hover:text-slate-800"
+        ? "bg-blue-600 text-white! shadow-sm"
+        : "text-slate-700! dark:text-slate-200! hover:bg-slate-100"
     }`;
 
   return (
@@ -966,7 +965,7 @@ function SidebarContent({
                 </button>
 
                 {isOpen && (
-                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] p-3 text-white shadow-2xl">
+                  <div className="absolute left-0 top-full z-[150] mt-2 max-h-[75dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-white/20 bg-(--erp-primary)! dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] p-3 text-white shadow-2xl">
                     <div className="mb-3 flex items-center gap-2 border-b border-white/15 pb-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
                         <ModuleIcon size={17} />
@@ -1009,7 +1008,7 @@ function SidebarContent({
       <header
         data-sidebar-root
         data-erp-sidebar
-        className="sticky top-0 z-[80] w-full shrink-0 border-b border-white/15 bg-gradient-to-r from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-lg"
+        className="sticky top-0 z-[80] w-full shrink-0 border-b border-white/15 bg-(--erp-primary)! dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] [--erp-blue-light:rgb(0_0_0/0.2)] [&_nav_*]:text-white! [&>div>a_*]:text-white! [&>div>button]:text-white! [&>div>button_*]:text-white! text-white shadow-lg"
       >
         {/* Desktop horizontal navigation */}
         <div className="hidden min-h-12 w-full items-center gap-2 px-3 lg:flex">
@@ -1153,7 +1152,7 @@ function SidebarContent({
       <aside
         data-sidebar-root
         data-erp-sidebar
-        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-gradient-to-b from-[#002A70] via-[#022D8F] to-[#042FAE] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
+        className={`isolate fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-fit min-w-[220px] max-w-[min(320px,calc(100vw-1rem))] shrink-0 flex-col overflow-hidden overscroll-none border-r border-white/15 bg-(--erp-primary)! dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] **:text-white! [--erp-blue-light:rgb(0_0_0/0.2)] text-white shadow-xl transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:max-h-dvh md:translate-x-0 md:w-fit md:min-w-[220px] md:max-w-[320px] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${sidebarCollapsed ? "md:hidden" : ""}`}
       >
@@ -1182,7 +1181,7 @@ function SidebarContent({
         {renderVerticalModules()}
 
         {/* Sidebar footer */}
-        <div className="relative z-20 shrink-0 border-t border-white/15 bg-slate-950 p-2">
+        <div className="relative z-20 shrink-0 border-t border-white/15 bg-(--erp-primary)! dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] dark:bg-(--erp-surface)! dark:[--erp-blue-light:rgb(255_255_255/0.1)] p-2">
           <button
             type="button"
             onClick={handleLogout}
