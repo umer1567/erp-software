@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -56,8 +51,7 @@ let sidebarPermissionRequest = null;
 async function fetchSidebarPermissions(forceRefresh = false) {
   const cacheIsValid =
     sidebarPermissionCache &&
-    Date.now() - sidebarPermissionCache.timestamp <
-      PERMISSION_CACHE_TTL;
+    Date.now() - sidebarPermissionCache.timestamp < PERMISSION_CACHE_TTL;
 
   if (!forceRefresh && cacheIsValid) {
     return sidebarPermissionCache.data;
@@ -79,9 +73,7 @@ async function fetchSidebarPermissions(forceRefresh = false) {
     });
 
     if (!response.ok) {
-      throw new Error(
-        `Permission request failed (${response.status})`
-      );
+      throw new Error(`Permission request failed (${response.status})`);
     }
 
     const data = await response.json();
@@ -148,8 +140,7 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/date-wise-sale-order-planning": "reports",
   "/dashboard/reports/month-wise-sale": "reports",
   "/dashboard/reports/sale-summary": "sale_summary_report",
-  "/dashboard/transaction-wise-sale-report":
-    "transaction_wise_sale",
+  "/dashboard/transaction-wise-sale-report": "transaction_wise_sale",
   "/dashboard/reports/purchases/receivable-summary":
     "receivable_summary_report",
 
@@ -161,8 +152,7 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/sales-orders": "sales_orders",
 
   // Delivery Challans and Returns
-  "/dashboard/delivery-challans/pending":
-    "pending_delivery_challans",
+  "/dashboard/delivery-challans/pending": "pending_delivery_challans",
   "/dashboard/delivery-challans": "delivery_challans",
   "/dashboard/sales-returns": "sales_returns",
 
@@ -178,8 +168,7 @@ const ROUTE_PERMISSION_KEYS = {
 
   // Purchase and Procurement
   "/dashboard/purchase-requisitions": "purchase_requisitions",
-  "/dashboard/requisitions-for-procurement":
-    "requisitions_for_procurement",
+  "/dashboard/requisitions-for-procurement": "requisitions_for_procurement",
   "/dashboard/rfqs": "rfqs",
   "/dashboard/purchase-quotations": "purchase_quotations",
   "/dashboard/purchase-orders": "purchase_orders",
@@ -206,17 +195,14 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/reports/profit-loss-statement": "profit_loss", // NEW
   "/dashboard/reports/balance-sheet": "balance_sheet",
   "/dashboard/reports/balance-sheet-report": "balance_sheet",
-    "/dashboard/reports/account-ledger": "financial_ledger",
+  "/dashboard/reports/account-ledger": "financial_ledger",
+  "/dashboard/reports/daily-cash-book": "cash_bank",
 };
-
 
 const PERMISSION_KEY_ALIASES = {
   "/dashboard/reports/stock": ["stock_report", "stock"],
   "/dashboard/reports/sales": ["sales_report"],
-  "/dashboard/reports/purchases": [
-    "purchase_report",
-    "purchase_dashboard",
-  ],
+  "/dashboard/reports/purchases": ["purchase_report", "purchase_dashboard"],
 };
 
 // =====================================================
@@ -264,26 +250,21 @@ const sectionIcons = {
 // =====================================================
 
 function isItemActive(item, pathname) {
-  return (
-    pathname === item.href ||
-    pathname.startsWith(`${item.href}/`)
-  );
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 function isSectionActive(section, pathname) {
-  return section.items.some((item) =>
-    isItemActive(item, pathname)
-  );
+  return section.items.some((item) => isItemActive(item, pathname));
 }
 
 function isModuleActive(module, pathname) {
-  return module.sections.some((section) =>
-    isSectionActive(section, pathname)
-  );
+  return module.sections.some((section) => isSectionActive(section, pathname));
 }
 
 function normalizePermissionKey(value) {
-  return String(value || "").trim().toLowerCase();
+  return String(value || "")
+    .trim()
+    .toLowerCase();
 }
 
 function toBoolean(value) {
@@ -299,10 +280,9 @@ function getPermissionKeysForItem(item) {
   const explicitKey = ROUTE_PERMISSION_KEYS[item.href];
 
   if (explicitKey) {
-    return [
-      explicitKey,
-      ...(PERMISSION_KEY_ALIASES[item.href] || []),
-    ].map(normalizePermissionKey);
+    return [explicitKey, ...(PERMISSION_KEY_ALIASES[item.href] || [])].map(
+      normalizePermissionKey,
+    );
   }
 
   const routeName = item.href
@@ -326,9 +306,7 @@ function filterModulesByPermission(modules, permissions) {
       const sections = module.sections
         .map((section) => ({
           ...section,
-          items: section.items.filter((item) =>
-            canViewItem(item, permissions)
-          ),
+          items: section.items.filter((item) => canViewItem(item, permissions)),
         }))
         .filter((section) => section.items.length > 0);
 
@@ -441,10 +419,8 @@ function SidebarContent({
   const pathname = usePathname();
 
   const [permissions, setPermissions] = useState(new Map());
-  const [permissionsLoading, setPermissionsLoading] =
-    useState(true);
-  const [permissionsError, setPermissionsError] =
-    useState(false);
+  const [permissionsLoading, setPermissionsLoading] = useState(true);
+  const [permissionsError, setPermissionsError] = useState(false);
 
   // undefined means automatically expand the active module.
   const [openModule, setOpenModule] = useState(undefined);
@@ -468,25 +444,17 @@ function SidebarContent({
       const nextPermissions = new Map();
 
       for (const permission of data.permissions) {
-        const key = normalizePermissionKey(
-          permission.permission_key
-        );
+        const key = normalizePermissionKey(permission.permission_key);
 
         if (!key) continue;
 
-        nextPermissions.set(
-          key,
-          toBoolean(permission.can_view)
-        );
+        nextPermissions.set(key, toBoolean(permission.can_view));
       }
 
       setPermissions(nextPermissions);
       setPermissionsError(false);
     } catch (error) {
-      console.error(
-        "Could not load sidebar permissions:",
-        error
-      );
+      console.error("Could not load sidebar permissions:", error);
 
       setPermissionsError(true);
     } finally {
@@ -513,13 +481,13 @@ function SidebarContent({
 
     window.addEventListener(
       "erp-permissions-updated",
-      handlePermissionsUpdated
+      handlePermissionsUpdated,
     );
 
     return () => {
       window.removeEventListener(
         "erp-permissions-updated",
-        handlePermissionsUpdated
+        handlePermissionsUpdated,
       );
     };
   }, [loadPermissions]);
@@ -533,21 +501,12 @@ function SidebarContent({
 
     window.addEventListener("focus", handleVisibilityChange);
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.removeEventListener(
-        "focus",
-        handleVisibilityChange
-      );
+      window.removeEventListener("focus", handleVisibilityChange);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange
-      );
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [loadPermissions]);
 
@@ -557,7 +516,7 @@ function SidebarContent({
 
   const visibleModules = useMemo(
     () => filterModulesByPermission(erpModules, permissions),
-    [permissions]
+    [permissions],
   );
 
   const currentModule = visibleModules.find((module) => {
@@ -570,14 +529,12 @@ function SidebarContent({
     );
   });
 
-  const currentSection = currentModule?.sections.find(
-    (section) => isSectionActive(section, pathname)
+  const currentSection = currentModule?.sections.find((section) =>
+    isSectionActive(section, pathname),
   );
 
   const effectiveOpenModule =
-    openModule === undefined
-      ? currentModule?.id ?? null
-      : openModule;
+    openModule === undefined ? (currentModule?.id ?? null) : openModule;
 
   const currentSectionKey =
     currentSection && currentModule
@@ -585,9 +542,7 @@ function SidebarContent({
       : null;
 
   const effectiveOpenSection =
-    openSection === undefined
-      ? currentSectionKey
-      : openSection;
+    openSection === undefined ? currentSectionKey : openSection;
 
   // ===================================================
   // RESTORE SAVED LAYOUT
@@ -595,21 +550,14 @@ function SidebarContent({
 
   useEffect(() => {
     try {
-      const storedMode =
-        window.localStorage.getItem(STORAGE_KEY);
+      const storedMode = window.localStorage.getItem(STORAGE_KEY);
 
-      if (
-        storedMode === "vertical" ||
-        storedMode === "horizontal"
-      ) {
+      if (storedMode === "vertical" || storedMode === "horizontal") {
         setSavedMode(storedMode);
         onModeChange?.(storedMode);
       }
     } catch (error) {
-      console.error(
-        "Could not read sidebar layout:",
-        error
-      );
+      console.error("Could not read sidebar layout:", error);
     }
 
     // Read the saved layout once when the sidebar mounts.
@@ -617,8 +565,7 @@ function SidebarContent({
   }, []);
 
   useEffect(() => {
-    document.cookie =
-      `${STORAGE_KEY}=${layoutMode}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${STORAGE_KEY}=${layoutMode}; path=/; max-age=31536000; samesite=lax`;
   }, [layoutMode]);
 
   // Reset expansion state after navigation so the active
@@ -634,10 +581,7 @@ function SidebarContent({
   // ===================================================
 
   function changeLayoutMode(nextMode) {
-    if (
-      nextMode !== "horizontal" &&
-      nextMode !== "vertical"
-    ) {
+    if (nextMode !== "horizontal" && nextMode !== "vertical") {
       return;
     }
 
@@ -646,10 +590,7 @@ function SidebarContent({
     try {
       window.localStorage.setItem(STORAGE_KEY, nextMode);
     } catch (error) {
-      console.error(
-        "Could not save sidebar layout:",
-        error
-      );
+      console.error("Could not save sidebar layout:", error);
     }
 
     setMobileOpen(false);
@@ -664,17 +605,11 @@ function SidebarContent({
 
     setOpenSection(undefined);
 
-    setOpenModule(
-      currentlyOpen === moduleId ? null : moduleId
-    );
+    setOpenModule(currentlyOpen === moduleId ? null : moduleId);
   }
 
   function toggleSection(sectionKey) {
-    setOpenSection(
-      effectiveOpenSection === sectionKey
-        ? null
-        : sectionKey
-    );
+    setOpenSection(effectiveOpenSection === sectionKey ? null : sectionKey);
   }
 
   // ===================================================
@@ -685,10 +620,7 @@ function SidebarContent({
     function handleOutsideClick(event) {
       const target = event.target;
 
-      if (
-        target instanceof Element &&
-        target.closest("[data-sidebar-root]")
-      ) {
+      if (target instanceof Element && target.closest("[data-sidebar-root]")) {
         return;
       }
 
@@ -704,23 +636,14 @@ function SidebarContent({
       }
     }
 
-    document.addEventListener(
-      "pointerdown",
-      handleOutsideClick
-    );
+    document.addEventListener("pointerdown", handleOutsideClick);
 
     document.addEventListener("keydown", handleEscape);
 
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        handleOutsideClick
-      );
+      document.removeEventListener("pointerdown", handleOutsideClick);
 
-      document.removeEventListener(
-        "keydown",
-        handleEscape
-      );
+      document.removeEventListener("keydown", handleEscape);
     };
   }, []);
 
@@ -732,18 +655,13 @@ function SidebarContent({
     let selectedCompany = null;
 
     try {
-      const savedCompany = localStorage.getItem(
-        "erp-selected-company"
-      );
+      const savedCompany = localStorage.getItem("erp-selected-company");
 
       if (savedCompany) {
         selectedCompany = JSON.parse(savedCompany);
       }
     } catch (error) {
-      console.error(
-        "Could not read selected company:",
-        error
-      );
+      console.error("Could not read selected company:", error);
     }
 
     try {
@@ -758,13 +676,10 @@ function SidebarContent({
       if (selectedCompany?.companyId) {
         const params = new URLSearchParams({
           companyId: String(selectedCompany.companyId),
-          companyName:
-            selectedCompany.companyName || "Company Login",
+          companyName: selectedCompany.companyName || "Company Login",
         });
 
-        window.location.replace(
-          `/login?${params.toString()}`
-        );
+        window.location.replace(`/login?${params.toString()}`);
       } else {
         window.location.replace("/login");
       }
@@ -783,19 +698,14 @@ function SidebarContent({
         href="/dashboard"
         onClick={handleNavigation}
         className={`flex shrink-0 items-center gap-2 rounded-lg transition-colors ${
-          horizontal
-            ? "px-3 py-2 text-xs"
-            : "px-3 py-2.5 text-sm"
+          horizontal ? "px-3 py-2 text-xs" : "px-3 py-2.5 text-sm"
         } font-medium ${
           active
             ? "bg-white/20 text-white shadow-sm ring-1 ring-white/20"
             : "text-blue-100 hover:bg-white/10 hover:text-white"
         }`}
       >
-        <LayoutDashboard
-          size={horizontal ? 15 : 17}
-          className="shrink-0"
-        />
+        <LayoutDashboard size={horizontal ? 15 : 17} className="shrink-0" />
         <span>Dashboard</span>
       </Link>
     );
@@ -806,12 +716,7 @@ function SidebarContent({
   // ===================================================
 
   function renderModeButton() {
-    return (
-      <ModeSelector
-        mode={layoutMode}
-        onModeChange={changeLayoutMode}
-      />
-    );
+    return <ModeSelector mode={layoutMode} onModeChange={changeLayoutMode} />;
   }
 
   function renderVerticalCollapseToggle() {
@@ -846,19 +751,13 @@ function SidebarContent({
       return (
         <div className="mx-1 my-2 rounded-lg border border-amber-700/50 bg-amber-950/30 p-3">
           <div className="flex items-start gap-2 text-amber-300">
-            <ShieldAlert
-              size={16}
-              className="mt-0.5 shrink-0"
-            />
+            <ShieldAlert size={16} className="mt-0.5 shrink-0" />
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold">
-                Permissions unavailable
-              </p>
+              <p className="text-xs font-semibold">Permissions unavailable</p>
 
               <p className="mt-1 text-[11px] leading-4 text-amber-200/80">
-                Protected navigation is hidden until
-                permissions can be loaded.
+                Protected navigation is hidden until permissions can be loaded.
               </p>
 
               <button
@@ -912,13 +811,11 @@ function SidebarContent({
   // ===================================================
 
   function renderSection(section, moduleId) {
-    const SectionIcon =
-      sectionIcons[section.id] || FileText;
+    const SectionIcon = sectionIcons[section.id] || FileText;
 
     const sectionKey = `${moduleId}:${section.id}`;
     const sectionActive = isSectionActive(section, pathname);
-    const sectionOpen =
-      effectiveOpenSection === sectionKey;
+    const sectionOpen = effectiveOpenSection === sectionKey;
 
     return (
       <div key={section.id} className="min-w-0">
@@ -933,21 +830,12 @@ function SidebarContent({
           }`}
         >
           {sectionOpen ? (
-            <ChevronDown
-              size={12}
-              className="shrink-0"
-            />
+            <ChevronDown size={12} className="shrink-0" />
           ) : (
-            <ChevronRight
-              size={12}
-              className="shrink-0"
-            />
+            <ChevronRight size={12} className="shrink-0" />
           )}
 
-          <SectionIcon
-            size={14}
-            className="shrink-0"
-          />
+          <SectionIcon size={14} className="shrink-0" />
 
           <span className="min-w-0 flex-1 whitespace-normal break-words">
             {section.name}
@@ -971,9 +859,7 @@ function SidebarContent({
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2"
       >
         <div className="mb-2 flex w-full items-center gap-1">
-          <div className="min-w-0 flex-1">
-            {renderDashboardLink()}
-          </div>
+          <div className="min-w-0 flex-1">{renderDashboardLink()}</div>
 
           {renderVerticalCollapseToggle()}
         </div>
@@ -983,35 +869,24 @@ function SidebarContent({
         {!permissionsLoading && !permissionsError && (
           <div className="space-y-1">
             {visibleModules.map((module) => {
-              const ModuleIcon =
-                moduleIcons[module.id] || Package;
+              const ModuleIcon = moduleIcons[module.id] || Package;
 
-              const moduleActive = isModuleActive(
-                module,
-                pathname
-              );
+              const moduleActive = isModuleActive(module, pathname);
 
-              const modulePage =
-                `/dashboard/modules/${module.id}`;
+              const modulePage = `/dashboard/modules/${module.id}`;
 
               const modulePageActive =
                 pathname === modulePage ||
                 pathname.startsWith(`${modulePage}/`);
 
-              const isOpen =
-                effectiveOpenModule === module.id;
+              const isOpen = effectiveOpenModule === module.id;
 
               return (
-                <div
-                  key={module.id}
-                  className="min-w-0"
-                >
+                <div key={module.id} className="min-w-0">
                   {/* Parent module */}
                   <div
                     className={`flex min-w-0 items-center rounded-lg transition-all duration-200 ${
-                      moduleActive ||
-                      modulePageActive ||
-                      isOpen
+                      moduleActive || modulePageActive || isOpen
                         ? "bg-white/20 text-white shadow-sm ring-1 ring-white/20"
                         : "text-blue-100 hover:bg-white/10 hover:text-white"
                     }`}
@@ -1035,10 +910,7 @@ function SidebarContent({
                       onClick={handleNavigation}
                       className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-sm font-medium"
                     >
-                      <ModuleIcon
-                        size={17}
-                        className="shrink-0"
-                      />
+                      <ModuleIcon size={17} className="shrink-0" />
 
                       <span className="min-w-0 flex-1 truncate">
                         {module.name}
@@ -1050,7 +922,7 @@ function SidebarContent({
                   {isOpen && (
                     <div className="ml-3 mt-1 space-y-0.5 pl-2">
                       {module.sections.map((section) =>
-                        renderSection(section, module.id)
+                        renderSection(section, module.id),
                       )}
                     </div>
                   )}
@@ -1082,16 +954,11 @@ function SidebarContent({
         className="flex min-w-0 flex-1 items-center gap-1"
       >
         {/* Dashboard */}
-        <div className="min-w-0 flex-1">
-          {renderDashboardLink(true)}
-        </div>
+        <div className="min-w-0 flex-1">{renderDashboardLink(true)}</div>
 
         {permissionsLoading && (
           <div className="flex flex-1 items-center justify-center gap-2 px-3 text-xs text-blue-100/75">
-            <RefreshCw
-              size={13}
-              className="animate-spin"
-            />
+            <RefreshCw size={13} className="animate-spin" />
             Loading...
           </div>
         )}
@@ -1110,22 +977,14 @@ function SidebarContent({
         {!permissionsLoading &&
           !permissionsError &&
           visibleModules.map((module) => {
-            const ModuleIcon =
-              moduleIcons[module.id] || Package;
+            const ModuleIcon = moduleIcons[module.id] || Package;
 
-            const isOpen =
-              effectiveOpenModule === module.id;
+            const isOpen = effectiveOpenModule === module.id;
 
-            const moduleActive = isModuleActive(
-              module,
-              pathname
-            );
+            const moduleActive = isModuleActive(module, pathname);
 
             return (
-              <div
-                key={module.id}
-                className="relative min-w-0 flex-1"
-              >
+              <div key={module.id} className="relative min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => toggleModule(module.id)}
@@ -1137,25 +996,14 @@ function SidebarContent({
                       : "text-blue-100 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <ModuleIcon
-                    size={15}
-                    className="shrink-0"
-                  />
+                  <ModuleIcon size={15} className="shrink-0" />
 
-                  <span className="min-w-0 truncate">
-                    {module.name}
-                  </span>
+                  <span className="min-w-0 truncate">{module.name}</span>
 
                   {isOpen ? (
-                    <ChevronDown
-                      size={13}
-                      className="shrink-0"
-                    />
+                    <ChevronDown size={13} className="shrink-0" />
                   ) : (
-                    <ChevronRight
-                      size={13}
-                      className="shrink-0"
-                    />
+                    <ChevronRight size={13} className="shrink-0" />
                   )}
                 </button>
 
@@ -1174,7 +1022,7 @@ function SidebarContent({
 
                     <div className="space-y-1">
                       {module.sections.map((section) =>
-                        renderSection(section, module.id)
+                        renderSection(section, module.id),
                       )}
                     </div>
 
@@ -1271,9 +1119,7 @@ function SidebarContent({
               ERP
             </div>
 
-            <span className="truncate text-sm font-bold">
-              ERP System
-            </span>
+            <span className="truncate text-sm font-bold">ERP System</span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -1281,22 +1127,12 @@ function SidebarContent({
 
             <button
               type="button"
-              onClick={() =>
-                setMobileOpen((current) => !current)
-              }
+              onClick={() => setMobileOpen((current) => !current)}
               className="rounded-lg border border-white/20 p-1.5 text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label={
-                mobileOpen
-                  ? "Close navigation"
-                  : "Open navigation"
-              }
+              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? (
-                <X size={18} />
-              ) : (
-                <Menu size={18} />
-              )}
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -1346,22 +1182,12 @@ function SidebarContent({
       {/* Mobile menu button */}
       <button
         type="button"
-        onClick={() =>
-          setMobileOpen((current) => !current)
-        }
+        onClick={() => setMobileOpen((current) => !current)}
         className="fixed left-3 top-3 z-[60] rounded-lg border border-slate-200 bg-white p-2 text-slate-800 shadow-lg md:hidden"
-        aria-label={
-          mobileOpen
-            ? "Close navigation"
-            : "Open navigation"
-        }
+        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={mobileOpen}
       >
-        {mobileOpen ? (
-          <X size={19} />
-        ) : (
-          <Menu size={19} />
-        )}
+        {mobileOpen ? <X size={19} /> : <Menu size={19} />}
       </button>
 
       {/* Mobile overlay */}
@@ -1392,9 +1218,7 @@ function SidebarContent({
           </div>
 
           <div className="min-w-0">
-            <h1 className="text-base font-bold tracking-wide">
-              ERP System
-            </h1>
+            <h1 className="text-base font-bold tracking-wide">ERP System</h1>
 
             <p className="text-[10px] text-blue-100/75">
               Enterprise Resource Planning

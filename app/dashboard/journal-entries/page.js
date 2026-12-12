@@ -767,6 +767,7 @@ export default function JournalEntriesPage() {
           "Every journal line needs an account and a positive debit or credit amount. A line cannot have both."
         );
       }
+      
 
       if (!balanced) {
         throw new Error(

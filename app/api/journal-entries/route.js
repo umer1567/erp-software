@@ -227,6 +227,16 @@ function validateJournalItems(items) {
     totalCredit += credit;
   }
 
+    const distinctAccounts = new Set(
+    items.map((item) => String(item.accountId))
+  );
+
+  if (distinctAccounts.size < 2) {
+    throw new Error(
+      "A journal must use at least two different accounts. Debit and credit cannot be posted to the same account."
+    );
+  }
+
   if (Math.abs(totalDebit - totalCredit) > 1) {
     throw new Error(
       `Journal is not balanced. Debit: ${totalDebit.toFixed(
@@ -471,6 +481,7 @@ export async function POST(request) {
     validateJournalItems(items);
 
     await client.query("BEGIN");
+        await validatePostingAccounts(client, items);
 
     // ===================================================
     // LOCK JOURNAL NUMBER GENERATION
@@ -649,6 +660,7 @@ export async function PUT(request) {
     validateJournalItems(items);
 
     await client.query("BEGIN");
+        await validatePostingAccounts(client, items);
 
     // ===================================================
     // CHECK JOURNAL
