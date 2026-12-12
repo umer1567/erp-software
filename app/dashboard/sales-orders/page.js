@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useCallback,
@@ -2150,7 +2150,7 @@ export default function SalesOrdersPage() {
   // ---------------------------------------------------------
 
   return (
-    <main className="sales-orders-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <main className={view === "form" ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 min-h-screen space-y-6 text-slate-800 dark:text-slate-100" : "sales-orders-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8"}>
       <style jsx global>{`
         .sales-orders-page {
           background:

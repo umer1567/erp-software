@@ -1089,7 +1089,7 @@ export default function PurchasesPage() {
     ========================================================= */
 
     return (
-        <div className="min-h-full bg-slate-50/80 p-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+        <div className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none text-slate-900 dark:text-slate-100" : "min-h-full bg-slate-50/80 p-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8"}>
             <div className="mx-auto max-w-[1600px] space-y-6">
 
                 {/* PAGE HEADER */}

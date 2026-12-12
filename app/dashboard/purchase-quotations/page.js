@@ -906,7 +906,7 @@ export default function PurchaseQuotationsPage() {
     "whitespace-nowrap px-3 py-3 text-left font-bold text-slate-500 dark:text-slate-300";
 
   return (
-    <div className="purchase-quotations-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <div className={`purchase-quotations-page min-h-screen space-y-6 text-slate-800 dark:text-slate-100 ${formOpen ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none" : "erp-listing-bg p-4 sm:p-6 lg:p-8 dark:bg-slate-950"}`}>
       <style jsx global>{`
         .purchase-quotations-page {
           background:

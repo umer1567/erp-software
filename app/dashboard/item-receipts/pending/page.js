@@ -141,6 +141,7 @@ const SECONDARY_BUTTON =
 
 const PAGE_CLASS =
   "pending-receipts-page min-h-screen space-y-6 bg-slate-50/70 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8";
+System.Collections.Hashtable.FormClass
 
 const HISTORY_TH_CLASS =
   "whitespace-nowrap px-5 py-4 text-left font-bold text-slate-500 dark:text-slate-300";
@@ -1896,7 +1897,7 @@ export default function PendingItemReceiptsPage() {
 
   if (permissionsLoading) {
     return (
-      <main className={PAGE_CLASS}>
+      <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
         <GlobalStyles />
 
         <div className="flex min-h-[60vh] items-center justify-center">
@@ -1914,7 +1915,7 @@ export default function PendingItemReceiptsPage() {
 
   if (!permissions.canView) {
     return (
-      <main className={PAGE_CLASS}>
+      <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
         <GlobalStyles />
 
         <div className="flex min-h-[60vh] items-center justify-center">
@@ -1944,7 +1945,7 @@ export default function PendingItemReceiptsPage() {
   /* ---------------------------------------------------------------------- */
 
   return (
-    <main className={PAGE_CLASS}>
+    <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
       <GlobalStyles />
 
       {/* LIST PAGE HEADER (the form has its own header card) */}

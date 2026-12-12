@@ -1690,7 +1690,7 @@ export default function PurchaseInvoicesPage() {
   const hc = historyCols.visible;
 
   return (
-    <div className="purchase-invoices-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <div className={`purchase-invoices-page min-h-screen space-y-6 ${showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none text-slate-800 dark:text-slate-100" : "erp-listing-bg p-4 sm:p-6 lg:p-8 text-slate-800 dark:text-slate-100 dark:bg-slate-950"}`}>
       <style jsx global>{`
         .purchase-invoices-page {
           background:

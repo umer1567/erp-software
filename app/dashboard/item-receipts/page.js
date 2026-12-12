@@ -85,6 +85,7 @@ const SECONDARY_BUTTON =
 
 const PAGE_CLASS =
   "item-receipts-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8";
+System.Collections.Hashtable.FormClass
 
 const HISTORY_TH_CLASS =
   "whitespace-nowrap px-5 py-4 text-left font-bold text-slate-500 dark:text-slate-300";
@@ -1722,7 +1723,7 @@ export default function ItemReceiptsPage() {
 
   if (!loading && !permissions.canView) {
     return (
-      <main className={PAGE_CLASS}>
+      <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
         <GlobalStyles />
 
         <div className="flex min-h-[60vh] items-center justify-center">
@@ -1753,7 +1754,7 @@ export default function ItemReceiptsPage() {
     const isManual = form.sourceType === "MANUAL";
 
     return (
-      <main className={PAGE_CLASS}>
+      <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
         <GlobalStyles />
 
         <AlertBanner message={error} onClose={() => setError("")} />
@@ -2340,7 +2341,7 @@ export default function ItemReceiptsPage() {
     const viewItems = currentReceipt.items || [];
 
     return (
-      <main className={PAGE_CLASS}>
+      <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
         <GlobalStyles />
 
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
@@ -2601,7 +2602,7 @@ export default function ItemReceiptsPage() {
   const hc = historyCols.visible;
 
   return (
-    <main className={PAGE_CLASS}>
+    <main className={isFormMode ? FORM_PAGE_CLASS : PAGE_CLASS}>
       <GlobalStyles />
 
       {/* PAGE HEADER */}

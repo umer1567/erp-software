@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useCallback,
@@ -1852,8 +1852,8 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="products-page w-full min-w-0 text-slate-900 dark:text-slate-100">
-      <div className="mx-auto w-full min-w-0 max-w-[1600px]">
+    <div className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none text-slate-900 dark:text-slate-100" : "products-page w-full min-w-0 text-slate-900 dark:text-slate-100"}>
+      <div className={showForm ? "space-y-6" : "mx-auto w-full min-w-0 max-w-[1600px]"}>
         {/* PAGE HEADING */}
 
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -3179,13 +3179,13 @@ export default function ProductsPage() {
                               >
                                 {variantCols.visible.code && (
                                   <td className="px-4 py-3.5 font-bold text-indigo-700">
-                                    {variant.sku || "—"}
+                                    {variant.sku || "â€”"}
                                   </td>
                                 )}
 
                                 {variantCols.visible.name && (
                                   <td className="px-4 py-3.5 font-semibold text-slate-800">
-                                    {variant.sub_product_name || "—"}
+                                    {variant.sub_product_name || "â€”"}
                                   </td>
                                 )}
 
@@ -3199,19 +3199,19 @@ export default function ProductsPage() {
 
                                 {variantCols.visible.color && (
                                   <td className="px-3 py-3.5 text-slate-600">
-                                    {variant.color || "—"}
+                                    {variant.color || "â€”"}
                                   </td>
                                 )}
 
                                 {variantCols.visible.size && (
                                   <td className="px-3 py-3.5 text-slate-600">
-                                    {variant.size || "—"}
+                                    {variant.size || "â€”"}
                                   </td>
                                 )}
 
                                 {variantCols.visible.barcode && (
                                   <td className="px-3 py-3.5 text-slate-600">
-                                    {variant.barcode || "—"}
+                                    {variant.barcode || "â€”"}
                                   </td>
                                 )}
 

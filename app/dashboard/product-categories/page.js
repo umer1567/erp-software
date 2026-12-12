@@ -637,7 +637,7 @@ export default function ProductCategoriesPage() {
   }
 
   return (
-    <main className="categories-page w-full space-y-7 text-slate-900 dark:text-slate-100">
+    <main className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none space-y-7 text-slate-900 dark:text-slate-100" : "categories-page w-full space-y-7 text-slate-900 dark:text-slate-100"}>
       <div className="contents">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="flex items-start gap-4">

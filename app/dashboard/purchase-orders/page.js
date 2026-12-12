@@ -1714,7 +1714,7 @@ export default function PurchaseOrdersPage() {
   // --------------------------------------------------
 
   return (
-    <div className="purchase-orders-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <div className={`purchase-orders-page min-h-screen space-y-6 ${screen === "form" ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none text-slate-800 dark:text-slate-100" : "erp-listing-bg p-4 sm:p-6 lg:p-8 text-slate-800 dark:text-slate-100 dark:bg-slate-950"}`}>
       <style jsx global>{`
         .purchase-orders-page {
           background:
@@ -2089,6 +2089,17 @@ export default function PurchaseOrdersPage() {
                                     Edit
                                   </button>
                                 )}
+
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        onClick={() => deleteOrder(order)}
+                                        className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
+                                      >
+                                        <Trash2 size={14} />
+                                        Delete
+                                      </button>
+                                    )}
                               </div>
                             </td>
                           )}
@@ -2168,7 +2179,7 @@ export default function PurchaseOrdersPage() {
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {isNew
                     ? "Enter the order details and add your products."
-                    : `${getDocumentStatus(selectedOrder || {})} · ${isReadOnly ? "View mode" : "Edit mode"}`}
+                    : `${getDocumentStatus(selectedOrder || {})} Â· ${isReadOnly ? "View mode" : "Edit mode"}`}
                 </p>
               </div>
             </div>
@@ -2284,7 +2295,7 @@ export default function PurchaseOrdersPage() {
                                   {quotation.quotation_number ||
                                     quotation.transaction_number ||
                                     `Quotation ${id}`}
-                                  {" — "}
+                                  {" â€” "}
                                   {quotation.supplier_name || ""}
                                 </option>
                               );
@@ -2689,7 +2700,7 @@ export default function PurchaseOrdersPage() {
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {form.items.length} item{form.items.length === 1 ? "" : "s"}{" "}
                 added
-                {" · "}
+                {" Â· "}
                 Total quantity {formatNumber(totalQuantity)}
               </p>
 

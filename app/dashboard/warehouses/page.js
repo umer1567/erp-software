@@ -572,7 +572,7 @@ export default function WarehousesPage() {
   }
 
   return (
-    <div className="warehouse-page w-full min-w-0 space-y-6 text-slate-900 dark:text-slate-100">
+    <div className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none space-y-6 text-slate-900 dark:text-slate-100" : "warehouse-page w-full min-w-0 space-y-6 text-slate-900 dark:text-slate-100"}>
       {/* Page header */}
       {/* Page header */}
 <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">

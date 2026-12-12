@@ -1107,8 +1107,8 @@ export default function CustomersPage() {
   ======================================================= */
 
   return (
-    <main className="erp-listing-bg min-h-screen min-w-0 overflow-x-hidden text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="mx-auto w-full max-w-[1700px] min-w-0 space-y-6 p-4 sm:p-6 lg:space-y-8 lg:p-8">
+    <main className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 min-h-screen min-w-0 overflow-x-hidden text-slate-900 dark:text-slate-100" : "erp-listing-bg min-h-screen min-w-0 overflow-x-hidden text-slate-900 dark:bg-slate-950 dark:text-slate-100"}>
+      <div className={showForm ? "space-y-6" : "mx-auto w-full max-w-[1700px] min-w-0 space-y-6 p-4 sm:p-6 lg:space-y-8 lg:p-8"}>
         {/* HEADER */}
 
         {!showForm && (

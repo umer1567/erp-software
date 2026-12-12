@@ -1401,7 +1401,7 @@ export default function SalesReturnsPage() {
     ===================================================== */
 
   return (
-    <div className="sales-returns-page erp-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <div className={screen !== "history" ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 min-h-screen space-y-6 text-slate-800 dark:text-slate-100" : "sales-returns-page erp-page erp-listing-bg min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8"}>
       {/* PAGE HEADER (history screen only) */}
       {screen === "history" && (
         <div className="erp-gradient-header flex flex-col justify-between gap-5 sm:flex-row sm:items-center">

@@ -695,7 +695,7 @@ export default function SuppliersPage() {
   }
 
   return (
-    <div className="erp-listing-bg suppliers-page min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
+    <div className={showForm ? "-mx-4 -my-5 sm:-mx-6 sm:-my-7 xl:-mx-9 xl:-my-8 p-2 sm:p-3 lg:p-4 w-auto max-w-none space-y-6 text-slate-800 dark:text-slate-100" : "erp-listing-bg suppliers-page min-h-screen space-y-6 p-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8"}>
       <style jsx global>{`
         .suppliers-page {
           background:
