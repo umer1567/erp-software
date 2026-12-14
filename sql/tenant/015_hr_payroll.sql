@@ -121,6 +121,8 @@ CREATE TABLE IF NOT EXISTS employee_advance_lines (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE employee_advance_lines ADD COLUMN IF NOT EXISTS per_month_amount NUMERIC(14,2) DEFAULT 0;
+
 CREATE TABLE IF NOT EXISTS employee_loans (
     id BIGSERIAL PRIMARY KEY,
     transaction_no VARCHAR(50),
@@ -226,3 +228,4 @@ FROM (VALUES ('Casual Leave'), ('Sick Leave'), ('Annual Leave')) AS v(name)
 WHERE NOT EXISTS (
     SELECT 1 FROM hr_leave_types t WHERE LOWER(t.name) = LOWER(v.name)
 );
+
