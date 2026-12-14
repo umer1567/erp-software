@@ -71,21 +71,29 @@ export async function GET(request) {
 
     // Opening balance for the selected period:
     // supplier opening balance + earlier purchases - earlier payments.
-    const openingResult = await db.query(
+       const openingResult = await db.query(
       `
       SELECT
+             
         COALESCE((
           SELECT SUM(p.total_amount)
           FROM purchases p
-          WHERE p.supplier_id = $1
-            AND ($2::date IS NULL OR p.purchase_date < $2::date)
+          WHERE p.supplier_id = $1 AND p.purchase_date < $2::date
         ), 0) AS previous_purchases,
 
         COALESCE((
           SELECT SUM(pp.amount)
           FROM purchase_payments pp
-          WHERE pp.supplier_id = $1
-            AND ($2::date IS NULL OR pp.payment_date < $2::date)
+          WHERE pp.supplier_id = $1 AND pp.payment_date < $2::date
+        ), 0)
+        +
+        COALESCE((
+          SELECT SUM(l.debit)
+          FROM journal_entry_lines l
+          JOIN journal_entries e ON e.journal_id = l.journal_id
+          WHERE l.party_type = 'SUPPLIER' AND l.party_id = $1
+            AND e.reference_type = 'MAKE_PAYMENT' AND e.status = 'POSTED'
+            AND e.journal_date < $2::date
         ), 0) AS previous_payments
       `,
       [Number(supplierId), startDate || null]
@@ -135,6 +143,22 @@ export async function GET(request) {
         WHERE pp.supplier_id = $1
           AND ($2::date IS NULL OR pp.payment_date >= $2::date)
           AND ($3::date IS NULL OR pp.payment_date <= $3::date)
+                  UNION ALL
+
+        SELECT
+          e.journal_date AS transaction_date,
+          e.journal_number AS reference,
+          'Payment' AS transaction_type,
+          0::numeric AS debit,
+          l.debit::numeric AS credit,
+          e.journal_id AS transaction_id,
+          3 AS sort_order
+        FROM journal_entry_lines l
+        JOIN journal_entries e ON e.journal_id = l.journal_id
+        WHERE l.party_type = 'SUPPLIER' AND l.party_id = $1
+          AND e.reference_type = 'MAKE_PAYMENT' AND e.status = 'POSTED'
+          AND ($2::date IS NULL OR e.journal_date >= $2::date)
+          AND ($3::date IS NULL OR e.journal_date <= $3::date)
       ) ledger
       ORDER BY transaction_date ASC, sort_order ASC, transaction_id ASC
       `,

@@ -112,8 +112,22 @@ export async function GET(request) {
           (
             SELECT SUM(sp.amount)
             FROM sales_payments sp
-            WHERE sp.customer_id = c.customer_id
+                       WHERE sp.customer_id = c.customer_id
               AND sp.payment_date < $1
+          ),
+          0
+        )
+        +
+        COALESCE(
+          (
+            SELECT SUM(l.debit - l.credit)
+            FROM journal_entry_lines l
+            JOIN journal_entries e ON e.journal_id = l.journal_id
+            WHERE l.party_type = 'CUSTOMER'
+              AND l.party_id = c.customer_id
+              AND e.reference_type = 'MAKE_PAYMENT'
+              AND e.status = 'POSTED'
+              AND e.journal_date < $1
           ),
           0
         ) AS opening_balance
@@ -211,6 +225,43 @@ export async function GET(request) {
         credit: Number(payment.amount || 0),
         transaction_type: "PAYMENT",
         transaction_id: payment.payment_id,
+      });
+    });
+
+        // Make Payment (refund to customer) = DEBIT
+
+    const makePaymentResult = await db.query(
+      `
+      SELECT
+        e.journal_id,
+        e.journal_number,
+        e.journal_date,
+        e.description,
+        l.debit,
+        l.credit
+      FROM journal_entry_lines l
+      JOIN journal_entries e ON e.journal_id = l.journal_id
+      WHERE l.party_type = 'CUSTOMER'
+        AND l.party_id = $1
+        AND e.reference_type = 'MAKE_PAYMENT'
+        AND e.status = 'POSTED'
+        AND e.journal_date >= $2
+        AND e.journal_date <= $3
+      ORDER BY e.journal_date ASC, e.journal_id ASC
+      `,
+      [customerId, fromDate, toDate]
+    );
+
+    makePaymentResult.rows.forEach((row) => {
+      transactions.push({
+        transaction_date: row.journal_date,
+        transaction_number: row.journal_number,
+        reference_no: "",
+        memo: row.description || "Make Payment",
+        debit: Number(row.debit || 0),
+        credit: Number(row.credit || 0),
+        transaction_type: "MAKE PAYMENT",
+        transaction_id: row.journal_id,
       });
     });
 

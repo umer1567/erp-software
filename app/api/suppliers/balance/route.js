@@ -9,66 +9,51 @@ export async function GET() {
 
         const result = await db.query(`
             SELECT
-                s.supplier_id,
-                s.supplier_code,
-                s.supplier_name,
-                s.phone,
-                s.email,
-                s.opening_balance,
-                s.credit_limit,
-                s.is_active,
+                x.*,
+                (
+                    x.opening_balance
+                    + x.total_purchases
+                    - x.total_paid
+                ) AS balance
+            FROM (
+                SELECT
+                    s.supplier_id,
+                    s.supplier_code,
+                    s.supplier_name,
+                    s.phone,
+                    s.email,
+                    s.opening_balance,
+                    s.credit_limit,
+                    s.is_active,
 
-                COALESCE(
-                    (
+                    COALESCE((
                         SELECT SUM(p.total_amount)
                         FROM purchases p
-                        WHERE p.supplier_id =
-                              s.supplier_id
-                    ),
-                    0
-                ) AS total_purchases,
+                        WHERE p.supplier_id = s.supplier_id
+                    ), 0) AS total_purchases,
 
-                COALESCE(
                     (
-                        SELECT SUM(pp.amount)
-                        FROM purchase_payments pp
-                        WHERE pp.supplier_id =
-                              s.supplier_id
-                    ),
-                    0
-                ) AS total_paid,
-
-                (
-                    s.opening_balance
-                    +
-                    COALESCE(
-                        (
-                            SELECT SUM(
-                                p.total_amount
-                            )
-                            FROM purchases p
-                            WHERE p.supplier_id =
-                                  s.supplier_id
-                        ),
-                        0
-                    )
-                    -
-                    COALESCE(
-                        (
-                            SELECT SUM(
-                                pp.amount
-                            )
+                        COALESCE((
+                            SELECT SUM(pp.amount)
                             FROM purchase_payments pp
-                            WHERE pp.supplier_id =
-                                  s.supplier_id
-                        ),
-                        0
-                    )
-                ) AS balance
+                            WHERE pp.supplier_id = s.supplier_id
+                        ), 0)
+                        +
+                        COALESCE((
+                            SELECT SUM(l.debit)
+                            FROM journal_entry_lines l
+                            JOIN journal_entries e
+                              ON e.journal_id = l.journal_id
+                            WHERE l.party_type = 'SUPPLIER'
+                              AND l.party_id = s.supplier_id
+                              AND e.reference_type = 'MAKE_PAYMENT'
+                              AND e.status = 'POSTED'
+                        ), 0)
+                    ) AS total_paid
 
-            FROM suppliers s
-
-            ORDER BY s.supplier_id DESC
+                FROM suppliers s
+            ) x
+            ORDER BY x.supplier_id DESC
         `);
 
         return NextResponse.json({
@@ -77,16 +62,12 @@ export async function GET() {
         });
 
     } catch (error) {
-        console.error(
-            "SUPPLIER BALANCE GET ERROR:",
-            error
-        );
+        console.error("SUPPLIER BALANCE GET ERROR:", error);
 
         return NextResponse.json(
             {
                 success: false,
-                message:
-                    "Failed to load supplier balances.",
+                message: "Failed to load supplier balances.",
                 error: error.message,
             },
             { status: 500 }
