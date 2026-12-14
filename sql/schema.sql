@@ -243,6 +243,13 @@ VALUES
 ),
 
 -- Settings
+-- HR & Payroll
+(
+    'hr_leads',
+    'HR & Payroll',
+    'HR & Payroll',
+    'Manage HR and payroll operations'
+),
 (
     'settings',
     'Settings',
