@@ -129,6 +129,7 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/customer-detail-ledger": "customer_detail_ledger",
 
   "/dashboard/pos": "sales",
+  "/dashboard/pos-terminals": "sales",
   "/dashboard/sales-invoices": "sales",
   "/dashboard/sales-payments": "sales_payment",
   "/dashboard/sales-quotations": "sales_quotations",
