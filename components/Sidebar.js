@@ -130,6 +130,7 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/customer-detail-ledger": "customer_detail_ledger",
 
   "/dashboard/pos": "sales",
+  "/dashboard/pos-terminals": "sales",
   "/dashboard/sales-invoices": "sales",
   "/dashboard/sales-payments": "sales_payment",
   "/dashboard/sales-quotations": "sales_quotations",
@@ -176,6 +177,20 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/reports/balance-sheet": "balance_sheet",
   "/dashboard/reports/balance-sheet-report": "balance_sheet",
   "/dashboard/reports/account-ledger": "financial_ledger",
+
+  // HR & Payroll
+  "/dashboard/hr/leads": "hr_leads",
+  "/dashboard/employee-form": "hr_leads",
+  "/dashboard/hr/leads/employee-attendance": "hr_leads",
+  "/dashboard/hr/salary-jv": "hr_leads",
+  "/dashboard/hr/shift-form": "hr_leads",
+  "/dashboard/hr/employee-advances": "hr_leads",
+  "/dashboard/hr/employee-loans": "hr_leads",
+  "/dashboard/hr/departments": "hr_leads",
+  "/dashboard/hr/designations": "hr_leads",
+  "/dashboard/hr/leave-application": "hr_leads",
+  "/dashboard/hr/payment": "hr_leads",
+  "/dashboard/hr/employee-ledger": "hr_leads",
 };
 
 const PERMISSION_KEY_ALIASES = {
@@ -195,6 +210,8 @@ const moduleIcons = {
   "purchase-procurement": Truck,
   accounting: Landmark,
   reports: BarChart3,
+  "hr-payroll": Users,
+  "hr-setup": Settings,
 };
 
 const sectionIcons = {
@@ -222,6 +239,9 @@ const sectionIcons = {
   "financial-reports": Scale,
   "business-reports": BarChart3,
   "data-management": Trash2,
+  "hr-management": UserCog,
+  "hr-reports": BarChart3,
+  "hr-setup-forms": FileText,
 };
 
 // =====================================================
