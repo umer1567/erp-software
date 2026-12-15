@@ -120,6 +120,7 @@ const ROUTE_PERMISSION_KEYS = {
   "/dashboard/reports/items-closing": "stock_report", // NEW
   "/dashboard/reports/stock-movement": "stock_report", // NEW
   "/dashboard/reports/inventory-profit-margin": "stock_report", // NEW
+  "/dashboard/reports/slow-moving-stock": "stock_report",
   "/dashboard/reports/store-wise-closing-balance": "stock_report", // NEW
   "/dashboard/stock-transfer": "warehouse", // NEW
 

@@ -32,7 +32,7 @@ export async function GET(request) {
     if (!/^\d+$/.test(supplierId)) {
       return NextResponse.json(
         { success: false, message: "Invalid supplier selected." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -40,13 +40,13 @@ export async function GET(request) {
       `SELECT supplier_id, supplier_code, supplier_name, opening_balance
        FROM suppliers
        WHERE supplier_id = $1`,
-      [Number(supplierId)]
+      [Number(supplierId)],
     );
 
     if (supplierResult.rows.length === 0) {
       return NextResponse.json(
         { success: false, message: "Supplier not found." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -56,14 +56,14 @@ export async function GET(request) {
     ) {
       return NextResponse.json(
         { success: false, message: "Invalid date format." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (startDate && endDate && startDate > endDate) {
       return NextResponse.json(
         { success: false, message: "Start date cannot be after end date." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -74,28 +74,36 @@ export async function GET(request) {
     const openingResult = await db.query(
       `
       SELECT
+             
         COALESCE((
           SELECT SUM(p.total_amount)
           FROM purchases p
-          WHERE p.supplier_id = $1
-            AND ($2::date IS NULL OR p.purchase_date < $2::date)
+          WHERE p.supplier_id = $1 AND p.purchase_date < $2::date
         ), 0) AS previous_purchases,
 
         COALESCE((
           SELECT SUM(pp.amount)
           FROM purchase_payments pp
-          WHERE pp.supplier_id = $1
-            AND ($2::date IS NULL OR pp.payment_date < $2::date)
+          WHERE pp.supplier_id = $1 AND pp.payment_date < $2::date
+        ), 0)
+        +
+        COALESCE((
+          SELECT SUM(l.debit - l.credit)
+          FROM journal_entry_lines l
+          JOIN journal_entries e ON e.journal_id = l.journal_id
+          WHERE l.party_type = 'SUPPLIER' AND l.party_id = $1
+            AND (e.reference_type IS NULL OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT')) AND e.status = 'POSTED'
+            AND e.journal_date < $2::date
         ), 0) AS previous_payments
       `,
-      [Number(supplierId), startDate || null]
+      [Number(supplierId), startDate || null],
     );
 
     const previousPurchases = Number(
-      openingResult.rows[0].previous_purchases || 0
+      openingResult.rows[0].previous_purchases || 0,
     );
     const previousPayments = Number(
-      openingResult.rows[0].previous_payments || 0
+      openingResult.rows[0].previous_payments || 0,
     );
 
     const openingBalance =
@@ -135,10 +143,28 @@ export async function GET(request) {
         WHERE pp.supplier_id = $1
           AND ($2::date IS NULL OR pp.payment_date >= $2::date)
           AND ($3::date IS NULL OR pp.payment_date <= $3::date)
+                  UNION ALL
+
+       SELECT
+  e.journal_date AS transaction_date,
+  e.journal_number AS reference,
+  CASE WHEN e.reference_type = 'MAKE_RECEIPT'
+       THEN 'Receipt' WHEN e.reference_type = 'MAKE_PAYMENT' THEN 'Payment' ELSE 'Journal' END AS transaction_type,
+  l.credit::numeric AS debit,
+  l.debit::numeric AS credit,
+  e.journal_id AS transaction_id,
+  3 AS sort_order
+FROM journal_entry_lines l
+JOIN journal_entries e ON e.journal_id = l.journal_id
+WHERE l.party_type = 'SUPPLIER' AND l.party_id = $1
+  AND (e.reference_type IS NULL OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT'))
+  AND e.status = 'POSTED'
+  AND ($2::date IS NULL OR e.journal_date >= $2::date)
+  AND ($3::date IS NULL OR e.journal_date <= $3::date)
       ) ledger
       ORDER BY transaction_date ASC, sort_order ASC, transaction_id ASC
       `,
-      [Number(supplierId), startDate || null, endDate || null]
+      [Number(supplierId), startDate || null, endDate || null],
     );
 
     let runningBalance = openingBalance;
@@ -159,12 +185,12 @@ export async function GET(request) {
 
     const totalPurchases = transactions.reduce(
       (sum, row) => sum + row.debit,
-      0
+      0,
     );
 
     const totalPayments = transactions.reduce(
       (sum, row) => sum + row.credit,
-      0
+      0,
     );
 
     return NextResponse.json({
@@ -184,7 +210,7 @@ export async function GET(request) {
 
     return NextResponse.json(
       { success: false, message: "Failed to load supplier ledger." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

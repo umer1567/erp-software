@@ -7,7 +7,7 @@ import { requirePermission } from "@/lib/permissions";
 export const dynamic = "force-dynamic";
 
 const PERMISSION = "customer_detail_ledger";
-const DEFAULT_RECEIVABLE_ACCOUNT_ID = 6;
+const DEFAULT_RECEIVABLE_ACCOUNT_ID = 7;
 
 function jsonError(message, status = 400) {
     return NextResponse.json(
@@ -413,8 +413,7 @@ export async function GET(request) {
                 INNER JOIN journal_entry_lines jel
                     ON jel.journal_id = je.journal_id
 
-                INNER JOIN receivable_accounts ra
-                    ON ra.account_id = jel.account_id
+        
 
                 WHERE jel.party_type = 'CUSTOMER'
                   AND jel.party_id = $1
