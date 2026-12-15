@@ -40,13 +40,13 @@ export async function GET() {
                         ), 0)
                         +
                         COALESCE((
-                            SELECT SUM(l.debit)
+                            SELECT SUM(l.debit - l.credit)
                             FROM journal_entry_lines l
                             JOIN journal_entries e
                               ON e.journal_id = l.journal_id
                             WHERE l.party_type = 'SUPPLIER'
                               AND l.party_id = s.supplier_id
-                              AND e.reference_type = 'MAKE_PAYMENT'
+                              AND (e.reference_type IS NULL OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT'))
                               AND e.status = 'POSTED'
                         ), 0)
                     ) AS total_paid

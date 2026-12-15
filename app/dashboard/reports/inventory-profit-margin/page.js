@@ -9,15 +9,9 @@ import {
   ChevronRight,
   Download,
   LockKeyhole,
-  Package,
-  Percent,
   Printer,
   RefreshCw,
   Search,
-  TrendingUp,
-  Users,
-  Wallet,
-  Warehouse,
   X,
 } from "lucide-react";
 
@@ -109,54 +103,34 @@ function buildGroups(list) {
 }
 
 const fieldClass =
-  "w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
+  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
 
-const ghostBtn =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60";
+const primaryBtn =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-blue-700 disabled:opacity-60";
 
-const whiteBtn =
-  "inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 shadow-lg transition hover:bg-emerald-50";
+const outlineBtn =
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold uppercase tracking-wide text-gray-700 transition hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700";
 
-function KpiCard({ label, value, hint, icon: Icon, tone }) {
-  const tones = {
-    green: ["border-t-emerald-500", "bg-emerald-50 text-emerald-600"],
-    blue: ["border-t-blue-500", "bg-blue-50 text-blue-600"],
-    orange: ["border-t-orange-400", "bg-orange-50 text-orange-500"],
-    teal: ["border-t-cyan-500", "bg-cyan-50 text-cyan-600"],
-  };
-  const [border, iconBox] = tones[tone];
-
+function Field({ label, required, children, className = "" }) {
   return (
-    <div
-      className={`rounded-2xl border border-gray-200 border-t-4 ${border} bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-          <p className="mt-3 break-words text-2xl font-bold tabular-nums text-gray-900 dark:text-white">
-            {value}
-          </p>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{hint}</p>
-        </div>
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBox}`}>
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
+    <div className={className}>
+      <label className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">
+        {label}
+        {required && <span className="text-red-500"> *</span>}
+      </label>
+      {children}
     </div>
   );
 }
 
-function FilterSelect({ value, onChange, label, allLabel, options, icon: Icon }) {
+function FilterSelect({ value, onChange, label, allLabel, options }) {
   return (
-    <div className="relative">
-      {Icon && (
-        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-      )}
+    <Field label={label} className="min-w-[150px] flex-1">
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className={`${fieldClass} ${Icon ? "pl-9" : ""}`}
+        className={fieldClass}
       >
         <option value="all">{allLabel}</option>
         {options.map((o) => (
@@ -165,7 +139,7 @@ function FilterSelect({ value, onChange, label, allLabel, options, icon: Icon })
           </option>
         ))}
       </select>
-    </div>
+    </Field>
   );
 }
 
@@ -364,6 +338,8 @@ export default function InventoryProfitMarginReportPage() {
       return { ...g, complete: whole && whole.rows.length === g.rows.length, totals: whole ? whole.totals : g.totals };
     });
   }, [groups, pageRows]);
+
+  const itemCount = useMemo(() => new Set(filtered.map((r) => r.item_name)).size, [filtered]);
 
   const hasFilters =
     search ||
@@ -817,12 +793,8 @@ export default function InventoryProfitMarginReportPage() {
   if (permissionLoading || (loading && !data)) {
     return (
       <div className="space-y-6">
-        <div className="h-56 animate-pulse rounded-3xl bg-gray-200 dark:bg-gray-800" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
-          ))}
-        </div>
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-800" />
+        <div className="h-28 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
         <div className="h-96 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
       </div>
     );
@@ -845,197 +817,52 @@ export default function InventoryProfitMarginReportPage() {
     );
   }
 
-  const cell = "px-4 py-3.5";
+  const cell = "px-4 py-3";
   const num = `${cell} text-right tabular-nums`;
+  const th = "whitespace-nowrap px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200";
+  const thr = `${th} text-right`;
 
   return (
-    <div className="w-full min-w-0 space-y-6 text-gray-900 dark:text-gray-100">
-      {/* Banner */}
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-sky-900 p-6 text-white shadow-xl sm:p-8">
-        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/5" />
+    <div className="w-full min-w-0 text-gray-900 dark:text-gray-100">
+      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-6">
+        <h1 className="text-2xl font-bold">Inventory Profit Margin</h1>
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-widest">
-              <TrendingUp className="h-3.5 w-3.5" />
-              INVENTORY ANALYTICS
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Inventory Profit Margin</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50/90 sm:text-base">
-              See what each customer bought, what those goods cost you and how much you earned between two
-              dates. Sales come from invoices and not-yet-invoiced challans; cost comes from the inventory
-              ledger.
-            </p>
-          </div>
+        {/* Filters */}
+        <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/50">
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label="From Date" required className="w-[170px]">
+              <div className="relative">
+                <input
+                  type="date"
+                  value={fromInput}
+                  onChange={(e) => setFromInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && applyDates()}
+                  aria-label="From date"
+                  title="From date"
+                  className={fieldClass}
+                />
+              </div>
+            </Field>
+            <Field label="To Date" required className="w-[170px]">
+              <div className="relative">
+                <input
+                  type="date"
+                  value={toInput}
+                  onChange={(e) => setToInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && applyDates()}
+                  aria-label="To date"
+                  title="To date"
+                  className={fieldClass}
+                />
+              </div>
+            </Field>
 
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                loadReport(appliedFrom || firstOfMonthISO(), appliedTo || todayISO(), { silent: true })
-              }
-              disabled={refreshing}
-              className={ghostBtn}
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
-            <button type="button" onClick={downloadXLS} className={whiteBtn}>
-              <Download className="h-4 w-4" />
-              Download XLS
-            </button>
-            <button type="button" onClick={openPreview} className={whiteBtn}>
-              <Printer className="h-4 w-4" />
-              Print
-            </button>
-          </div>
-        </div>
-
-        <dl className="relative mt-8 grid grid-cols-2 gap-5 border-t border-white/15 pt-5 sm:grid-cols-4">
-          {[
-            ["Total records", fmtQty(filtered.length)],
-            ["Customers", fmtQty(groups.length)],
-            ["Items", fmtQty(new Set(filtered.map((r) => r.item_name)).size)],
-            ["Period", `${displayDate(appliedFrom)} to ${displayDate(appliedTo)}`],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs text-emerald-100/80">{label}</dt>
-              <dd className={`mt-1 font-bold ${label === "Period" ? "text-lg" : "text-2xl"}`}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </header>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <p>{error}</p>
-          </div>
-          <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {totals.missing > 0 && (
-        <div
-          role="status"
-          className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-          <p>
-            {totals.missing} line(s) have no cost (the item has no purchase receipts and no cost price). They are
-            counted in sales but left out of cost, profit and margin, so profit is not overstated.
-          </p>
-        </div>
-      )}
-
-      {data && data.rep_available === false && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-          Sales Rep could not be read from sales orders, so the Sales Rep filter will be empty.
-        </div>
-      )}
-
-      {/* KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label="Total sales"
-          value={fmtAmt(totals.invoice_amount)}
-          hint="Invoice amount of all matching lines"
-          icon={Wallet}
-          tone="green"
-        />
-        <KpiCard
-          label="Total cost"
-          value={fmtAmt(totals.cost_amount)}
-          hint="Quantity x average purchase rate"
-          icon={Package}
-          tone="blue"
-        />
-        <KpiCard
-          label="Gross profit"
-          value={fmtAmt(totals.profit)}
-          hint="Sales - cost, lines with a known cost"
-          icon={TrendingUp}
-          tone="orange"
-        />
-        <KpiCard
-          label="Margin %"
-          value={fmtPct(totals.margin)}
-          hint="Gross profit / sales of costed lines"
-          icon={Percent}
-          tone="teal"
-        />
-      </div>
-
-      {/* Filters + table */}
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div className="space-y-4 p-5 sm:p-6">
-          <div>
-            <h2 className="text-lg font-bold">Profit margin details</h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Choose From and To dates, press Submit, then narrow the list by location, customer, item or
-              sales rep. Both dates are included.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input
-                type="date"
-                value={fromInput}
-                onChange={(e) => setFromInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && applyDates()}
-                aria-label="From date"
-                title="From date"
-                className={`${fieldClass} pl-9`}
-              />
-            </div>
-            <span className="text-sm text-gray-500">to</span>
-            <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input
-                type="date"
-                value={toInput}
-                onChange={(e) => setToInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && applyDates()}
-                aria-label="To date"
-                title="To date"
-                className={`${fieldClass} pl-9`}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={applyDates}
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
-            >
-              <Search className="h-4 w-4" />
-              Submit
-            </button>
-            <button
-              type="button"
-              onClick={clearFilters}
-              disabled={!hasFilters}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-            >
-              <X className="h-4 w-4" />
-              Clear
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <FilterSelect value={location} onChange={pick(setLocation)} label="Location" allLabel="All locations" options={options.locations} icon={Warehouse} />
-            <FilterSelect value={customer} onChange={pick(setCustomer)} label="Customer" allLabel="All customers" options={options.customers} icon={Users} />
+            <FilterSelect value={location} onChange={pick(setLocation)} label="Location" allLabel="All locations" options={options.locations} />
+            <FilterSelect value={customer} onChange={pick(setCustomer)} label="Customer" allLabel="All customers" options={options.customers} />
             <FilterSelect value={item} onChange={pick(setItem)} label="Item" allLabel="All items" options={options.items} />
-            <FilterSelect value={salesRep} onChange={pick(setSalesRep)} label="Sales rep" allLabel="All sales reps" options={options.reps} />
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <FilterSelect value={salesRep} onChange={pick(setSalesRep)} label="Sales Rep" allLabel="All sales reps" options={options.reps} />
+
+            <Field label="Search" className="min-w-[200px] flex-1">
               <input
                 type="search"
                 value={search}
@@ -1043,49 +870,126 @@ export default function InventoryProfitMarginReportPage() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search customer, number, item..."
+                placeholder="Customer, number, item..."
                 aria-label="Search"
-                className={`${fieldClass} pl-9`}
+                className={fieldClass}
               />
-            </div>
+            </Field>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-            <input
-              type="checkbox"
-              checked={hideZero}
-              onChange={(e) => {
-                setHideZero(e.target.checked);
-                setPage(1);
-              }}
-              className="h-4 w-4 accent-emerald-700"
-            />
-            Hide zero rows (no quantity, no cost and no sales amount)
-          </label>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={hideZero}
+                onChange={(e) => {
+                  setHideZero(e.target.checked);
+                  setPage(1);
+                }}
+                className="h-4 w-4 accent-blue-600"
+              />
+              Hide zero rows (no quantity, no cost and no sales amount)
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={applyDates} disabled={loading} className={primaryBtn}>
+                <Search className="h-4 w-4" />
+                Search
+              </button>
+              <button type="button" onClick={clearFilters} disabled={!hasFilters} className={outlineBtn}>
+                <X className="h-4 w-4" />
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  loadReport(appliedFrom || firstOfMonthISO(), appliedTo || todayISO(), { silent: true })
+                }
+                disabled={refreshing}
+                className={outlineBtn}
+              >
+                <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+              <button type="button" onClick={openPreview} className={outlineBtn}>
+                <Printer className="h-4 w-4" />
+                Print
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Messages */}
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+          >
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <p>{error}</p>
+            </div>
+            <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {totals.missing > 0 && (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <p>
+              {totals.missing} line(s) have no cost (the item has no purchase receipts and no cost price). They are
+              counted in sales but left out of cost, profit and margin, so profit is not overstated.
+            </p>
+          </div>
+        )}
+
+        {data && data.rep_available === false && (
+          <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+            Sales Rep could not be read from sales orders, so the Sales Rep filter will be empty.
+          </div>
+        )}
+
+        {/* Summary line */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600 dark:text-gray-300">
+          <p className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-4 w-4 text-gray-400" />
+              {displayDate(appliedFrom)} to {displayDate(appliedTo)}
+            </span>
+            <span>Customers {fmtQty(groups.length)}</span>
+            <span>Items {fmtQty(itemCount)}</span>
+          </p>
+          <p>Total Row Count {fmtQty(filtered.length)}</p>
+        </div>
+
+        {/* Table */}
+        <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
           <table className="w-full min-w-[1900px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-y border-gray-200 bg-gray-50 text-xs font-bold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-300">
-                <th className="px-4 py-3.5">Customer</th>
-                <th className="px-4 py-3.5">Transaction Number</th>
-                <th className="px-4 py-3.5">Trandate</th>
-                <th className="px-4 py-3.5">Location</th>
-                <th className="px-4 py-3.5">Item Name</th>
-                <th className="px-4 py-3.5">Description</th>
-                <th className="px-4 py-3.5">UOM</th>
-                <th className="px-4 py-3.5">Item Category</th>
-                <th className="px-4 py-3.5 text-right">Do Quantity</th>
-                <th className="px-4 py-3.5 text-right">Cost Rate</th>
-                <th className="px-4 py-3.5 text-right">Last Receive Rate</th>
-                <th className="px-4 py-3.5 text-right">Cost Amount</th>
-                <th className="px-4 py-3.5 text-right">Invoice Quantity</th>
-                <th className="px-4 py-3.5 text-right">Invoice Rate</th>
-                <th className="px-4 py-3.5 text-right">Last Sale Rate</th>
-                <th className="px-4 py-3.5 text-right">Invoice Amount</th>
-                <th className="px-4 py-3.5 text-right">Profit Margin</th>
-                <th className="px-4 py-3.5 text-right">Profit Percentage</th>
+              <tr className="border-b border-gray-200 bg-gradient-to-b from-gray-50 to-gray-200 dark:border-gray-800 dark:from-gray-800 dark:to-gray-700">
+                <th className={th}>Customer</th>
+                <th className={th}>Transaction Number</th>
+                <th className={th}>Trandate</th>
+                <th className={th}>Location</th>
+                <th className={th}>Item Name</th>
+                <th className={th}>Description</th>
+                <th className={th}>UOM</th>
+                <th className={th}>Item Category</th>
+                <th className={thr}>Do Quantity</th>
+                <th className={thr}>Cost Rate</th>
+                <th className={thr}>Last Receive Rate</th>
+                <th className={thr}>Cost Amount</th>
+                <th className={thr}>Invoice Quantity</th>
+                <th className={thr}>Invoice Rate</th>
+                <th className={thr}>Last Sale Rate</th>
+                <th className={thr}>Invoice Amount</th>
+                <th className={thr}>Profit Margin</th>
+                <th className={thr}>Profit Percentage</th>
               </tr>
             </thead>
             <tbody>
@@ -1104,8 +1008,8 @@ export default function InventoryProfitMarginReportPage() {
               )}
 
               {pageRows.length > 0 && (
-                <tr className="bg-emerald-50/60 font-bold dark:bg-emerald-950/20">
-                  <td className={cell} colSpan={11}>Report Total (all {fmtQty(filtered.length)} rows)</td>
+                <tr className="border-t border-gray-300 bg-gradient-to-b from-gray-100 to-gray-300 font-bold dark:border-gray-700 dark:from-gray-700 dark:to-gray-600">
+                  <td className={cell} colSpan={11}>Report Total (all {fmtQty(filtered.length)} rows):</td>
                   <td className={num}>{fmtAmt(totals.cost_amount)}</td>
                   <td className={num}>{fmtQty(totals.quantity)}</td>
                   <td className={cell} />
@@ -1119,12 +1023,13 @@ export default function InventoryProfitMarginReportPage() {
           </table>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-gray-100 px-5 py-4 text-sm dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 text-sky-700 dark:text-sky-300">
+        {/* Footer: links + paging */}
+        <div className="mt-4 flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-blue-700 dark:text-sky-300">
             <button type="button" onClick={downloadXLS} className="hover:underline">
-              Download XLS
+              Download
             </button>
-            <span className="text-gray-300">|</span>
+            <span className="text-gray-400">|</span>
             <button type="button" onClick={openPreview} className="hover:underline">
               Print
             </button>
@@ -1138,7 +1043,7 @@ export default function InventoryProfitMarginReportPage() {
                 setPage(1);
               }}
               aria-label="Rows per page"
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800"
             >
               {[25, 50, 100, 200].map((n) => (
                 <option key={n} value={n}>
@@ -1153,7 +1058,7 @@ export default function InventoryProfitMarginReportPage() {
               type="button"
               onClick={() => setPage(Math.max(1, safePage - 1))}
               disabled={safePage <= 1}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40 dark:border-gray-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 font-semibold disabled:opacity-40 dark:border-gray-700"
             >
               <ChevronLeft className="h-4 w-4" /> Prev
             </button>
@@ -1164,7 +1069,7 @@ export default function InventoryProfitMarginReportPage() {
               type="button"
               onClick={() => setPage(Math.min(totalPages, safePage + 1))}
               disabled={safePage >= totalPages}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40 dark:border-gray-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 font-semibold disabled:opacity-40 dark:border-gray-700"
             >
               Next <ChevronRight className="h-4 w-4" />
             </button>
@@ -1204,10 +1109,10 @@ function GroupRows({ g, cell, num }) {
       {g.rows.map((r, i) => (
         <tr
           key={`${r.doc_type}-${r.transaction_number}-${r.item_name}-${i}`}
-          className="border-b border-gray-100 transition-colors hover:bg-emerald-50/50 dark:border-gray-800 dark:hover:bg-gray-800/50"
+          className="border-b border-gray-100 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50"
         >
           <td className={cell}>{r.customer}</td>
-          <td className={`${cell} font-semibold text-sky-700 dark:text-sky-300`}>
+          <td className={`${cell} font-medium text-blue-700 dark:text-sky-300`}>
             {r.transaction_number}
             {r.doc_type === "Return" && (
               <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-600">RETURN</span>
@@ -1238,7 +1143,7 @@ function GroupRows({ g, cell, num }) {
         </tr>
       ))}
       {g.complete && (
-        <tr className="border-b border-gray-200 bg-gray-50 font-bold dark:border-gray-800 dark:bg-gray-800/60">
+        <tr className="border-b border-gray-200 bg-gradient-to-b from-gray-50 to-gray-100 font-bold dark:border-gray-800 dark:from-gray-800 dark:to-gray-800/70">
           <td className={cell} colSpan={11}>Customer Total:</td>
           <td className={num}>{fmtAmt(g.totals.cost_amount)}</td>
           <td className={num}>{fmtQty(g.totals.quantity)}</td>

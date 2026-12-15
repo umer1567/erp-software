@@ -22,7 +22,7 @@ export async function GET(request) {
           success: false,
           message: "From Date is required.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -32,7 +32,7 @@ export async function GET(request) {
           success: false,
           message: "To Date is required.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -42,7 +42,7 @@ export async function GET(request) {
           success: false,
           message: "Please select a customer.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -52,7 +52,7 @@ export async function GET(request) {
           success: false,
           message: "From Date cannot be greater than To Date.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -70,7 +70,7 @@ export async function GET(request) {
       FROM customers
       WHERE customer_id = $1
       `,
-      [customerId]
+      [customerId],
     );
 
     if (customerResult.rows.length === 0) {
@@ -79,7 +79,7 @@ export async function GET(request) {
           success: false,
           message: "Customer not found.",
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -125,7 +125,7 @@ export async function GET(request) {
             JOIN journal_entries e ON e.journal_id = l.journal_id
             WHERE l.party_type = 'CUSTOMER'
               AND l.party_id = c.customer_id
-              AND e.reference_type = 'MAKE_PAYMENT'
+             AND (e.reference_type IS NULL OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT'))
               AND e.status = 'POSTED'
               AND e.journal_date < $1
           ),
@@ -134,12 +134,10 @@ export async function GET(request) {
       FROM customers c
       WHERE c.customer_id = $2
       `,
-      [fromDate, customerId]
+      [fromDate, customerId],
     );
 
-    let runningBalance = Number(
-      openingResult.rows[0]?.opening_balance || 0
-    );
+    let runningBalance = Number(openingResult.rows[0]?.opening_balance || 0);
 
     // ---------------------------------------------------------
     // GET INVOICES
@@ -161,7 +159,7 @@ export async function GET(request) {
         invoice_date ASC,
         invoice_id ASC
       `,
-      [customerId, fromDate, toDate]
+      [customerId, fromDate, toDate],
     );
 
     // ---------------------------------------------------------
@@ -186,7 +184,7 @@ export async function GET(request) {
         payment_date ASC,
         payment_id ASC
       `,
-      [customerId, fromDate, toDate]
+      [customerId, fromDate, toDate],
     );
 
     // ---------------------------------------------------------
@@ -217,10 +215,7 @@ export async function GET(request) {
         transaction_date: payment.payment_date,
         transaction_number: payment.payment_number,
         reference_no: payment.reference_number || "",
-        memo:
-          payment.notes ||
-          payment.payment_method ||
-          "Customer Payment",
+        memo: payment.notes || payment.payment_method || "Customer Payment",
         debit: 0,
         credit: Number(payment.amount || 0),
         transaction_type: "PAYMENT",
@@ -228,7 +223,7 @@ export async function GET(request) {
       });
     });
 
-        // Make Payment (refund to customer) = DEBIT
+    // Make Payment = DEBIT, Make Receipt = CREDIT
 
     const makePaymentResult = await db.query(
       `
@@ -237,19 +232,20 @@ export async function GET(request) {
         e.journal_number,
         e.journal_date,
         e.description,
+          e.reference_type,
         l.debit,
         l.credit
       FROM journal_entry_lines l
       JOIN journal_entries e ON e.journal_id = l.journal_id
       WHERE l.party_type = 'CUSTOMER'
         AND l.party_id = $1
-        AND e.reference_type = 'MAKE_PAYMENT'
+        AND (e.reference_type IS NULL OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT'))
         AND e.status = 'POSTED'
         AND e.journal_date >= $2
         AND e.journal_date <= $3
       ORDER BY e.journal_date ASC, e.journal_id ASC
       `,
-      [customerId, fromDate, toDate]
+      [customerId, fromDate, toDate],
     );
 
     makePaymentResult.rows.forEach((row) => {
@@ -257,10 +253,19 @@ export async function GET(request) {
         transaction_date: row.journal_date,
         transaction_number: row.journal_number,
         reference_no: "",
-        memo: row.description || "Make Payment",
+        memo:
+          row.description ||
+          (row.reference_type === "MAKE_RECEIPT"
+            ? "Make Receipt"
+            : "Make Payment"),
         debit: Number(row.debit || 0),
         credit: Number(row.credit || 0),
-        transaction_type: "MAKE PAYMENT",
+               transaction_type:
+          row.reference_type === "MAKE_RECEIPT"
+            ? "MAKE RECEIPT"
+            : row.reference_type === "MAKE_PAYMENT"
+              ? "MAKE PAYMENT"
+              : "JOURNAL",
         transaction_id: row.journal_id,
       });
     });
@@ -305,12 +310,12 @@ export async function GET(request) {
 
     const totalDebit = ledger.reduce(
       (sum, row) => sum + Number(row.debit || 0),
-      0
+      0,
     );
 
     const totalCredit = ledger.reduce(
       (sum, row) => sum + Number(row.credit || 0),
-      0
+      0,
     );
 
     // ---------------------------------------------------------
@@ -329,9 +334,7 @@ export async function GET(request) {
       from_date: fromDate,
       to_date: toDate,
 
-      opening_balance: Number(
-        openingResult.rows[0]?.opening_balance || 0
-      ),
+      opening_balance: Number(openingResult.rows[0]?.opening_balance || 0),
 
       total_debit: totalDebit,
       total_credit: totalCredit,
@@ -349,7 +352,7 @@ export async function GET(request) {
         message: "Failed to generate customer ledger.",
         error: error.message,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

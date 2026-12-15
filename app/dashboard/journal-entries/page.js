@@ -34,7 +34,7 @@ import {
 
 const emptyLine = {
   entityName: "",
-  accountId: "",
+  partyKey: "",
   description: "",
   debit: "",
   credit: "",
@@ -85,7 +85,7 @@ async function readResponse(response) {
     return JSON.parse(text);
   } catch {
     throw new Error(
-      "The server returned an invalid response. Please check your API route."
+      "The server returned an invalid response. Please check your API route.",
     );
   }
 }
@@ -164,20 +164,15 @@ function statusClasses(status) {
 
 function StatusBadge({ status }) {
   const normalized = String(status || "POSTED").toUpperCase();
-  const isPosted =
-    normalized === "POSTED" || normalized === "APPROVED";
+  const isPosted = normalized === "POSTED" || normalized === "APPROVED";
 
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${statusClasses(
-        status
+        status,
       )}`}
     >
-      {isPosted ? (
-        <CheckCircle2 size={13} />
-      ) : (
-        <Clock3 size={13} />
-      )}
+      {isPosted ? <CheckCircle2 size={13} /> : <Clock3 size={13} />}
       {normalized}
     </span>
   );
@@ -302,12 +297,10 @@ function Notice({ type = "error", message, onClose }) {
 export default function JournalEntriesPage() {
   const [accounts, setAccounts] = useState([]);
   const [journals, setJournals] = useState([]);
+  const [lookups, setLookups] = useState({ customers: [], suppliers: [] });
 
   const [form, setForm] = useState({ ...emptyForm });
-  const [items, setItems] = useState([
-    { ...emptyLine },
-    { ...emptyLine },
-  ]);
+  const [items, setItems] = useState([{ ...emptyLine }, { ...emptyLine }]);
 
   const [loading, setLoading] = useState(true);
   // -----------------------------------------------------
@@ -348,92 +341,105 @@ export default function JournalEntriesPage() {
   // -----------------------------------------------------
 
   useEffect(() => {
-  let active = true;
+    let active = true;
 
-  const loadPermissions = async () => {
-    try {
-      const response = await fetch("/api/permissions/current", {
-        method: "GET",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Unable to load journal permissions.");
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.permissions)) {
-        throw new Error("Invalid permissions response.");
-      }
-
-      const permission = data.permissions.find(
-        (item) =>
-          String(item.permission_key || "")
-            .trim()
-            .toLowerCase() === "journal_entries"
-      );
-
-      const toBoolean = (value) =>
-        value === true ||
-        value === 1 ||
-        value === "1" ||
-        String(value).toLowerCase() === "true";
-
-      if (active) {
-        setJournalPermissions({
-          can_view: toBoolean(permission?.can_view),
-          can_create: toBoolean(permission?.can_create),
-          can_update: toBoolean(permission?.can_update),
-          can_delete: toBoolean(permission?.can_delete),
+    const loadPermissions = async () => {
+      try {
+        const response = await fetch("/api/permissions/current", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
         });
-      }
-    } catch (error) {
-      console.error("Journal permissions error:", error);
 
-      if (active) {
-        setJournalPermissions({
-          can_view: false,
-          can_create: false,
-          can_update: false,
-          can_delete: false,
-        });
-      }
-    } finally {
-      if (active) {
-        setPermissionLoading(false);
-      }
-    }
-  };
+        if (!response.ok) {
+          throw new Error("Unable to load journal permissions.");
+        }
 
-  loadPermissions();
+        const data = await response.json();
 
-  const handlePermissionsUpdated = () => {
+        if (!Array.isArray(data.permissions)) {
+          throw new Error("Invalid permissions response.");
+        }
+
+        const permission = data.permissions.find(
+          (item) =>
+            String(item.permission_key || "")
+              .trim()
+              .toLowerCase() === "journal_entries",
+        );
+
+        const toBoolean = (value) =>
+          value === true ||
+          value === 1 ||
+          value === "1" ||
+          String(value).toLowerCase() === "true";
+
+        if (active) {
+          setJournalPermissions({
+            can_view: toBoolean(permission?.can_view),
+            can_create: toBoolean(permission?.can_create),
+            can_update: toBoolean(permission?.can_update),
+            can_delete: toBoolean(permission?.can_delete),
+          });
+        }
+      } catch (error) {
+        console.error("Journal permissions error:", error);
+
+        if (active) {
+          setJournalPermissions({
+            can_view: false,
+            can_create: false,
+            can_update: false,
+            can_delete: false,
+          });
+        }
+      } finally {
+        if (active) {
+          setPermissionLoading(false);
+        }
+      }
+    };
+
     loadPermissions();
-  };
 
-  window.addEventListener(
-    "erp-permissions-updated",
-    handlePermissionsUpdated
-  );
+    const handlePermissionsUpdated = () => {
+      loadPermissions();
+    };
 
-  window.addEventListener("focus", handlePermissionsUpdated);
-
-  return () => {
-    active = false;
-
-    window.removeEventListener(
+    window.addEventListener(
       "erp-permissions-updated",
-      handlePermissionsUpdated
+      handlePermissionsUpdated,
     );
 
-    window.removeEventListener("focus", handlePermissionsUpdated);
-  };
-}, []);
+    window.addEventListener("focus", handlePermissionsUpdated);
+
+    return () => {
+      active = false;
+
+      window.removeEventListener(
+        "erp-permissions-updated",
+        handlePermissionsUpdated,
+      );
+
+      window.removeEventListener("focus", handlePermissionsUpdated);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showForm) return;
+
+    fetch("/api/journal-entries/lookups", { cache: "no-store" })
+      .then(readResponse)
+      .then((data) => {
+        if (!data.success)
+          throw new Error(getApiMessage(data, "Failed to load parties."));
+        setLookups({ customers: data.customers, suppliers: data.suppliers });
+      })
+      .catch((err) => setError(err.message));
+  }, [showForm]);
 
   const canView = journalPermissions.can_view;
   const canCreate = journalPermissions.can_create;
@@ -450,14 +456,12 @@ export default function JournalEntriesPage() {
     const journalsData = await readResponse(journalsResponse);
 
     if (!accountsResponse.ok || accountsData.success === false) {
-      throw new Error(
-        getApiMessage(accountsData, "Failed to load accounts.")
-      );
+      throw new Error(getApiMessage(accountsData, "Failed to load accounts."));
     }
 
     if (!journalsResponse.ok || journalsData.success === false) {
       throw new Error(
-        getApiMessage(journalsData, "Failed to load journal history.")
+        getApiMessage(journalsData, "Failed to load journal history."),
       );
     }
 
@@ -480,13 +484,13 @@ export default function JournalEntriesPage() {
 
         if (!accountsResponse.ok || accountsData.success === false) {
           throw new Error(
-            getApiMessage(accountsData, "Failed to load accounts.")
+            getApiMessage(accountsData, "Failed to load accounts."),
           );
         }
 
         if (!journalsResponse.ok || journalsData.success === false) {
           throw new Error(
-            getApiMessage(journalsData, "Failed to load journal history.")
+            getApiMessage(journalsData, "Failed to load journal history."),
           );
         }
 
@@ -543,10 +547,7 @@ export default function JournalEntriesPage() {
       journalDate: todayString(),
     });
 
-    setItems([
-      { ...emptyLine },
-      { ...emptyLine },
-    ]);
+    setItems([{ ...emptyLine }, { ...emptyLine }]);
 
     setEditingJournalId(null);
     setMessage("");
@@ -562,10 +563,7 @@ export default function JournalEntriesPage() {
     if (saving) return;
 
     setForm({ ...emptyForm });
-    setItems([
-      { ...emptyLine },
-      { ...emptyLine },
-    ]);
+    setItems([{ ...emptyLine }, { ...emptyLine }]);
 
     setEditingJournalId(null);
     setShowForm(false);
@@ -589,6 +587,7 @@ export default function JournalEntriesPage() {
         if (itemIndex !== index) return item;
 
         const updated = { ...item, [field]: value };
+        if (field === "partyKey") updated.entityName = "";
 
         // Debit and credit cannot both have a positive amount.
         if (field === "debit" && Number(value) > 0) {
@@ -600,15 +599,12 @@ export default function JournalEntriesPage() {
         }
 
         return updated;
-      })
+      }),
     );
   }
 
   function addLine() {
-    setItems((current) => [
-      ...current,
-      { ...emptyLine },
-    ]);
+    setItems((current) => [...current, { ...emptyLine }]);
   }
 
   function removeLine(index) {
@@ -621,10 +617,7 @@ export default function JournalEntriesPage() {
 
   function resetForm() {
     setForm({ ...emptyForm });
-    setItems([
-      { ...emptyLine },
-      { ...emptyLine },
-    ]);
+    setItems([{ ...emptyLine }, { ...emptyLine }]);
 
     setEditingJournalId(null);
     setShowForm(false);
@@ -635,47 +628,39 @@ export default function JournalEntriesPage() {
   // -----------------------------------------------------
 
   const totalDebit = useMemo(
-    () =>
-      items.reduce(
-        (sum, item) => sum + (Number(item.debit) || 0),
-        0
-      ),
-    [items]
+    () => items.reduce((sum, item) => sum + (Number(item.debit) || 0), 0),
+    [items],
   );
 
   const totalCredit = useMemo(
-    () =>
-      items.reduce(
-        (sum, item) => sum + (Number(item.credit) || 0),
-        0
-      ),
-    [items]
+    () => items.reduce((sum, item) => sum + (Number(item.credit) || 0), 0),
+    [items],
   );
 
   const difference = Math.abs(totalDebit - totalCredit);
-  const balanced = difference < 1;
+  const balanced = Math.round(totalDebit * 100) === Math.round(totalCredit * 100);
 
   const selectableAccounts = useMemo(
     () => accounts.filter(isAccountSelectable),
-    [accounts]
+    [accounts],
   );
 
   const totalJournalDebit = useMemo(
     () =>
       journals.reduce(
         (sum, journal) => sum + (Number(journal.total_debit) || 0),
-        0
+        0,
       ),
-    [journals]
+    [journals],
   );
 
   const totalJournalCredit = useMemo(
     () =>
       journals.reduce(
         (sum, journal) => sum + (Number(journal.total_credit) || 0),
-        0
+        0,
       ),
-    [journals]
+    [journals],
   );
 
   const filteredJournals = useMemo(() => {
@@ -693,13 +678,11 @@ export default function JournalEntriesPage() {
         String(journal.journal_date || "")
           .toLowerCase()
           .includes(query) ||
-        String(journal.journal_id || "")
-          .includes(query);
+        String(journal.journal_id || "").includes(query);
 
       const status = String(journal.status || "POSTED").toUpperCase();
 
-      const matchesStatus =
-        statusFilter === "ALL" || status === statusFilter;
+      const matchesStatus = statusFilter === "ALL" || status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -711,7 +694,7 @@ export default function JournalEntriesPage() {
         const status = String(journal.status || "POSTED").toUpperCase();
         return status === "POSTED" || status === "APPROVED";
       }).length,
-    [journals]
+    [journals],
   );
 
   // -----------------------------------------------------
@@ -745,7 +728,7 @@ export default function JournalEntriesPage() {
 
       if (selectableAccounts.length === 0) {
         throw new Error(
-          "No active posting accounts were found. Please check your Chart of Accounts."
+          "No active posting accounts were found. Please check your Chart of Accounts.",
         );
       }
 
@@ -754,7 +737,7 @@ export default function JournalEntriesPage() {
         const credit = Number(item.credit) || 0;
 
         return (
-          Boolean(item.accountId) &&
+          Boolean(item.partyKey) &&
           (debit > 0 || credit > 0) &&
           !(debit > 0 && credit > 0) &&
           debit >= 0 &&
@@ -764,14 +747,13 @@ export default function JournalEntriesPage() {
 
       if (!validItems) {
         throw new Error(
-          "Every journal line needs an account and a positive debit or credit amount. A line cannot have both."
+          "Every journal line needs an account and a positive debit or credit amount. A line cannot have both.",
         );
       }
-      
 
       if (!balanced) {
         throw new Error(
-          "Total debit and total credit must be equal before posting."
+          "Total debit and total credit must be equal before posting.",
         );
       }
 
@@ -781,7 +763,7 @@ export default function JournalEntriesPage() {
         ...form,
         items: items.map((item) => ({
           ...item,
-          accountId: String(item.accountId),
+          
           debit: Number(item.debit) || 0,
           credit: Number(item.credit) || 0,
         })),
@@ -802,9 +784,7 @@ export default function JournalEntriesPage() {
       const data = await readResponse(response);
 
       if (!response.ok || data.success === false || !data.success) {
-        throw new Error(
-          getApiMessage(data, "Failed to save journal entry.")
-        );
+        throw new Error(getApiMessage(data, "Failed to save journal entry."));
       }
 
       const wasEditing = Boolean(editingJournalId);
@@ -816,7 +796,7 @@ export default function JournalEntriesPage() {
       setMessage(
         wasEditing
           ? "Journal entry updated successfully."
-          : "Journal entry posted successfully."
+          : "Journal entry posted successfully.",
       );
     } catch (err) {
       setError(err.message || "Failed to save journal entry.");
@@ -832,15 +812,13 @@ export default function JournalEntriesPage() {
   async function fetchJournalDetails(journalId) {
     const response = await fetch(
       `/api/journal-entries?id=${encodeURIComponent(journalId)}`,
-      { cache: "no-store" }
+      { cache: "no-store" },
     );
 
     const data = await readResponse(response);
 
     if (!response.ok || data.success === false || !data.success) {
-      throw new Error(
-        getApiMessage(data, "Failed to load journal details.")
-      );
+      throw new Error(getApiMessage(data, "Failed to load journal details."));
     }
 
     if (!data.journal) {
@@ -866,9 +844,7 @@ export default function JournalEntriesPage() {
       const data = await fetchJournalDetails(journalId);
 
       setSelectedJournal(data.journal);
-      setSelectedJournalLines(
-        Array.isArray(data.lines) ? data.lines : []
-      );
+      setSelectedJournalLines(Array.isArray(data.lines) ? data.lines : []);
       setShowPopup(true);
     } catch (err) {
       setError(err.message || "Failed to load journal details.");
@@ -906,22 +882,18 @@ export default function JournalEntriesPage() {
       setItems(
         lines.length >= 2
           ? lines.map((line) => ({
-            entityName: line.entity_name || "",
-            accountId: String(line.account_id ?? ""),
-            description: line.description || "",
-            debit:
-              Number(line.debit) > 0
-                ? String(line.debit)
-                : "",
-            credit:
-              Number(line.credit) > 0
-                ? String(line.credit)
-                : "",
-          }))
-          : [
-            { ...emptyLine },
-            { ...emptyLine },
-          ]
+              entityName: line.entity_name || "",
+              partyKey:
+                line.party_type === "CUSTOMER"
+                  ? `C:${line.party_id}`
+                  : line.party_type === "SUPPLIER"
+                    ? `S:${line.party_id}`
+                    : `A:${line.account_id}`,
+              description: line.description || "",
+              debit: Number(line.debit) > 0 ? String(line.debit) : "",
+              credit: Number(line.credit) > 0 ? String(line.credit) : "",
+            }))
+          : [{ ...emptyLine }, { ...emptyLine }],
       );
 
       setEditingJournalId(journal.journal_id);
@@ -980,19 +952,15 @@ export default function JournalEntriesPage() {
             <td class="number">${money(line.debit)}</td>
             <td class="number">${money(line.credit)}</td>
           </tr>
-        `
+        `,
       )
       .join("");
 
-    const printWindow = window.open(
-      "",
-      "_blank",
-      "width=1000,height=800"
-    );
+    const printWindow = window.open("", "_blank", "width=1000,height=800");
 
     if (!printWindow) {
       setError(
-        "The print window was blocked. Please allow popups for this site."
+        "The print window was blocked. Please allow popups for this site.",
       );
       return;
     }
@@ -1003,8 +971,8 @@ export default function JournalEntriesPage() {
       <head>
         <meta charset="UTF-8" />
         <title>Journal Voucher - ${escapeHtml(
-      journal.journal_number || journal.journal_id
-    )}</title>
+          journal.journal_number || journal.journal_id,
+        )}</title>
         <style>
           * { box-sizing: border-box; }
           body {
@@ -1092,8 +1060,8 @@ export default function JournalEntriesPage() {
             <div class="title">
               <h1>Journal Voucher</h1>
               <p>${escapeHtml(
-      journal.journal_number || `JV-${journal.journal_id}`
-    )}</p>
+                journal.journal_number || `JV-${journal.journal_id}`,
+              )}</p>
             </div>
           </div>
 
@@ -1101,33 +1069,30 @@ export default function JournalEntriesPage() {
             <div class="info-box">
               <div class="label">Journal Number</div>
               <div class="value">${escapeHtml(
-      journal.journal_number || `JV-${journal.journal_id}`
-    )}</div>
+                journal.journal_number || `JV-${journal.journal_id}`,
+              )}</div>
             </div>
             <div class="info-box">
               <div class="label">Journal Date</div>
               <div class="value">${escapeHtml(
-      String(journal.journal_date || "").substring(0, 10)
-    )}</div>
+                String(journal.journal_date || "").substring(0, 10),
+              )}</div>
             </div>
             <div class="info-box">
               <div class="label">Description</div>
-              <div class="value">${escapeHtml(
-      journal.description || "-"
-    )}</div>
+              <div class="value">${escapeHtml(journal.description || "-")}</div>
             </div>
             <div class="info-box">
               <div class="label">Status</div>
-              <div class="value">${escapeHtml(
-      journal.status || "POSTED"
-    )}</div>
+              <div class="value">${escapeHtml(journal.status || "POSTED")}</div>
             </div>
           </div>
 
           <table>
             <thead>
               <tr>
-                <th>Entity Name</th>
+                
+                <th>Party / Entity</th>
                 <th>Account</th>
                 <th>Description</th>
                 <th class="number">Debit</th>
@@ -1213,8 +1178,8 @@ export default function JournalEntriesPage() {
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
-            You do not have permission to access Journal Entries.
-            Please contact your administrator.
+            You do not have permission to access Journal Entries. Please contact
+            your administrator.
           </p>
         </div>
       </div>
@@ -1309,11 +1274,7 @@ export default function JournalEntriesPage() {
           onClose={() => setMessage("")}
         />
 
-        <Notice
-          type="error"
-          message={error}
-          onClose={() => setError("")}
-        />
+        <Notice type="error" message={error} onClose={() => setError("")} />
 
         {/* SUMMARY CARDS */}
         {!showForm && (
@@ -1402,9 +1363,7 @@ export default function JournalEntriesPage() {
 
                 <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                   <div>
-                    <label className={labelClass}>
-                      Journal Number
-                    </label>
+                    <label className={labelClass}>Journal Number</label>
 
                     <input
                       value={form.journalNumber}
@@ -1484,11 +1443,7 @@ export default function JournalEntriesPage() {
                           </th>
 
                           <th className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Entity Name
-                          </th>
-
-                          <th className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Account
+                            Account/Party
                           </th>
 
                           <th className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -1521,48 +1476,37 @@ export default function JournalEntriesPage() {
                               </span>
                             </td>
 
-                            <td className="px-3 py-3">
-                              <input
-                                value={item.entityName}
-                                onChange={(event) =>
-                                  updateItem(
-                                    index,
-                                    "entityName",
-                                    event.target.value
-                                  )
-                                }
-                                placeholder="Customer / Vendor"
-                                className={`${inputClass} min-w-[165px]`}
-                              />
-                            </td>
-
-                            <td className="px-3 py-3">
-                              <select
-                                value={item.accountId}
-                                onChange={(event) =>
-                                  updateItem(
-                                    index,
-                                    "accountId",
-                                    event.target.value
-                                  )
-                                }
-                                required
-                                className={`${inputClass} min-w-[240px]`}
-                              >
-                                <option value="">Select Account</option>
-
-                                {selectableAccounts.map((account) => (
-                                  <option
-                                    key={account.account_id}
-                                    value={account.account_id}
-                                  >
-                                    {account.account_code} -{" "}
-                                    {account.account_name}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-
+                           <td className="px-3 py-3">
+  <select
+    value={item.partyKey}
+    onChange={(event) => updateItem(index, "partyKey", event.target.value)}
+    required
+    className={`${inputClass} min-w-[280px]`}
+  >
+    <option value="">Select</option>
+    <optgroup label="Customers">
+      {lookups.customers.map((c) => (
+        <option key={c.customer_id} value={`C:${c.customer_id}`}>
+          {c.customer_code} - {c.customer_name}
+        </option>
+      ))}
+    </optgroup>
+    <optgroup label="Suppliers / Vendors">
+      {lookups.suppliers.map((s) => (
+        <option key={s.supplier_id} value={`S:${s.supplier_id}`}>
+          {s.supplier_code} - {s.supplier_name}
+        </option>
+      ))}
+    </optgroup>
+    <optgroup label="Accounts">
+      {selectableAccounts.map((account) => (
+        <option key={account.account_id} value={`A:${account.account_id}`}>
+          {account.account_code} - {account.account_name}
+        </option>
+      ))}
+    </optgroup>
+  </select>
+</td>
                             <td className="px-3 py-3">
                               <input
                                 value={item.description}
@@ -1570,7 +1514,7 @@ export default function JournalEntriesPage() {
                                   updateItem(
                                     index,
                                     "description",
-                                    event.target.value
+                                    event.target.value,
                                   )
                                 }
                                 placeholder="Line description"
@@ -1582,14 +1526,14 @@ export default function JournalEntriesPage() {
                               <div className="relative">
                                 <input
                                   type="number"
-                                  step="1"
+                                  step="0.01"
                                   min="0"
                                   value={item.debit}
                                   onChange={(event) =>
                                     updateItem(
                                       index,
                                       "debit",
-                                      event.target.value
+                                      event.target.value,
                                     )
                                   }
                                   placeholder="0"
@@ -1601,14 +1545,14 @@ export default function JournalEntriesPage() {
                             <td className="px-3 py-3">
                               <input
                                 type="number"
-                                step="1"
+                                step="0.01"
                                 min="0"
                                 value={item.credit}
                                 onChange={(event) =>
                                   updateItem(
                                     index,
                                     "credit",
-                                    event.target.value
+                                    event.target.value,
                                   )
                                 }
                                 placeholder="0"
@@ -1639,7 +1583,7 @@ export default function JournalEntriesPage() {
                       <tfoot>
                         <tr className="border-t-2 border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70">
                           <td
-                            colSpan={4}
+                            colSpan={3}
                             className="px-4 py-4 text-right text-sm font-extrabold text-slate-700 dark:text-slate-200"
                           >
                             TOTAL
@@ -1670,18 +1614,20 @@ export default function JournalEntriesPage() {
 
               {/* BALANCE SUMMARY */}
               <section
-                className={`rounded-2xl border p-5 transition ${balanced
+                className={`rounded-2xl border p-5 transition ${
+                  balanced
                     ? "border-emerald-200 bg-gradient-to-r from-emerald-50 to-green-50 dark:border-emerald-900/60 dark:from-emerald-950/30 dark:to-green-950/20"
                     : "border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 dark:border-amber-900/60 dark:from-amber-950/30 dark:to-orange-950/20"
-                  }`}
+                }`}
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex items-start gap-3">
                     <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${balanced
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                        balanced
                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
                           : "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300"
-                        }`}
+                      }`}
                     >
                       {balanced ? (
                         <CheckCircle2 size={23} />
@@ -1692,10 +1638,11 @@ export default function JournalEntriesPage() {
 
                     <div>
                       <h3
-                        className={`text-base font-extrabold ${balanced
+                        className={`text-base font-extrabold ${
+                          balanced
                             ? "text-emerald-900 dark:text-emerald-200"
                             : "text-amber-900 dark:text-amber-200"
-                          }`}
+                        }`}
                       >
                         {balanced
                           ? "Journal is balanced"
@@ -1734,10 +1681,11 @@ export default function JournalEntriesPage() {
                         Difference
                       </p>
                       <p
-                        className={`mt-1 text-lg font-extrabold tabular-nums ${balanced
+                        className={`mt-1 text-lg font-extrabold tabular-nums ${
+                          balanced
                             ? "text-emerald-700 dark:text-emerald-300"
                             : "text-amber-700 dark:text-amber-300"
-                          }`}
+                        }`}
                       >
                         {money(difference)}
                       </p>
@@ -1763,10 +1711,7 @@ export default function JournalEntriesPage() {
                     type="button"
                     onClick={() => {
                       setForm({ ...emptyForm, journalDate: todayString() });
-                      setItems([
-                        { ...emptyLine },
-                        { ...emptyLine },
-                      ]);
+                      setItems([{ ...emptyLine }, { ...emptyLine }]);
                       setEditingJournalId(null);
                       setError("");
                     }}
@@ -1780,11 +1725,11 @@ export default function JournalEntriesPage() {
                   <button
                     type="submit"
                     disabled={
-  saving ||
-  !balanced ||
-  selectableAccounts.length === 0 ||
-  (editingJournalId ? !canUpdate : !canCreate)
-}
+                      saving ||
+                      !balanced ||
+                      selectableAccounts.length === 0 ||
+                      (editingJournalId ? !canUpdate : !canCreate)
+                    }
                     className={greenButtonClass}
                   >
                     {saving ? (
@@ -1822,9 +1767,7 @@ export default function JournalEntriesPage() {
                     <span className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
                       <FileText size={14} />
                       {filteredJournals.length}{" "}
-                      {filteredJournals.length === 1
-                        ? "entry"
-                        : "entries"}
+                      {filteredJournals.length === 1 ? "entry" : "entries"}
                     </span>
                   }
                 />
@@ -1853,9 +1796,7 @@ export default function JournalEntriesPage() {
 
                     <select
                       value={statusFilter}
-                      onChange={(event) =>
-                        setStatusFilter(event.target.value)
-                      }
+                      onChange={(event) => setStatusFilter(event.target.value)}
                       className={`${inputClass} min-w-[155px] pl-10`}
                       aria-label="Filter journals by status"
                     >
@@ -1944,18 +1885,17 @@ export default function JournalEntriesPage() {
                             Clear Filters
                           </button>
                         ) : (
-  canCreate && (
-    <button
-      type="button"
-      onClick={addJournal}
-      className={`${primaryButtonClass} mt-5`}
-    >
-      <Plus size={17} />
-      Create First Journal
-    </button>
-  )
-)}
-                    
+                          canCreate && (
+                            <button
+                              type="button"
+                              onClick={addJournal}
+                              className={`${primaryButtonClass} mt-5`}
+                            >
+                              <Plus size={17} />
+                              Create First Journal
+                            </button>
+                          )
+                        )}
                       </td>
                     </tr>
                   ) : (
@@ -2035,16 +1975,16 @@ export default function JournalEntriesPage() {
                             </button>
 
                             {canUpdate && (
-  <button
-    type="button"
-    onClick={() => editJournal(journal.journal_id)}
-    title="Edit journal"
-    aria-label="Edit journal"
-    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50"
-  >
-    <Pencil size={15} />
-  </button>
-)}
+                              <button
+                                type="button"
+                                onClick={() => editJournal(journal.journal_id)}
+                                title="Edit journal"
+                                aria-label="Edit journal"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                              >
+                                <Pencil size={15} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

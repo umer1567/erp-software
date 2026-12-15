@@ -56,6 +56,22 @@ export async function GET() {
             ),
             0
           )
+          +
+          COALESCE(
+            (
+              SELECT SUM(l.debit - l.credit)
+              FROM journal_entry_lines l
+              JOIN journal_entries e ON e.journal_id = l.journal_id
+              WHERE l.party_type = 'CUSTOMER'
+                AND l.party_id = c.customer_id
+                AND e.status = 'POSTED'
+                AND (
+                  e.reference_type IS NULL
+                  OR e.reference_type IN ('MAKE_PAYMENT', 'MAKE_RECEIPT')
+                )
+            ),
+            0
+          )
         ) AS balance
 
       FROM customers c

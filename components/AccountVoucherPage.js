@@ -18,6 +18,7 @@ import {
   Pencil,
 } from "lucide-react";
 import PaymentVoucherPreview from "./PaymentVoucherPreview";
+import VoucherSavedPopup from "./VoucherSavedPopup";
 
 function getToday() {
   const date = new Date();
@@ -99,6 +100,7 @@ export default function AccountVoucherPage({ type }) {
 
   const [form, setForm] = useState(getEmptyForm);
   const [viewVoucher, setViewVoucher] = useState(null);
+  const [savedVoucher, setSavedVoucher] = useState(null);
 
   // null = creating a new voucher, object = editing that voucher
   const [editingVoucher, setEditingVoucher] = useState(null);
@@ -234,9 +236,14 @@ export default function AccountVoucherPage({ type }) {
     setMessage("");
     setEditingVoucher(voucher);
 
-    // Payment: debit = Paid To account, credit = Cash/Bank account.
-    const counterpartId = String(voucher.debit_account_id || "");
-    const cashId = String(voucher.credit_account_id || "");
+    // Payment: debit = Paid To, credit = Cash/Bank.
+    // Receipt: debit = Cash/Bank, credit = Received From.
+    const counterpartId = String(
+      (isPayment ? voucher.debit_account_id : voucher.credit_account_id) || "",
+    );
+    const cashId = String(
+      (isPayment ? voucher.credit_account_id : voucher.debit_account_id) || "",
+    );
 
     let paidTo = counterpartId ? `A:${counterpartId}` : "";
     let customerId = "";
@@ -342,6 +349,30 @@ export default function AccountVoucherPage({ type }) {
 
       const voucherNumber = data.voucher?.journal_number;
 
+      if (!isEditing) {
+  const [kind, id] = form.paidTo.split(":");
+  const customer =
+    kind === "C" && customers.find((c) => String(c.customer_id) === id);
+  const supplier =
+    kind === "S" && suppliers.find((s) => String(s.supplier_id) === id);
+  const partyName = customer?.customer_name || supplier?.supplier_name || "";
+  const otherAccount = selectedCounterpartAccount?.account_name;
+  const cashAccount = selectedCashAccount?.account_name;
+
+  setSavedVoucher({
+    journal_number: voucherNumber,
+    journal_date: form.date,
+    amount,
+    status: "POSTED",
+    description: form.description,
+    reference_number: form.referenceNumber,
+    customer_name: partyName,
+    party_label: partyName || otherAccount,
+    debit_account: isPayment ? otherAccount : cashAccount,
+    credit_account: isPayment ? cashAccount : otherAccount,
+  });
+}
+
       setMessage(
         `${title} voucher ${voucherNumber || ""} ${
           isEditing ? "updated" : "created"
@@ -400,6 +431,7 @@ export default function AccountVoucherPage({ type }) {
 
   const kindLabel = isPayment ? "Payment" : "Receipt";
   const canOpenForm = isEditing ? canUpdate : canCreate;
+  const showActions = true;
 
   // --------------------------------------------------
   // PAGE
@@ -581,48 +613,35 @@ export default function AccountVoucherPage({ type }) {
                 </label>
 
                 <select
-                  name={isPayment ? "paidTo" : "counterpartAccountId"}
-                  value={isPayment ? form.paidTo : form.counterpartAccountId}
-                  onChange={isPayment ? selectPaidTo : updateField}
+                  name="paidTo"
+                  value={form.paidTo}
+                  onChange={selectPaidTo}
                   required
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">Select</option>
 
-                  {isPayment && (
-                    <>
-                      <optgroup label="Customers">
-                        {customers.map((c) => (
-                          <option
-                            key={c.customer_id}
-                            value={`C:${c.customer_id}`}
-                          >
-                            {c.customer_code} - {c.customer_name}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Suppliers / Vendors">
-                        {suppliers.map((s) => (
-                          <option
-                            key={s.supplier_id}
-                            value={`S:${s.supplier_id}`}
-                          >
-                            {s.supplier_code} - {s.supplier_name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
+                  <optgroup label="Customers">
+                    {customers.map((c) => (
+                      <option key={c.customer_id} value={`C:${c.customer_id}`}>
+                        {c.customer_code} - {c.customer_name}
+                      </option>
+                    ))}
+                  </optgroup>
+
+                  <optgroup label="Suppliers / Vendors">
+                    {suppliers.map((s) => (
+                      <option key={s.supplier_id} value={`S:${s.supplier_id}`}>
+                        {s.supplier_code} - {s.supplier_name}
+                      </option>
+                    ))}
+                  </optgroup>
 
                   <optgroup label="Accounts">
                     {counterpartAccounts.map((account) => (
                       <option
                         key={account.account_id}
-                        value={
-                          isPayment
-                            ? `A:${account.account_id}`
-                            : account.account_id
-                        }
+                        value={`A:${account.account_id}`}
                       >
                         {account.account_code} - {account.account_name}
                       </option>
@@ -871,26 +890,19 @@ export default function AccountVoucherPage({ type }) {
             </div>
           ) : (
             /* HISTORY TABLE */
-
+            /* HISTORY TABLE */
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    {isPayment && (
-                      <th className="px-5 py-3 font-semibold">Actions</th>
-                    )}
+                    <th className="px-5 py-3 font-semibold">Actions</th>
                     <th className="px-5 py-3 font-semibold">Voucher No.</th>
-
                     <th className="px-5 py-3 font-semibold">Date</th>
-
                     <th className="px-5 py-3 font-semibold">Debit Account</th>
-
                     <th className="px-5 py-3 font-semibold">Credit Account</th>
-
                     <th className="px-5 py-3 text-right font-semibold">
                       Amount (PKR)
                     </th>
-
                     <th className="px-5 py-3 font-semibold">Status</th>
                   </tr>
                 </thead>
@@ -901,61 +913,49 @@ export default function AccountVoucherPage({ type }) {
                       key={voucher.journal_id}
                       className="transition hover:bg-slate-50"
                     >
-                      {isPayment && (
-                        <td className="whitespace-nowrap px-5 py-4">
+                      <td className="whitespace-nowrap px-5 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setViewVoucher(voucher)}
+                          title="View"
+                          className="rounded-md p-1.5 text-blue-700 hover:bg-blue-50"
+                        >
+                          <Eye size={17} />
+                        </button>
+                        {canUpdate && (
                           <button
                             type="button"
-                            onClick={() => setViewVoucher(voucher)}
-                            title="View"
-                            aria-label={`View ${voucher.journal_number}`}
-                            className="rounded-md p-1.5 text-blue-700 hover:bg-blue-50"
+                            onClick={() => openEditForm(voucher)}
+                            title="Edit"
+                            className="rounded-md p-1.5 text-amber-600 hover:bg-amber-50"
                           >
-                            <Eye size={17} />
+                            <Pencil size={17} />
                           </button>
-
-                          {canUpdate && (
-                            <button
-                              type="button"
-                              onClick={() => openEditForm(voucher)}
-                              title="Edit"
-                              aria-label={`Edit ${voucher.journal_number}`}
-                              className="rounded-md p-1.5 text-amber-600 hover:bg-amber-50"
-                            >
-                              <Pencil size={17} />
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => setViewVoucher(voucher)}
-                            title="Print"
-                            aria-label={`Print ${voucher.journal_number}`}
-                            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
-                          >
-                            <Printer size={17} />
-                          </button>
-                        </td>
-                      )}
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setViewVoucher(voucher)}
+                          title="Print"
+                          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+                        >
+                          <Printer size={17} />
+                        </button>
+                      </td>
                       <td className="whitespace-nowrap px-5 py-4 font-semibold text-blue-700">
                         {voucher.journal_number}
                       </td>
-
                       <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                         {formatDate(voucher.journal_date)}
                       </td>
-
                       <td className="px-5 py-4 text-slate-700">
                         {voucher.debit_account || "-"}
                       </td>
-
                       <td className="px-5 py-4 text-slate-700">
                         {voucher.credit_account || "-"}
                       </td>
-
                       <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-900">
                         {formatAmount(voucher.amount)}
                       </td>
-
                       <td className="px-5 py-4">
                         <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                           {voucher.status}
@@ -976,9 +976,23 @@ export default function AccountVoucherPage({ type }) {
         </section>
       )}
 
+      {savedVoucher && (
+  <VoucherSavedPopup
+    voucher={savedVoucher}
+    isPayment={isPayment}
+    onPrint={() => setViewVoucher(savedVoucher)}
+    onClose={() => setSavedVoucher(null)}
+    onCreateAnother={() => {
+      setSavedVoucher(null);
+      openCreateForm();
+    }}
+  />
+)}
+
       {viewVoucher && (
         <PaymentVoucherPreview
           voucher={viewVoucher}
+          isReceipt={!isPayment}
           onClose={() => setViewVoucher(null)}
         />
       )}
